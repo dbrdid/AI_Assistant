@@ -3,8 +3,15 @@
 ## 버전 체계 안내
 
 - **Atria 0.0.x (2026-11-25~)**: 구 Stella 테스트 배포(`v1.0.0-preview.1` ~ `v1.1.0-preview.1`)에서 **Atria**로 리브랜딩하면서 앱 버전을 `0.0.0-atria.1`부터 `0.0.x` 사전 출시 계열로 재시작했습니다.
-- **Android `versionCode`**: 기존 설치 앱 위에서 바로 업데이트할 수 있도록 버전 리셋과 무관하게 `2`부터 `17`까지 단조 증가합니다(`applicationId`: `com.stella.notionpreview` 유지).
+- **Android `versionCode`**: 기존 설치 앱 위에서 바로 업데이트할 수 있도록 버전 리셋과 무관하게 `2`부터 `18`까지 단조 증가합니다(`applicationId`: `com.stella.notionpreview` 유지).
 - **브리지(`bridge-v0.1.0`)**: 앱과 독립적으로 SemVer를 적용합니다.
+
+## [0.0.16] - 2026-11-29 (versionCode 18)
+
+- **데이터·동기화·저장소 안정성** Android/iOS(Hermes) 공유 워크스페이스 동기화가 `newId` 누락으로 차단되던 P0 결함 수정, 공유 공간 로컬 사진 업로드(`photos.upload`) 연결, 공유 즐겨찾기 부수 행 자동 동기화 및 지수 백오프 재시도 수정, 회원탈퇴 시 SQLite 삭제 후 초안 재기록(`flushSessionDrafts`)·API 키 잔류 해결, `stella-documents.js` 단일 SQLite 트랜잭션 원자 저장, `trashDocument` 휴지통 부모 우회 승격, `readPreference` 폴백 캐시 오염 방지, `ProjectStore.itemAccessOf` 콜드 캐시 가드, `FileStore` 웹 `getFileHandle` `await` 및 iOS 북마크 참조 수정.
+- **보안·인증·릴리즈 하드닝** 네이티브 Supabase 세션을 청크 `expo-secure-store`로 자동 이전(기존 로그인 유지), 로그인 중 딥링크 세션 덮어쓰기 차단, 로그아웃/탈퇴 시 중계 채널·키 정리, `AndroidManifest.xml` `allowBackup="false"` 및 릴리즈 `SYSTEM_ALERT_WINDOW` 제거, 환경변수 기반 릴리즈 키스토어 서명 구조 추가, `doc-extract` Zip Bomb 무압축해제 헤더 스캔, `bridge` ID 토큰 `exp` 검증, `atria-mcp` `ai-excluded` 제안 차단 및 `blocks` 출력 상한 적용, Supabase 보안 하드닝 마이그레이션(`20261129000000_audit_security_hardening.sql`, `20261129000100_disable_fake_billing.sql`) 및 `/ai-gateway/command` 프롬프트 검증 추가.
+- **AI·채팅·UI/UX 수정** 블록 프롬프트 인젝션 검증 우회 및 인라인 채팅 승인 TOCTOU 수정, `itemCommands` 달력·연도·숫자 경계·오전/오후 검증 강화, `chatReadTools` 날짜 없는 할 일 `"0월 0일"` 수정, 빠른 입력 `[전체/일정/할 일/메모/파일]` 필터 및 파일-프로젝트 `"[object Object]"` 오염·중복 업로드 수정, `TaskEditScreen` `projectId` 누락 및 `DatePickerModal` 키보드 클리핑/애니메이션 복구, `Icon.js` `arrowUp↔stop` SVG 재사용 깨짐 해결, `BlockEditor` 닫힘 중 크래시·`CalendarSheet` 숨김 `BackHandler`·`ChatPanels` 내부 탭 닫힘·320px 오버플로·VIEWER 권한 가드 수정.
+- **빌드·회귀 테스트** `tsconfig.json` `exclude` 추가로 `tsc --noEmit` OOM 해소(오류 0건), 신규 통합 회귀 테스트 14건(`final-audit-regressions.test.mjs`) 추가(전체 352/352 통과).
 
 ## [0.0.15] - 2026-11-29 (versionCode 17)
 
