@@ -21,7 +21,13 @@ async function apply(user) {
     publish({ status: 'in', user: { ...user, name: user.user_metadata?.display_name ?? user.email, affiliation: user.user_metadata?.affiliation ?? '' }, error: null });
   } catch (error) {
     console.error('[auth] 기기 저장소를 열지 못했습니다', error);
-    publish({ status: 'storage-error', user, error: error.message });
+    publish({
+      status: 'storage-error',
+      user,
+      error: error.code === 'WEB_STORAGE_IN_USE'
+        ? '기기 저장소가 다른 탭에서 사용 중입니다. 다른 탭에서 앱을 닫고 다시 시도해 주세요.'
+        : null,
+    });
   }
 }
 const enqueue = user => (queue = queue.catch(() => undefined).then(() => apply(user)));

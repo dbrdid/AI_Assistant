@@ -29,6 +29,7 @@ import { SUPABASE_URL, SUPABASE_KEY } from '../lib/stella/config';
 
 let current = null;
 let generation = 0;
+let webSessionLock = null;
 const preferenceCache = new Map();
 const listeners = new Set();
 const sessionFlushers = new Set();
@@ -135,6 +136,45 @@ function warmUpWebSQLite() {
   return webWarmup;
 }
 
+async function acquireWebSessionLock(id) {
+  const locks = globalThis.navigator?.locks;
+  if (Platform.OS !== 'web' || typeof locks?.request !== 'function') return;
+  let release;
+  let resolveAcquired;
+  let rejectAcquired;
+  const acquired = new Promise((resolve, reject) => {
+    resolveAcquired = resolve;
+    rejectAcquired = reject;
+  });
+  const held = new Promise(resolve => { release = resolve; });
+  const request = locks.request(`planner.web.session.${id}`, { mode: 'exclusive', ifAvailable: true }, lock => {
+    if (!lock) {
+      resolveAcquired(false);
+      return;
+    }
+    resolveAcquired(true);
+    return held;
+  });
+  request.catch(rejectAcquired);
+  if (!(await acquired)) {
+    throw Object.assign(new Error('기기 저장소가 다른 탭에서 사용 중입니다. 다른 탭에서 앱을 닫고 다시 시도해 주세요.'), { code: 'WEB_STORAGE_IN_USE' });
+  }
+  webSessionLock = { id, release, request };
+}
+
+async function releaseWebSessionLock(id) {
+  if (webSessionLock?.id !== id) return;
+  const lock = webSessionLock;
+  webSessionLock = null;
+  lock.release();
+  await lock.request;
+}
+
+function isWebStorageInUse(error) {
+  return Platform.OS === 'web'
+    && /Access Handles cannot be created if there is another open Access Handle|createSyncAccessHandle/i.test(String(error?.message ?? error));
+}
+
 // ---------------------------------------------------------------------
 // 계정별 기기 DB 파일 정리
 //   웹의 expo-sqlite는 브라우저 저장소(OPFS)에 파일을 최대 6개까지만 둘 수 있음 (계정 하나에 DB 2개 + 쓰는 동안 임시 파일).
@@ -225,10 +265,12 @@ async function openSessionOnce(user) {
   if (current?.session.id === user.id) return current;
   await closeSession(false);
   if (!/^[0-9a-f-]{36}$/i.test(user.id)) throw new Error('유효한 계정 ID가 필요합니다');
-  await warmUpWebSQLite();
-  const db = openDatabaseSync(`planner-${user.id}.db`);
+  let db = null;
   let syncNative = null;
   try {
+    await acquireWebSessionLock(user.id);
+    await warmUpWebSQLite();
+    db = openDatabaseSync(`planner-${user.id}.db`);
     syncNative = openDatabaseSync(`sync-${user.id}.db`);
     const opened = await initSession(user, db, syncNative);
     rememberWebAccount(user.id, true);
@@ -238,8 +280,12 @@ async function openSessionOnce(user) {
     // A failed start must release both handles; otherwise the next attempt (e.g. the queued
     // onAuthStateChange) cannot reopen the same account files (web OPFS handles are exclusive).
     if (current?.db === db) current = null;
-    try { db.closeSync(); } catch { /* already closed */ }
+    try { db?.closeSync(); } catch { /* already closed */ }
     try { syncNative?.closeSync(); } catch { /* already closed */ }
+    await releaseWebSessionLock(user.id);
+    if (isWebStorageInUse(error)) {
+      throw Object.assign(new Error('기기 저장소가 다른 탭에서 사용 중입니다. 다른 탭에서 앱을 닫고 다시 시도해 주세요.'), { code: 'WEB_STORAGE_IN_USE', cause: error });
+    }
     throw error;
   }
 }
@@ -838,5 +884,7 @@ export async function closeSession(requireSynced = true) {
   await own.bridge.refresh('__none__');
   if (current === own) current = null;
   preferenceCache.clear();
-  own.db.closeSync(); own.syncNative.closeSync(); emit();
+  own.db.closeSync(); own.syncNative.closeSync();
+  await releaseWebSessionLock(own.session.id);
+  emit();
 }

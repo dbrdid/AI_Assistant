@@ -36,7 +36,7 @@ function AppLockScreen({ busy, error, onUnlock }) {
 }
 
 function Root() {
-  const { status, user } = useAuth();
+  const { status, user, error } = useAuth();
   const settings = useSettings();
   const [fingerprintOnlyAvailable, setFingerprintOnlyAvailable] = useState(null);
   const lockEnabled = Platform.OS !== 'web' && fingerprintOnlyAvailable === true && Boolean(settings.security?.lock);
@@ -143,7 +143,17 @@ function Root() {
   if (status === 'loading' || (status === 'in' && (setup === 'checking' || (Platform.OS !== 'web' && fingerprintOnlyAvailable === null)))) {
     return <View style={{ flex: 1, backgroundColor: colors.cream }} />;
   }
-  if (status === 'storage-error') return <View style={{flex:1,justifyContent:'center',padding:28,backgroundColor:colors.cream,gap:18}}><Text accessibilityRole="header" style={{fontSize:22,fontWeight:'600',color:colors.ink}}>작업 공간을 열지 못했습니다</Text><Text style={{fontSize:15,lineHeight:24,color:colors.muted}}>기기 저장소를 여는 중 문제가 생겼습니다. 다시 시도해 주세요.</Text><Pressable accessibilityRole="button" accessibilityLabel="다시 시도" onPress={()=>{void retrySession();}} style={{minHeight:44,paddingHorizontal:20,alignSelf:'flex-start',backgroundColor:colors.action,borderRadius:6,justifyContent:'center'}}><Text style={{fontSize:14,color:colors.onPrimary}}>다시 시도</Text></Pressable></View>;
+  if (status === 'storage-error') return (
+    <View style={{ flex: 1, justifyContent: 'center', padding: 28, backgroundColor: colors.cream, gap: 18 }}>
+      <Text accessibilityRole="header" style={{ fontSize: 22, fontWeight: '600', color: colors.ink }}>작업 공간을 열지 못했습니다</Text>
+      <Text style={{ fontSize: 15, lineHeight: 24, color: colors.muted }}>
+        {error || '기기 저장소를 여는 중 문제가 생겼습니다. 다시 시도해 주세요.'}
+      </Text>
+      <Pressable accessibilityRole="button" accessibilityLabel="다시 시도" onPress={() => { void retrySession(); }} style={{ minHeight: 44, paddingHorizontal: 20, alignSelf: 'flex-start', backgroundColor: colors.action, borderRadius: 6, justifyContent: 'center' }}>
+        <Text style={{ fontSize: 14, color: colors.onPrimary }}>다시 시도</Text>
+      </Pressable>
+    </View>
+  );
   if (status !== 'in') return <AuthFlow />;
   if (locked) return <AppLockScreen busy={unlocking} error={unlockError} onUnlock={unlock} />;
   if (setup === 'needed') return <SetupFlow user={user} onDone={() => setSetup('done')} />;
