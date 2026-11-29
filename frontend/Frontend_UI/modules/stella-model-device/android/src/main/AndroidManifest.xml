@@ -1,5 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-  <application
-    android:fullBackupContent="@xml/stella_model_backup_rules"
-    android:dataExtractionRules="@xml/stella_model_extraction_rules" />
-</manifest>
+<!-- 앱 전체 백업 규칙은 앱(expo-secure-store 플러그인)이 정한다. 그 규칙은 공유 설정만 포함하므로
+     모델 폴더(qwen35/)는 클라우드 백업·기기 간 이전 모두에서 빠진다. 라이브러리에서 다시 지정하면
+     매니페스트 병합이 충돌해 깨끗한 prebuild 빌드가 실패한다. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" />
