@@ -377,7 +377,7 @@ export async function verifyIdToken(idToken, { clientId, nonce, now = Date.now()
   if (!jwk) throw new Error('ID 토큰 서명 키를 찾지 못했습니다.');
   if (!verifySignature('RSA-SHA256', Buffer.from(head + '.' + body), createPublicKey({ key: jwk, format: 'jwk' }), Buffer.from(sig, 'base64url'))) throw new Error('ID 토큰 서명이 올바르지 않습니다.');
   const audience = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
-  if (claims.iss !== discovery.issuer || !audience.includes(clientId) || claims.exp * 1000 < now - 60000 || (nonce && claims.nonce !== nonce)) throw new Error('ID 토큰 확인에 실패했습니다.');
+  if (claims.iss !== discovery.issuer || !audience.includes(clientId) || !Number.isFinite(claims.exp) || claims.exp * 1000 < now - 60000 || (nonce && claims.nonce !== nonce)) throw new Error('ID 토큰 확인에 실패했습니다.');
   return claims;
 }
 

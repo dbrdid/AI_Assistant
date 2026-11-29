@@ -3,7 +3,7 @@
 // ============================================================
 
 import React, { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import ScreenHeader from '../../../shared/components/ScreenHeader';
 import ConfirmDialog from '../../../shared/components/ConfirmDialog';
 import Icon from '../../../shared/components/Icon';
@@ -70,7 +70,7 @@ export default function ProjectEditScreen({ navigation, route }) {
         {!!error && <Text style={styles.error} accessibilityRole="alert" accessibilityLiveRegion="polite">{error}</Text>}
 
         <View>
-          <Line icon="calendar" label="마감일" value={f.due ? `${fromKey(f.due).getFullYear()}년 ${fromKey(f.due).getMonth() + 1}월 ${fromKey(f.due).getDate()}일` : '없음'} onPress={() => setPickDate(true)} right={f.due ? <Pressable accessibilityRole="button" accessibilityLabel="마감일 지우기" onPress={() => set('due')('')} hitSlop={8} style={styles.clear}><Icon name="x" size={16} color={colors.muted} /></Pressable> : null} />
+          <Line icon="calendar" label="마감일" value={f.due ? `${fromKey(f.due).getFullYear()}년 ${fromKey(f.due).getMonth() + 1}월 ${fromKey(f.due).getDate()}일` : '없음'} onPress={() => { Keyboard.dismiss(); setPickDate(true); }} right={f.due ? <Pressable accessibilityRole="button" accessibilityLabel="마감일 지우기" onPress={() => set('due')('')} hitSlop={8} style={styles.clear}><Icon name="x" size={16} color={colors.muted} /></Pressable> : null} />
           <Chips label="중요도" options={PRIORITIES} value={f.priority} onChange={set('priority')} />
           <Chips label="상태" options={PROJECT_STATUSES} value={f.status} onChange={set('status')} />
           <Chips label="알림" options={ALARMS} value={f.alarm} onChange={set('alarm')} />
@@ -87,7 +87,7 @@ export default function ProjectEditScreen({ navigation, route }) {
         )}
       </ScrollView>
 
-      <DatePickerModal key={`d-${pickDate}`} visible={pickDate} value={f.due || undefined} onPick={(k) => { set('due')(k); setPickDate(false); }} onClose={() => setPickDate(false)} />
+      <DatePickerModal visible={pickDate} value={f.due || undefined} onPick={(k) => { set('due')(k); setPickDate(false); }} onClose={() => setPickDate(false)} />
       <ConfirmDialog
         visible={confirmDelete}
         title="프로젝트를 삭제할까요?"
@@ -96,8 +96,8 @@ export default function ProjectEditScreen({ navigation, route }) {
         danger
         onCancel={() => setConfirmDelete(false)}
         onConfirm={() => {
-          deleteProject(existing.id);
           setConfirmDelete(false);
+          if (!deleteProject(existing.id)) return;
           if (navigation.selectTab) navigation.selectTab(ROUTES.Projects);
           else navigation.goBack();
         }}

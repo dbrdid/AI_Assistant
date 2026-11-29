@@ -60,7 +60,7 @@ export default function HomeScreen({ navigation, route }) {
   const myName = settings.profile?.name?.trim() || '';
 
   // ---------- 공간 ----------
-  const { list: spacesList } = useWorkspaces();
+  const { list: spacesList, current: currentSpace } = useWorkspaces();
   const spaces = useSpaceInfo();
   const teams = spacesList.filter((w) => !w.personal);
   const personalId = spacesList.find((w) => w.personal)?.id;
@@ -191,6 +191,7 @@ export default function HomeScreen({ navigation, route }) {
             key={p.id}
             p={p}
             actions={actions}
+            readOnly={currentSpace?.roleCode === 'VIEWER'}
             expanded={selectedProposal === p.id}
             onToggle={() => setSelectedProposal((id) => (id === p.id ? null : p.id))}
             onSource={() => go(ROUTES.MemoEdit, { memoId: p.sourceId })}

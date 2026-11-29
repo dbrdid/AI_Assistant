@@ -89,15 +89,40 @@ export function planItemCommand(rt, input, { memoId, originalRequest, canWrite }
     if (said !== null && !INTENT[action].test(originalRequest)) throw new Error('요청한 작업과 해석 결과가 다릅니다. 다시 확인해 주세요.');
   };
   // 날짜·시간은 사용자가 '12월 3일', '12/3', '오후 4시'처럼 말해도 같은 값으로 본다
+  const validIsoDate = value => {
+    const [y, m, d] = value.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+  };
+  const validClock = value => /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
   const dateStated = (date, time) => {
+    if (!validIsoDate(date)) throw new Error('유효하지 않은 날짜(' + date + ')라 실행하지 않았습니다.');
+    if (time && !validClock(time)) throw new Error('유효하지 않은 시간(' + time + ')이라 실행하지 않았습니다.');
     if (said === null) return;
-    const [, m, d] = date.split('-').map(Number);
-    if (![date, `${m}월${d}일`, `${m}/${d}`].some(form => said.includes(form))) throw new Error('요청에 없는 날짜(' + date + ')라 실행하지 않았습니다.');
+    const [y, m, d] = date.split('-').map(Number);
+    const statedYears = [...said.matchAll(/(?<!\d)(\d{4})(?:년|-\d{1,2}-\d{1,2})/g)].map(match => Number(match[1]));
+    if (statedYears.length && !statedYears.includes(y)) throw new Error('요청에 없는 날짜(' + date + ')라 실행하지 않았습니다.');
+    const datePatterns = [
+      new RegExp(`(?<!\\d)${date}(?!\\d)`),
+      new RegExp(`(?<!\\d)${m}월${d}일`),
+      new RegExp(`(?<!\\d)0?${m}/0?${d}(?!\\d)`),
+    ];
+    if (!datePatterns.some(re => re.test(said))) throw new Error('요청에 없는 날짜(' + date + ')라 실행하지 않았습니다.');
     if (time) {
       const [h, min] = time.split(':').map(Number);
       const h12 = h % 12 || 12;
-      const forms = [time, `${h}시`, `${h12}시`].map(form => form + (min && !form.includes(':') ? `${min}분` : ''));
-      if (!forms.some(form => said.includes(form)) && !(min === 30 && said.includes(`${h12}시반`))) throw new Error('요청에 없는 시간(' + time + ')이라 실행하지 않았습니다.');
+      const clockRe = new RegExp(`(?<!\\d)${time}(?!\\d)`);
+      const korRe = min
+        ? new RegExp(`(?<!\\d)(?:${h}|${h12})시0?${min}분(?!\\d)`)
+        : new RegExp(`(?<!\\d)(?:${h}|${h12})시(?!간|\\d|반)`);
+      const halfRe = min === 30 ? new RegExp(`(?<!\\d)(?:${h}|${h12})시반`) : null;
+      const matched = clockRe.test(said) || korRe.test(said) || Boolean(halfRe?.test(said));
+      if (!matched) throw new Error('요청에 없는 시간(' + time + ')이라 실행하지 않았습니다.');
+      // 명시적인 오전/오후(저녁) 표기가 있으면 12시간대와 어긋나지 않아야 함
+      const explicitAm = new RegExp(`오전(?:${h12}|0?${h12})시`).test(said) || new RegExp(`새벽(?:${h12}|0?${h12})시`).test(said);
+      const explicitPm = new RegExp(`(?:오후|저녁)(?:${h12}|0?${h12})시`).test(said);
+      if (explicitAm && !explicitPm && h >= 12) throw new Error('요청에 없는 시간(' + time + ')이라 실행하지 않았습니다.');
+      if (explicitPm && !explicitAm && h < 12) throw new Error('요청에 없는 시간(' + time + ')이라 실행하지 않았습니다.');
     }
   };
   let used = false;

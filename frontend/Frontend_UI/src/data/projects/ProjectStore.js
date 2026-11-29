@@ -184,6 +184,10 @@ export async function itemAccessOf(kind, id) {
   const ws = rt?.store.getCurrentWorkspace();
   if (!ws?.serverId || !id) return 'open';
   const entity = kind === 'task' ? 'tasks' : 'notes';
+  if (sharedSession !== rt.session.id || !shared.has(ws.serverId)) {
+    await refreshShared(ws.serverId);
+    if (maybeRuntime() !== rt || rt.store.getCurrentWorkspace()?.serverId !== ws.serverId) return 'unknown';
+  }
   const entry = sharedEntry(rt, ws.serverId);
   const rows = (entry.itemAccess ?? EMPTY).filter(a => a.entity === entity && a.entity_key === id && !a.deleted_at);
   if (!rows.length) return 'open';
@@ -471,10 +475,15 @@ export const deleteProject = id => safely(() => {
     const links = readLinks();
     const drop = map => Object.fromEntries(Object.entries(map).filter(([, p]) => p !== id));
     writeLinks({ memos: drop(links.memos), files: drop(links.files) });
-    for (const t of rt.store.getTasks()) if (t.projectId === id) rt.store.updateTask(t.id, { projectId: null });
+    for (const t of rt.store.getTasks()) if (t.projectId === id) rt.store.updateTask(t.id, { projectId: null, project: '' });
     return true;
   }
   guardManage(rt, ws, id);
+  const links = readLinks();
+  if (Object.values(links.files).some(p => p === id)) {
+    const files = Object.fromEntries(Object.entries(links.files).filter(([, p]) => p !== id));
+    writeLinks({ ...links, files });
+  }
   background(pushShared(rt, ws, [{ kind: 'delete', entity: 'projects', id }]));
   return true;
 }, false);
@@ -486,7 +495,13 @@ function setLinks(projectId, kind, ids) {
   const { rt, ws } = current();
   const k = kindOf(kind);
   if (k === 'tasks') {
-    for (const id of ids) if ((rt.store.getTask(id)?.projectId ?? null) !== projectId) rt.store.updateTask(id, { projectId });
+    const projectTitle = projectId ? (getProject(projectId)?.title ?? '') : '';
+    for (const id of ids) {
+      const task = rt.store.getTask(id);
+      if (task && ((task.projectId ?? null) !== projectId || (task.project ?? '') !== projectTitle)) {
+        rt.store.updateTask(id, { projectId, project: projectTitle });
+      }
+    }
     return true;
   }
   if (k === 'files' || ws.personal) {

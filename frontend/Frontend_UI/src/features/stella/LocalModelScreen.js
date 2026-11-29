@@ -176,7 +176,7 @@ export default function LocalModelScreen({ navigation, route, sheet = null }) {
   function useReply(replace = false, answer = reply) {
     try {
       if (!inScope()) throw new Error('계정 또는 공간이 바뀌었습니다. 다시 열어 주세요.');
-      if (answer.command) { sheet?.onClose(); navigation.navigate(ROUTES.AppCommand, { command: answer.command, commands: answer.commands, originalRequest: target ? '"' + String(target.text ?? '').replace(/\s+/g, ' ').trim().slice(0, 300) + '" ' + reviewRequest : reviewRequest, memoId: route?.params?.memoId }); }
+      if (answer.command) { sheet?.onClose(); navigation.navigate(ROUTES.AppCommand, { command: answer.command, commands: answer.commands, originalRequest: reviewRequest, memoId: route?.params?.memoId }); }
       else {
         // 시트: 문서의 지금 판(편집 중인 내용을 먼저 저장)에 넣는다
         const revision = sheet ? sheet.prepare()?.revision : route.params.revision;
@@ -282,7 +282,7 @@ export default function LocalModelScreen({ navigation, route, sheet = null }) {
         {!!reply && <View style={reply.command ? s.reviewDetail : s.aiReply}><Text style={s.aiReplyLabel}>{reply.command ? '실행할 작업' : reply.question ? 'AI 질문' : 'AI 답변'}{reply.command ? '' : ` (${reply.model})`}</Text>
           {reply.command
             ? <InlineCommand key={reply.command + (reply.commands?.length ?? 1)} commands={reply.commands ?? [reply.command]} navigation={navigation}
-                originalRequest={target ? '"' + String(target.text ?? '').replace(/\s+/g, ' ').trim().slice(0, 300) + '" ' + reviewRequest : reviewRequest}
+                originalRequest={reviewRequest}
                 memoId={route?.params?.memoId} onLeave={() => sheet?.onClose()} onApplied={sheet?.onApplied} />
             : <Text selectable style={s.proposalBody}>{reply.text}</Text>}
           <View style={s.aiActions}>

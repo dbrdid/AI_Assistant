@@ -9,7 +9,7 @@ import { createContext, useContext } from 'react';
 
 // tabRoot: 하단 탭으로 연 화면인지 · goBack: 내비게이터의 뒤로 가기 (화면이 넘긴 onBack 과 비교용)
 // embedded: 상단 탭의 하위 화면으로 끼워 넣은 경우. 탭이 이미 위치를 보여 주므로 머리글은 제목 줄만 남긴다.
-const ScreenEntry = createContext({ tabRoot: false, goBack: null, embedded: false });
+const ScreenEntry = createContext({ tabRoot: false, goBack: null, embedded: false, active: true });
 export const ScreenEntryProvider = ScreenEntry.Provider;
 export const useScreenEntry = () => useContext(ScreenEntry);
 

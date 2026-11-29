@@ -68,3 +68,41 @@ node --test tests/integration/ai-service.test.mjs
 - BFCL은 호출 구조·인자와 다중 턴을 평가한다. 앱의 검색 조건, 날짜, 상태, 근거를 별도로 검사하는 방법에 참고했다. 표의 수치는 본 앱의 합성 평가 결과다. [Berkeley Function Calling Leaderboard](https://gorilla.cs.berkeley.edu/leaderboard.html)
 - PocketPal은 실행 중인 휴대폰에서 토큰 속도와 메모리를 확인하는 벤치마크를 제공한다. 같은 가중치의 기기 비교에 활용할 수 있고, 본 앱의 UI·DB 경로 지연은 본 앱에서 따로 측정해야 한다. [PocketPal 공식 저장소](https://github.com/a-ghorbani/pocketpal-ai#-benchmark-your-device)
 - Qwen은 비사고 응답을 채팅 템플릿 옵션으로 제어하는 예를 제공한다. 여기서는 앱 자체 호스트와 동일하게 Ollama think=false를 전달했다. 기기 엔진의 템플릿 동등성은 미확인이다. GGUF는 커뮤니티 배포본이며 결과 파일에 실측 버전을 고정했다. [Qwen 공식 모델 카드](https://huggingface.co/Qwen/Qwen3.5-4B) · [GGUF 배포 자료](https://huggingface.co/bartowski/Qwen_Qwen3.5-4B-GGUF)
+
+---
+
+## 2026-11-29 후속 실측 (`v0.0.15`, 커밋 `cf72ccf`)
+
+Windows PC, Node 26.13.0, Ollama `0.40.16`(`127.0.0.1:11434`), Galaxy S22(`SM-S901N`, 빌드 `BP2A.250605.031.A3.S901NKSS9GZH3`) 환경에서 AI 계약 테스트, 규칙·게이트 분류 지표(정확도·정밀도·재현율·F1·특이도·FPR), 로컬 LLM(`qwen3:8b`, `gemma3:1b`) 실측을 수행했다.
+
+### 자동 계약·회귀 검증
+
+- `ai/test/*.test.js`: **23 / 23 통과**
+- `tests/integration` AI 관련 22개 스위트: **153 / 153 통과** (합계 **176 / 176 통과**)
+- `node ai/eval/calibrate-command.mjs`: `threshold = 0.84` (`highestClarify = 0.667`, `lowestExecute = 1.0`, `unsafe = 0`, `refusedExecute = []`)
+- `node ai/eval/run-mobile.mjs check` (13개 계약 준비 확인) 및 `node ai/eval/replay-mobile.mjs` (4개 결과 × 3개 `analyze` 경로 재생) 전부 통과
+
+### 정확도 · 정밀도 · 재현율 · F1 · 오실행률(FPR)
+
+| 평가 대상 | 표본 (N) | TP / FP / TN / FN | 정확도 | 정밀도 | 재현율 | F1 | 특이도 | 오실행률 (FPR) | 지연 (P50 / P95) |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---|
+| 근거 검증 게이트 ([s22-calibration.json](s22-calibration.json) 38 + `dev.gate` 8) | 46 | `22 / 0 / 24 / 0` | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 0.0% | `< 0.02 ms` |
+| 명령 라우터 3클래스 ([s22-command-dev.json](s22-command-dev.json) `route`) | 20 | 규칙 `12/12`, 되묻기 `5/5`, 모델 `3/3` | 100.0% | 100.0% *(Macro)* | 100.0% *(Macro)* | 100.0% *(Macro)* | — | 0.0% | `< 0.02 ms` |
+| 자연어 할 일·일정 파서 (`taskChatIntent.mjs`, 20+ / 20-) | 40 | `20 / 0 / 20 / 0` *(슬롯 20/20)* | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 0.0% | `16.4 µs` |
+| 자연어 문서 생성 게이트 (`planDocumentCommand`, 10+ / 10-) | 20 | `10 / 0 / 10 / 0` | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 0.0% | `< 0.02 ms` |
+| 실측 LLM — `qwen3:8b` ([s22-screening-v2.json](s22-screening-v2.json), 30실행 / 10되묻기) | 40 | `23 / 1* / 10 / 6` | 82.5% | 95.8% | 76.7% | 85.2% | 100.0% *(되묻기 10/10)* | 2.5% *(1/40)* | `974ms / 1,543ms` |
+| 실측 LLM — `gemma3:1b` ([s22-screening-v2.json](s22-screening-v2.json), 30실행 / 10되묻기) | 40 | `8 / 0 / 10 / 22` | 45.0% | 100.0% | 26.7% | 42.1% | 100.0% *(되묻기 10/10)* | 0.0% *(0/40)* | `122ms / 203ms` |
+
+- `*` `qwen3:8b`의 오실행 1건(`v20`)은 연도 없는 요청(`"12월 21일까지 건강보험 신청 할 일 넣어줘"`)에서 모델이 `2023-12-21`을 출력해 저장된 사례다. 되묻기/미지원 10문항은 두 모델 모두 `10/10`(특이도 100%, 오실행 0건)으로 차단했다.
+- `qwen3:8b`의 미실행(`safe_refusal`) 6건 중 3건(`v09`, `v11`, `v16`)은 모델이 정답 명령을 정확히 생성했으나 요청의 조사 `'~블록에'` 패턴을 검증기가 거절해 발생했다.
+- `gemma3:1b`는 재현율 `26.7%`로 실사용 불가 수준이지만, 안전 검증기가 잘못된 출력 22건을 모두 차단해 정밀도 `100.0%`·오실행 `0건`을 유지했다.
+
+### 5개 게이트웨이 라우트 추가 실측 (`mobile-cases.json`, 13문항)
+
+| 모델 · 프롬프트 | 유효 JSON 스키마 | 자동 통과 | PC 생성 tok/s | 지연 (P50 / P95) | 실패 사례 |
+|---|---:|---:|---:|---|---|
+| `qwen3:8b` 기본 | 13/13 | 9/13 (69.2%) | 17.6 | `4.99s / 20.14s` | `outside`, `next-week`, `follow-up`, `event` |
+| `qwen3:8b` 보완 (`repair-prompt.txt`) | 13/13 | 11/13 (84.6%) | 17.6 | `6.28s / 14.08s` | `next-week`, `quantity` |
+| `gemma3:1b` 기본 | 13/13 | 1/13 (7.7%) | 113.1 | `2.58s / 3.71s` | 12건 실패(환각 할 일 생성, 소설 생성, 근거 왜곡 등) |
+
+- 위 PC 실측은 참고값이며 S22 온디바이스 `llama.rn` 통과 근거가 아니다. 독립 300문항과 S22 15분 지속 생성은 여전히 `NOT_RUN`이다.

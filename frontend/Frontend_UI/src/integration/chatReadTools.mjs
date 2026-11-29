@@ -82,7 +82,7 @@ export function planChatReadTool(question, history, today) {
   return null;
 }
 
-const shortDate = value => `${Number(value.slice(5, 7))}월 ${Number(value.slice(8, 10))}일`;
+const shortDate = value => (/^\d{4}-\d{2}-\d{2}$/.test(String(value ?? '')) ? `${Number(value.slice(5, 7))}월 ${Number(value.slice(8, 10))}일` : '날짜 없음');
 const projectSource = ({ id, title }) => ({ id, type: 'project', title, route: 'ProjectDetail' });
 const taskSource = ({ id, kind, title }) => ({ id, type: kind, title, route: 'TaskEdit' });
 const fileSource = ({ id, name }) => ({ id, type: 'file', title: name, route: 'Files' });

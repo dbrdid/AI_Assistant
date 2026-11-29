@@ -10,7 +10,7 @@ import { planCommand } from './appCommands.mjs';
 import { splitRequest } from './commandSteps.mjs';
 import { planProjectCommand } from './projectCommands.mjs';
 import { planDocumentCommand, planItemCommand } from './itemCommands.mjs';
-import { addProject, getProjects, setItemProject, updateProject } from '../../data/projects/ProjectStore';
+import { addProject, getProjects, itemAccessOf, setItemProject, updateProject } from '../../data/projects/ProjectStore';
 import ReviewActions from '../../shared/components/ReviewActions';
 import { styles as s } from './theme';
 
@@ -67,7 +67,10 @@ const OPENS = /열어\s*줘$|만들기\s*[:：]/;
 export default function InlineCommand({ commands, originalRequest, memoId, navigation, onLeave, onApplied }) {
   const { owner, planStep } = useCommandPlanner(commands.length);
   const [placed, setPlaced] = useState(false);
-  const proposeInDocument = (i, memoId) => {
+  const proposeInDocument = async (i, memoId) => {
+    if (['view', 'unknown'].includes(await itemAccessOf('memo', memoId))) {
+      throw new Error('이 문서에 대한 변경 권한을 확인해 주세요.');
+    }
     const memo = owner.store.getMemo(memoId);
     if (!memo || memo.deletedAt) throw new Error('문서를 찾을 수 없습니다.');
     const original = owner.documents.blocksFor(memo);
@@ -82,13 +85,20 @@ export default function InlineCommand({ commands, originalRequest, memoId, navig
   const [done, setDone] = useState(false);
   const make = (i, memo) => {
     try {
-      if (memo && DOCUMENT_BLOCK_COMMAND.test(commands[i])) { proposeInDocument(i, memo); return { placed: true }; }
+      if (memo && DOCUMENT_BLOCK_COMMAND.test(commands[i])) return { waiting: true, waitingIndex: i, waitingMemo: memo };
       return { plan: planStep(commands[i], originalRequest, memo) };
     } catch (error) { return { error: error.message }; }
   };
-  // 문서 블록 작업은 그리기 중이 아니라 효과에서 한 번만 넣는다 (저장이 따르므로)
-  const [step, setStep] = useState(() => (memoId && DOCUMENT_BLOCK_COMMAND.test(commands[0]) ? { waiting: true } : make(0, memoId)));
-  useEffect(() => { if (step.waiting) setStep(make(0, memoId)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // 문서 블록 작업은 그리기 중이 아니라 효과에서 권한 확인 후 한 번만 넣는다 (저장이 따르므로)
+  const [step, setStep] = useState(() => make(0, memoId));
+  useEffect(() => {
+    if (!step.waiting) return undefined;
+    let alive = true;
+    proposeInDocument(step.waitingIndex ?? index, step.waitingMemo ?? target)
+      .then(() => { if (alive) setStep({ placed: true }); })
+      .catch(error => { if (alive) setStep({ error: error.message }); });
+    return () => { alive = false; };
+  }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
   const feedback = (decision, detail = '') => {
     try { owner.store.recordAiFeedback({ surface: 'command', decision, request: originalRequest, output: commands[index], detail }); } catch { /* never blocks */ }
   };
@@ -107,9 +117,13 @@ export default function InlineCommand({ commands, originalRequest, memoId, navig
     setPlaced(true);
     onLeave?.();
   }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
-  function approve() {
+  async function approve() {
     setMessage('');
     try {
+      const accessTarget = step.plan?.taskId ? ['task', step.plan.taskId] : target ? ['memo', target] : null;
+      if (accessTarget && ['view', 'unknown'].includes(await itemAccessOf(...accessTarget))) {
+        throw new Error('이 항목에 대한 변경 권한을 확인해 주세요.');
+      }
       const result = step.plan.approve(maybeRuntime());
       feedback('accepted');
       onApplied?.();   // 열려 있는 편집기가 바뀐 내용을 다시 읽게

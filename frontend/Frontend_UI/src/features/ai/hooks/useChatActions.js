@@ -32,7 +32,8 @@ function resolveChatCommandPlan(own, { command, originalRequest, memoId, scope, 
     return maybeRuntime() === own && ws.id === scope.workspaceId && !own.closedSpaces.has(scope.workspaceId) && (ws.personal || ws.roleCode !== 'VIEWER');
   };
   const projectTools = {
-    getProjects, addProject, updateProject,
+    getProjects: () => getProjects().filter(project => !readPreference(`ai-excluded:${project.id}`, false)),
+    addProject, updateProject,
     getTasks: () => own.store.getTasks(),
     getTask: id => own.store.getTask(id),
     setTaskProject: (taskId, projectId) => setItemProject('task', taskId, projectId),
@@ -54,12 +55,15 @@ export function buildCommandApprovalDraft(commandSpec) {
   try {
     const plan = resolveChatCommandPlan(own, commandSpec);
     const memo = commandSpec.memoId ? own.store.getMemo(commandSpec.memoId) : null;
+    const task = plan.taskId ? own.store.getTask(plan.taskId) : null;
     return {
       text: '실행할 작업을 확인해 주세요.',
       chatCommand: {
         ...commandSpec,
         summary: plan.summary,
         taskId: plan.taskId ?? null,
+        taskRevision: task?.revision ?? null,
+        memoRevision: memo?.revision ?? commandSpec.revision ?? null,
         memoTitle: memo ? (memo.title || '제목 없는 문서') : '',
       },
     };
@@ -119,6 +123,21 @@ export default function useChatActions({ messages, setMessages, dirty, actionSav
         throw new Error('이 항목에 대한 변경 권한을 확인해 주세요.');
       }
       const verified = resolveChatCommandPlan(own, form);
+      if (form.taskId) {
+        const currentTask = own.store.getTask(form.taskId);
+        if (!currentTask || verified.taskId !== form.taskId || (form.taskRevision != null && currentTask.revision !== form.taskRevision)) {
+          throw new Error('항목이 바뀌었습니다. 요청을 다시 검토해 주세요.');
+        }
+      }
+      if (form.memoId && form.memoRevision != null) {
+        const currentMemo = own.store.getMemo(form.memoId);
+        if (!currentMemo || currentMemo.deletedAt || currentMemo.revision !== form.memoRevision) {
+          throw new Error('문서가 바뀌었습니다. 요청을 다시 검토해 주세요.');
+        }
+      }
+      if (form.summary && verified.summary !== form.summary) {
+        throw new Error('검토한 내용과 달라졌습니다. 요청을 다시 확인해 주세요.');
+      }
       const result = verified.approve(maybeRuntime());
       const resultRoute = result?.route ?? (form.memoId ? ROUTES.MemoEdit : null);
       const resultParams = result?.params ?? (form.memoId ? { memoId: form.memoId } : undefined);
@@ -241,15 +260,25 @@ export default function useChatActions({ messages, setMessages, dirty, actionSav
   }, [actionSaves, dirty, navigateFromChat, setBanner, setMessages]);
 
   const onMakeDoc = useCallback((answer) => {
+    const key = `doc:${answer.id}`;
+    if (actionSaves.current.has(key)) return;
+    actionSaves.current.add(key);
     try {
+      const own = runtime();
+      const ws = own.store.getCurrentWorkspace();
+      if (own.closedSpaces.has(ws.id) || (!ws.personal && ws.roleCode === 'VIEWER')) {
+        throw new Error('이 공간에서는 문서를 만들 권한이 없어요.');
+      }
       const question = messages[messages.indexOf(answer) - 1]?.text ?? '';
       const title = (/^#{1,6}\s+(.+)$/m.exec(answer.text)?.[1] || question || answer.text.split('\n')[0]).replace(/\*\*/g, '').trim().slice(0, 40);
-      const id = createAiDocument(runtime(), { title, text: answer.text }, { read: readPreference, write: writePreference }, randomUUID);
+      const id = createAiDocument(own, { title, text: answer.text }, { read: readPreference, write: writePreference }, randomUUID);
       navigateFromChat(ROUTES.MemoEdit, { memoId: id });
     } catch (e) {
       setBanner(e.message);
+    } finally {
+      actionSaves.current.delete(key);
     }
-  }, [messages, navigateFromChat, setBanner]);
+  }, [actionSaves, messages, navigateFromChat, setBanner]);
 
   return { onCommand, onDraft, onTask, onProject, onMakeDoc };
 }

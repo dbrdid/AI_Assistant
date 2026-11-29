@@ -141,7 +141,7 @@ export function approveProposal(ctx, proposalId, edits = {}, { reviewedRevision 
   let source = null;
   if (p.sourceType === 'memo') {
     source = memoRow(ctx, p.sourceId);
-    if (!source || source.revision !== (reviewedRevision ?? p.sourceRevision)) fail('source_changed');
+    if (!source || source.deleted_at !== null || source.revision !== (reviewedRevision ?? p.sourceRevision)) fail('source_changed');
   }
 
   let saved;

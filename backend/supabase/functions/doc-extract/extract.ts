@@ -73,13 +73,41 @@ export function detectKind(bytes: Uint8Array, mime?: string | null, name?: strin
   if (!isZip) return null;
   if (m === MIME.DOCX || ext === "docx") return "DOCX";
   if (m === MIME.PPTX || ext === "pptx") return "PPTX";
-  // 형식·이름이 없으면 zip 안 구조로 판단
+  // 형식·이름이 없으면 zip 압축을 풀지 않고 파일 목록(헤더)만으로 판단 (Zip Bomb 방지)
   try {
-    const names = Object.keys(unzipSync(bytes, { filter: (f) => f.name === "word/document.xml" || f.name === "ppt/presentation.xml" }));
-    if (names.includes("word/document.xml")) return "DOCX";
-    if (names.includes("ppt/presentation.xml")) return "PPTX";
+    const names = listZipEntryNames(bytes);
+    if (names.has("word/document.xml")) return "DOCX";
+    if (names.has("ppt/presentation.xml")) return "PPTX";
   } catch { /* 깨진 zip */ }
   return null;
+}
+
+/** ZIP 압축을 해제하지 않고 Central Directory(또는 Local File Header)에서 엔트리 이름만 안전하게 읽는다 */
+function listZipEntryNames(bytes: Uint8Array): Set<string> {
+  const names = new Set<string>();
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const dec = new TextDecoder();
+  // End of Central Directory(EOCD: 0x06054b50)를 뒤에서 최대 65557바이트 범위 내 탐색
+  const minPos = Math.max(0, bytes.length - 65557);
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= minPos; i--) {
+    if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd >= 0) {
+    const count = Math.min(view.getUint16(eocd + 10, true), 2048);
+    let offset = view.getUint32(eocd + 16, true);
+    for (let n = 0; n < count && offset + 46 <= bytes.length; n++) {
+      if (view.getUint32(offset, true) !== 0x02014b50) break;
+      const nameLen = view.getUint16(offset + 28, true);
+      const extraLen = view.getUint16(offset + 30, true);
+      const commentLen = view.getUint16(offset + 32, true);
+      const nameEnd = offset + 46 + nameLen;
+      if (nameEnd > bytes.length) break;
+      names.add(dec.decode(bytes.subarray(offset + 46, nameEnd)));
+      offset = nameEnd + extraLen + commentLen;
+    }
+  }
+  return names;
 }
 
 // ---------------------------------------------------------------------

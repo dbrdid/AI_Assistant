@@ -223,7 +223,7 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
   const send = useCallback(
     async (raw) => {
       const text = raw.trim() || (ready.length ? ATTACH_ONLY_QUESTION : '');
-      if (!text || status !== 'idle' || reading) return;
+      if (!text || status !== 'idle' || reading || requestRef.current) return;
       const taskAction = !ready.length && parseTaskAction(text, todayIn(aiPolicy().timezone));
       if (taskAction) {
         const { form, text: replyText } = buildTaskApprovalDraft(taskAction);
@@ -568,12 +568,13 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
               <Text style={styles.routeText}>사용량</Text>
             </Pressable>
             <View style={{ flex: 1 }} />
-            <Pressable accessibilityRole="button" accessibilityLabel={`AI 선택, 지금 ${AI_ROUTE_LABEL[route]}`} onPress={() => setPanel('route')} style={styles.routeChip}>
-              <Text style={[styles.routeText, routeReady && !allowed && { color: colors.coral }]}>{AI_ROUTE_LABEL[route]}{routeReady && !allowed ? ', 사용 불가' : ''}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel={`AI 선택, 지금 ${AI_ROUTE_LABEL[route]}`} onPress={() => setPanel('route')} style={[styles.routeChip, { flexShrink: 1, minWidth: 0 }]}>
+              <Text numberOfLines={1} style={[styles.routeText, { flexShrink: 1 }, routeReady && !allowed && { color: colors.coral }]}>{AI_ROUTE_LABEL[route]}{routeReady && !allowed ? ', 사용 불가' : ''}</Text>
               <Icon name="chevronDown" size={14} color={colors.muted} />
             </Pressable>
             {status === 'idle' ? (
               <Pressable
+                key="send"
                 accessibilityRole="button"
                 accessibilityLabel="전송"
                 accessibilityState={{ disabled: !canSend }}
@@ -584,7 +585,7 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
                 <Icon name="arrowUp" size={22} color={colors.onPrimary} strokeWidth={2.4} />
               </Pressable>
             ) : (
-              <Pressable accessibilityRole="button" accessibilityLabel="답변 중지" onPress={stop} style={({ pressed }) => [styles.sendBtn, styles.sendOn, pressed && { opacity: 0.85 }]}>
+              <Pressable key="stop" accessibilityRole="button" accessibilityLabel="답변 중지" onPress={stop} style={({ pressed }) => [styles.sendBtn, styles.sendOn, pressed && { opacity: 0.85 }]}>
                 <Icon name="stop" size={20} color={colors.onPrimary} />
               </Pressable>
             )}

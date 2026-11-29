@@ -102,7 +102,7 @@ function refreshCloud() {
 // 런타임 변경(동기화 결과, 작업 공간 전환 등) 후 다시 읽습니다. 여러 요청은 하나로 합칩니다.
 let cloudTimer = null;
 runtimeSubscribe((domain, key) => {
-  if (domain === 'prefs' && !String(key || '').includes('cloud-file-texts')) return;
+  if (domain === 'prefs' && !String(key || '').includes('cloud-file-text')) return;
   if (cloudTimer) return;
   cloudTimer = setTimeout(() => { cloudTimer = null; void refreshCloud(); }, 150);
 });
@@ -199,7 +199,7 @@ export async function uploadLocalProjectFile(id) {
     ...(row.saveDirectoryReference ? { accessReference: row.saveDirectoryReference } : {}),
   };
   if (WEB && row.webName) {
-    asset.file = await (await webDir()).getFileHandle(row.webName).getFile();
+    asset.file = await (await (await webDir()).getFileHandle(row.webName)).getFile();
     asset.uri = asset.uri || `local:${row.id}`;
   }
   return uploadProjectFile(asset);
@@ -401,7 +401,7 @@ async function copyToDeviceFolder(sourceUri, name, mimeType) {
     }
   }
   try {
-    return await copyIntoDirectory(sourceUri, name, mimeType, root);
+    return { ...(await copyIntoDirectory(sourceUri, name, mimeType, root)), saveDirectoryReference: rootAccess.reference };
   } catch (rootError) {
     try {
       const appDirectory = await getAppSaveDirectory(root);

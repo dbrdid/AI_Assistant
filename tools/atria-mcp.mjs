@@ -213,14 +213,23 @@ async function openLiveBackend({ dbPath, workspace, allowProposals }) {
         const memo = store.getMemo(id);
         if (!memo || memo.deletedAt !== null || isExcluded(memo.id)) return content({ error: 'Document not found in active workspace' }, true);
         const text = memo.body ?? '';
-        const blocks = documents.blocksFor(memo).slice(0, 100);
+        const rawBlocks = documents.blocksFor(memo).slice(0, 100);
+        const blocks = [];
+        let blocksChars = 0;
+        let blocksTruncated = rawBlocks.length < documents.blocksFor(memo).length;
+        for (const block of rawBlocks) {
+          const serialized = JSON.stringify(block);
+          if (blocksChars + serialized.length > MAX_OUTPUT_CHARS) { blocksTruncated = true; break; }
+          blocksChars += serialized.length;
+          blocks.push(block);
+        }
         return content({
           id: memo.id,
           title: memoTitle(memo),
           revision: memo.revision,
           updatedAt: memo.updatedAt,
           text: text.slice(0, MAX_OUTPUT_CHARS),
-          truncated: text.length > MAX_OUTPUT_CHARS,
+          truncated: text.length > MAX_OUTPUT_CHARS || blocksTruncated,
           blocks,
         });
       }
@@ -239,7 +248,7 @@ async function openLiveBackend({ dbPath, workspace, allowProposals }) {
         })));
       }
       if (tool.name === 'list_proposals') {
-        return content(store.getProposals().slice(0, MAX_LIST_ITEMS).map(item => ({
+        return content(store.getProposals().filter(item => !item.sourceId || !isExcluded(item.sourceId)).slice(0, MAX_LIST_ITEMS).map(item => ({
           id: item.id, kind: item.kind, title: item.title, date: item.date, start: item.start,
           status: item.status, sourceType: item.sourceType, sourceId: item.sourceId,
         })));

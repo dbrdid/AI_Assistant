@@ -95,7 +95,15 @@ export default function DayAgenda({ selected, tasks, spaces, holidayName, lunarT
           const details = isEvent
             ? [space?.name, span, t.place, rel, t.project]
             : [space?.name ?? '할 일', done ? '완료' : t.project, c === 'overdue' ? '초과' : null];
-          const toggle = () => (t.workspaceId ? taskIn(t, 'toggleDone', t.id) : toggleDone(t.id)); // 합쳐 볼 때는 그 항목의 공간에서
+          const toggle = () => {
+            try {
+              setError('');
+              if (t.workspaceId) taskIn(t, 'toggleDone', t.id);
+              else toggleDone(t.id);
+            } catch (e) {
+              setError(e?.message || '이 항목의 상태를 바꿀 수 없어요');
+            }
+          }; // 합쳐 볼 때는 그 항목의 공간에서
           return (
             <View key={t.id} style={[styles.item, open && styles.itemOpen]}>
               <View style={styles.itemMain}>

@@ -247,8 +247,19 @@ export function trashMemo(ctx, memoId, { promoteChildren = false } = {}) {
   const current = requireMemo(ctx, memoId);
   if (current.deleted_at === null) {
     // Promote direct children within the same store transaction; their bodies and descendants remain intact.
+    // If the parent chain already includes trashed ancestors (e.g. remote delete or bulk trash), walk up to the nearest active ancestor or root.
+    let promoteTo = current.parent_memo_id;
+    const seen = new Set([memoId]);
+    while (promoteTo && !seen.has(promoteTo)) {
+      seen.add(promoteTo);
+      const ancestor = row(ctx, promoteTo);
+      if (!ancestor) { promoteTo = null; break; }
+      if (ancestor.deleted_at === null) break;
+      promoteTo = ancestor.parent_memo_id;
+    }
+    if (promoteTo && seen.has(promoteTo) && row(ctx, promoteTo)?.deleted_at !== null) promoteTo = null;
     const children = promoteChildren ? ctx.db.getAllSync('select id from memos where workspace_id=? and parent_memo_id=? and deleted_at is null', [ctx.ws(), memoId]) : [];
-    for (const child of children) setMemoParent(ctx, child.id, current.parent_memo_id);
+    for (const child of children) setMemoParent(ctx, child.id, promoteTo);
     ctx.db.runSync('update memos set deleted_at=? where id=?', [ctx.now(), memoId]);
     ctx.queue([{ kind: 'delete', entity: 'notes', id: memoId }]);
     ctx.touch('memos');

@@ -92,10 +92,11 @@ export default function Icon({ name, size = 22, color = colors.ink, strokeWidth 
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" style={style}>
       {parts.map((p, i) => {
-        if (typeof p === 'string') return <Path key={i} d={p} />;
-        if (p.c) return <Circle key={i} cx={p.c[0]} cy={p.c[1]} r={p.c[2]} />;
-        if (p.r) return <Rect key={i} x={p.r[0]} y={p.r[1]} width={p.r[2]} height={p.r[3]} rx={p.r[4] || 0} />;
-        if (p.fill) return <Path key={i} d={p.fill} fill={color} stroke="none" />;
+        const key = `${name}-${i}`;
+        if (typeof p === 'string') return <Path key={key} d={p} fill="none" stroke={color} />;
+        if (p.c) return <Circle key={key} cx={p.c[0]} cy={p.c[1]} r={p.c[2]} fill="none" stroke={color} />;
+        if (p.r) return <Rect key={key} x={p.r[0]} y={p.r[1]} width={p.r[2]} height={p.r[3]} rx={p.r[4] || 0} fill="none" stroke={color} />;
+        if (p.fill) return <Path key={key} d={p.fill} fill={color} stroke="none" />;
         return null;
       })}
     </Svg>

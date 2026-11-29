@@ -258,7 +258,11 @@ export function createLocalStore({ db, now = Date.now, newId = defaultId, timezo
     getMemo: memoId => memos.getMemo(ctx, memoId),
     listMemoVersions: memoId => memos.listMemoVersions(ctx, memoId),
     addMemo: input => edit(() => memos.addMemo(ctx, input)),
-    updateMemo: (memoId, patch, options) => edit(() => memos.updateMemo(ctx, memoId, patch, options)),
+    updateMemo: (memoId, patch, options, after) => edit(() => {
+      const saved = memos.updateMemo(ctx, memoId, patch, options);
+      if (typeof after === 'function') after(saved, db);
+      return saved;
+    }),
     setMemoParent: (memoId, parentMemoId) => edit(() => memos.setMemoParent(ctx, memoId, parentMemoId)),
     trashMemo: memoId => edit(() => memos.trashMemo(ctx, memoId)),
     trashDocument: memoId => edit(() => memos.trashMemo(ctx, memoId, { promoteChildren: true })),

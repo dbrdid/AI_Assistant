@@ -62,7 +62,10 @@ async function fakeOpenAI(t, { scope = 'chatgpt.tokens.use.direct email offline_
     pending = q;
     const back = new URL(q.redirect_uri);
     back.search = new URLSearchParams(error ? { error, state: q.state } : { code: 'the-code', state: q.state, scope, ...(clientId ? { client_id: clientId } : {}) }).toString();
-    setTimeout(() => fetch(back).catch(() => {}), 20);
+    setTimeout(() => fetch(back).catch(err => {
+      // Fail fast instead of hanging until test timeout if loopback fetch is blocked
+      process.emitWarning(`Loopback callback fetch failed: ${err?.code || err?.message}`);
+    }), 20);
   };
   return { seen, browser, base };
 }

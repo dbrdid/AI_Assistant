@@ -275,7 +275,7 @@ export default function AppNavigator() {
             그래서 돌아왔을 때 쓰던 입력·스크롤 위치가 그대로 남아 있습니다. */}
         <View style={[styles.fill, tabIndex < 0 && styles.hidden]}>
           <ScreenEntryProvider value={onHome ? HOME_ENTRY : entry}>
-            <HomeScreen navigation={navigation} pagerIndex={pagerIndex} screens={REAL_SCREENS} calendar={calendar} route={lastTab} />
+            <HomeScreen navigation={navigation} pagerIndex={pagerIndex} tabShellActive={tabIndex >= 0} screens={REAL_SCREENS} calendar={calendar} route={lastTab} />
           </ScreenEntryProvider>
         </View>
 

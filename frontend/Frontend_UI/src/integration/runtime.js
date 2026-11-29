@@ -3,7 +3,7 @@ import { LOCAL_PREVIEW } from './mode';
 import { createDocumentWorkspace } from './documentWorkspace.mjs';
 import { AppState, Platform } from 'react-native';
 import { deleteDatabaseAsync, openDatabaseAsync, openDatabaseSync } from 'expo-sqlite';
-import { randomUUID } from 'expo-crypto';
+import { CryptoDigestAlgorithm, digest, randomUUID } from 'expo-crypto';
 import { createLocalStore, createBridge } from '../../../../backend/local/src/index.js';
 import * as engine from '../lib/stella/local-sync';
 import { expoSqliteDb } from '../lib/stella/sqlite-expo';
@@ -12,6 +12,7 @@ import { subscribeWorkspace } from '../lib/stella/realtime';
 import { supabase } from '../lib/stella/supabase';
 import { listMyWorkspaces } from '../lib/stella/workspaces';
 import { listNoteFavorites, setNoteFavorites } from '../lib/stella/favorites';
+import { uploadAttachment } from '../lib/stella/attachments';
 import { createAIService } from './ai-service';
 import { CHAT_LIMITS, answerQuery, askAssistant, excerptFor, planQuery, rankRecords, todayIn, toSources } from '../lib/stella/ai-chat';
 import { requireTransmission } from '../../../../shared/contracts/ai-policy.js';
@@ -72,8 +73,13 @@ function reloadAfterLostWebStorage(error) {
   } catch { return false; }
 }
 
+const MISSING_PREF = Symbol('missing-pref');
+
 export function readPreference(key, fallback) {
-  if (preferenceCache.has(key)) return preferenceCache.get(key);
+  if (preferenceCache.has(key)) {
+    const cached = preferenceCache.get(key);
+    return cached === MISSING_PREF ? fallback : cached;
+  }
   let r;
   try {
     r = current?.db.getFirstSync('select value from integration_preferences where key=?', [key]);
@@ -81,7 +87,11 @@ export function readPreference(key, fallback) {
     if (reloadAfterLostWebStorage(error)) return fallback;
     throw error;
   }
-  const value = r ? JSON.parse(r.value) : fallback;
+  if (!r) {
+    if (current) preferenceCache.set(key, MISSING_PREF);
+    return fallback;
+  }
+  const value = JSON.parse(r.value);
   if (current) preferenceCache.set(key, value);
   return value;
 }
@@ -279,7 +289,31 @@ async function initSession(user, db, syncNative) {
   const closedSpaces = new Set(
     store.getWorkspaces().filter(ws => closedServerIds.has(ws.serverId)).map(ws => ws.id),
   );
-  const bridge = createBridge({ store, engine, db: syncDb, transport: supabaseTransport, accountId: user.id,
+  const uploadSharedPhoto = async (serverId, ref) => {
+    const ws = store.getWorkspaces().find(w => w.serverId === serverId);
+    const localRows = ws ? readPreference(`${ws.id}:files`, []) : [];
+    const row = Array.isArray(localRows) ? localRows.find(f => f?.id === ref) : null;
+    const uri = row?.uri || (typeof ref === 'string' && /^(?:file|content|https?):/i.test(ref) ? ref : '');
+    if (!uri) throw Object.assign(new Error('기기에 저장된 사진 파일을 찾을 수 없어요'), { code: 'FILE_NOT_FOUND' });
+    let bytes;
+    try {
+      bytes = Platform.OS === 'web'
+        ? new Uint8Array(await (await fetch(uri)).arrayBuffer())
+        : await new File(uri).bytes();
+    } catch {
+      throw Object.assign(new Error('기기 사진 파일을 읽을 수 없어요'), { code: 'FILE_NOT_FOUND' });
+    }
+    const uploaded = await uploadAttachment(supabase, {
+      workspaceId: serverId,
+      assetId: randomUUID(),
+      bytes,
+      mimeType: row?.mimeType || 'image/jpeg',
+      name: row?.name || '사진.jpg',
+      digest: b => digest(CryptoDigestAlgorithm.SHA256, b),
+    });
+    return uploaded.id;
+  };
+  const bridge = createBridge({ store, engine, db: syncDb, transport: supabaseTransport, accountId: user.id, newId: randomUUID,
     onWorkspaceAccess: (id, hasAccess) => {
       if (current?.session !== session || current.closedSpaces.has(id) === !hasAccess) return;
       const next = new Set(current.closedSpaces);
@@ -289,22 +323,23 @@ async function initSession(user, db, syncNative) {
       emit();
     },
     favorites: { set: (ws, ids, on) => setNoteFavorites(supabase, ws, ids, on), list: ws => listNoteFavorites(supabase, ws) },
+    photos: { upload: uploadSharedPhoto },
     workspaces: { list: async () => (await listMyWorkspaces()).map(m => ({ id: m.workspace.id, name: m.workspace.name,
       description: m.workspace.description, role: m.role })) },
   });
-  current = { db, syncNative, syncDb, store, bridge, session, stop: null, ai: null, closedSpaces };
-  preferenceCache.clear();
-  const own = current;
   await prepareDocumentTables(db);
+  const own = { db, syncNative, syncDb, store, bridge, session, stop: null, ai: null, documents: null, closedSpaces };
   const documentContent = createStellaDocumentStore({ db, store, notify: emit, tablesReady: true });
-  current.documents = createDocumentWorkspace({ content: documentContent, store, read: readPreference, write: writePreference, isActive: () => current === own, isClosed: id => own.closedSpaces.has(id) });
-  current.ai = createAIService({ store, gateway, newId: randomUUID,
+  own.documents = createDocumentWorkspace({ content: documentContent, store, read: readPreference, write: writePreference, isActive: () => current === own, isClosed: id => own.closedSpaces.has(id) });
+  own.ai = createAIService({ store, gateway, newId: randomUUID,
     getSession: () => current?.session,
     getPolicy: aiPolicy,
   });
+  current = own;
+  preferenceCache.clear();
   const stopBridge = LOCAL_PREVIEW ? () => {} : bridge.start({ onResult: (out) => { logSyncProblems(out); if (current === own) emit(); } });
   const stopSignals = LOCAL_PREVIEW ? () => {} : watchSharedWorkspaces(own);
-  current.stop = () => { stopSignals(); stopBridge(); documentContent.dispose(); };
+  own.stop = () => { stopSignals(); stopBridge(); documentContent.dispose(); };
   store.subscribe(emit); emit();
   return current;
 }
@@ -722,16 +757,16 @@ export async function wipeSessionData() {
   own.db.runSync('delete from integration_preferences');
   preferenceCache.clear();
   await engine.clearLocalSync(own.syncDb);
-  await closeSession(false);
+  await closeSession(false, { flushDrafts: false });
   // 탈퇴한 계정의 빈 DB 파일까지 지움 (웹은 저장 공간이 작아서, 남겨 두면 새 계정이 DB를 못 만듦)
   await deleteAccountFiles(own.session.id);
 }
 
-export async function closeSession(requireSynced = true) {
+export async function closeSession(requireSynced = true, { flushDrafts = true } = {}) {
   const own = current;
   if (!own) return;
   // Persist mounted editor drafts while their original account DB is still open.
-  flushSessionDrafts();
+  if (flushDrafts) flushSessionDrafts();
   if (requireSynced) {
     const status = await own.bridge.status();
     if (status.unsent > 0 || status.state === 'attention') throw new Error('미전송 변경이나 충돌이 있습니다. 동기화 후 로그아웃해 주세요');

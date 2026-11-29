@@ -127,7 +127,7 @@ export default function MonthCalendar({
             hitSlop={6}
             style={styles.monthBtnRow}
           >
-            <Text style={styles.month} accessibilityRole="header">{year}년 {month + 1}월</Text>
+            <Text style={styles.month} numberOfLines={1} accessibilityRole="header">{year}년 {month + 1}월</Text>
             <Icon name="chevronDown" size={16} color={colors.muted} />
           </Pressable>
           <View style={styles.monthNav}>
@@ -244,8 +244,8 @@ const styles = StyleSheet.create({
   grid: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
   // 맨 위 줄: 왼쪽 달 이름, 오른쪽 ‹ › 버튼
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, marginBottom: spacing.sm, paddingLeft: spacing.xs },
-  monthBtnRow: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44 },
-  month: { fontSize: 18, fontWeight: '600', letterSpacing: -0.3, color: colors.ink },
+  monthBtnRow: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, flexShrink: 1, minWidth: 0 },
+  month: { fontSize: 18, fontWeight: '600', letterSpacing: -0.3, color: colors.ink, flexShrink: 1 },
   monthNav: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   search: { marginBottom: spacing.md },
   // 한 주(7칸)를 가로로 나란히

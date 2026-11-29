@@ -35,7 +35,7 @@ const HALF_VISIBLE = 560; // "중간" 단계에서 화면에 보이는 시트 �
 const FLING_MS = 150;    // 손을 뗄 때의 속도로 "150ms 뒤 위치"를 미리 계산 → 휙 던지면 더 멀리 가게 함
 const ignoreHold = () => {};
 
-export default function CalendarSheet({ calendar, startFull = false, onReachTop, onClose, onAddTask, onEditTask, lead, embedded = false }) {
+export default function CalendarSheet({ calendar, startFull = false, onReachTop, onClose, onAddTask, onEditTask, lead, embedded = false, active = true }) {
   const claimSwipe = useClaimSwipeGesture();
   const canDragSheet = !startFull || !!onClose;
   // ---------- 1) 크기 계산 ----------
@@ -161,13 +161,13 @@ export default function CalendarSheet({ calendar, startFull = false, onReachTop,
   // ---------- 4) 안드로이드 뒤로가기 버튼 ----------
   // 시트가 열려 있을 때만: 뒤로가기를 누르면 시트를 닫음 (캘린더 화면 모드에서는 닫으면서 이전 화면으로 이동)
   useEffect(() => {
-    if (level === 'closed' || (startFull && !onClose)) return undefined; // 탭 캘린더: 뒤로가기는 내비게이터가 처리
+    if (!active || level === 'closed' || (startFull && !onClose)) return undefined; // 탭 캘린더: 뒤로가기는 내비게이터가 처리
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       snapTo('closed');
       return true; // true = "내가 처리했으니 기본 동작은 하지 마"
     });
     return () => sub.remove();
-  }, [level, snapTo, startFull, onClose]);
+  }, [active, level, snapTo, startFull, onClose]);
 
   // ---------- 5) 달력 상태 ----------
   // 어느 달을 보고 있나 / 어느 날짜를 선택했나는 부모(AppNavigator)가 들고 있습니다.
@@ -304,14 +304,14 @@ export default function CalendarSheet({ calendar, startFull = false, onReachTop,
     },
   })).current;
   useEffect(() => {
-    if (!searching && !panelExpanded && !detailed) return undefined;
+    if (!active || (!searching && !panelExpanded && !detailed)) return undefined;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (searching) closeSearch();
       else { setDetailed(false); movePanel(false); }
       return true;
     });
     return () => sub.remove();
-  }, [searching, closeSearch, panelExpanded, detailed]);
+  }, [active, searching, closeSearch, panelExpanded, detailed]);
   const headerActions = (
     <>
           {/* 오늘이 이미 선택되어 보이면 숨김 (Notion 캘린더의 오늘 버튼과 같은 동작) */}

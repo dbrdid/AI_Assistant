@@ -26,7 +26,7 @@ const CREATE_PROJECT = /프로젝트(?:를|을)?(?:\s*(?:하나|한\s*개|새로
 /** 프로젝트를 만들어 달라는 요청인지와, 요청에 들어 있는 이름. 예: "신제품 출시 프로젝트 만들어줘" → { title: '신제품 출시' } */
 export function parseProjectRequest(text) {
   const t = String(text ?? '').trim();
-  if (!CREATE_PROJECT.test(t) || /(삭제|지워|상태\s*변경|연결)/.test(t)) return null;
+  if (!CREATE_PROJECT.test(t) || /[?？]$/.test(t) || /(삭제|지워|상태\s*변경|연결|알려\s*줘|알려\s*주세요|어떻게|방법)/.test(t)) return null;
   const quoted = /["'“‘「『](.+?)["'”’」』]/.exec(t)?.[1];
   const colon = /프로젝트[^:：]*[:：]\s*(.+)$/.exec(t)?.[1];
   const before = /^(.+?)\s*(?:이?라는|이란)?\s*(?:새\s*)?프로젝트/.exec(t)?.[1];

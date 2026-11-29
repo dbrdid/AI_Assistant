@@ -143,7 +143,7 @@ export default function TaskEditScreen({ navigation, route }) {
   const [multiDay, setMultiDay] = useState(() => !!existing?.endDate);
   // 프로젝트: 이 항목이 들어갈 프로젝트 (한 프로젝트에만 속함). 없으면 null
   const projects = useProjects();
-  const [projectId, setProjectId] = useState(() => (existing ? projectOf('tasks', existing.id)?.id ?? null : null));
+  const [projectId, setProjectId] = useState(() => (existing ? projectOf('tasks', existing.id)?.id ?? null : params.projectId ?? null));
   // 더보기: 편집할 때 이미 채운 칸이 있으면 펼친 채로 시작
   const [more, setMore] = useState(
     () => !!existing && (existing.priority !== '보통' || existing.status !== '진행 전' || !!existing.assignee || !!existing.desc || !!projectId || (existing.kind !== 'event' && !!existing.place)),
@@ -204,8 +204,12 @@ export default function TaskEditScreen({ navigation, route }) {
     persist(v);
   };
 
+  const openPicker = (next) => {
+    Keyboard.dismiss();
+    setPicker(next);
+  };
   const timeBtn = (k, placeholder) => (
-    <Pressable accessibilityRole="button" accessibilityLabel={placeholder} onPress={() => setPicker(k)} style={styles.pickBtn}>
+    <Pressable accessibilityRole="button" accessibilityLabel={placeholder} onPress={() => openPicker(k)} style={styles.pickBtn}>
       <Icon name="clock" size={18} color={f[k] ? colors.mintDark : colors.muted} />
       <Text style={[styles.pickText, !f[k] && { color: colors.muted }]}>{f[k] || placeholder}</Text>
     </Pressable>
@@ -261,7 +265,7 @@ export default function TaskEditScreen({ navigation, route }) {
           {spaceList.length > 1 && (existing
             ? <Line icon="users" muted label="공간" value={currentSpace.name} />
             : <SpaceLine list={spaceList} spaces={spaces} current={currentSpace} onPick={(id) => { enterSpace(id); setProjectId(null); }} />)}
-          <Line icon="calendar" label={isEvent ? (multiDay ? '시작' : '날짜') : '기한'} value={dateLabel(f.date)} onPress={() => setPicker('date')} />
+          <Line icon="calendar" label={isEvent ? (multiDay ? '시작' : '날짜') : '기한'} value={dateLabel(f.date)} onPress={() => openPicker('date')} />
           {isEvent && (
             <Line
               icon="calendar"
@@ -270,7 +274,7 @@ export default function TaskEditScreen({ navigation, route }) {
               right={<Toggle label="여러 날 일정" value={multiDay} onValueChange={(on) => { setMultiDay(on); if (on && (!f.endDate || f.endDate <= f.date)) set('endDate')(shiftKey(f.date, 1)); }} />}
             />
           )}
-          {isEvent && multiDay && <Line icon="calendar" label="끝" value={f.endDate ? dateLabel(f.endDate) : '날짜 선택'} onPress={() => setPicker('endDate')} />}
+          {isEvent && multiDay && <Line icon="calendar" label="끝" value={f.endDate ? dateLabel(f.endDate) : '날짜 선택'} onPress={() => openPicker('endDate')} />}
           {isEvent && <Line icon="clock" muted={!allDay} label="종일" right={<Toggle label="종일 일정" value={allDay} onValueChange={setAllDay} />} />}
           {!(isEvent && allDay) && (
             <View style={styles.lineBlock}>
@@ -319,7 +323,6 @@ export default function TaskEditScreen({ navigation, route }) {
       </ScrollView>
 
       <DatePickerModal
-        key={`d-${picker === 'date'}`}
         visible={picker === 'date'}
         value={f.date}
         onPick={(k) => {
@@ -329,7 +332,6 @@ export default function TaskEditScreen({ navigation, route }) {
         onClose={() => setPicker(null)}
       />
       <DatePickerModal
-        key={`ed-${picker === 'endDate'}`}
         visible={picker === 'endDate'}
         value={f.endDate || shiftKey(f.date, 1)}
         onPick={(k) => {
@@ -339,7 +341,6 @@ export default function TaskEditScreen({ navigation, route }) {
         onClose={() => setPicker(null)}
       />
       <TimePickerModal
-        key={`s-${picker === 'start'}`}
         visible={picker === 'start'}
         title="시작 시간"
         value={f.start}
@@ -354,7 +355,6 @@ export default function TaskEditScreen({ navigation, route }) {
         onClose={() => setPicker(null)}
       />
       <TimePickerModal
-        key={`e-${picker === 'end'}`}
         visible={picker === 'end'}
         title="끝나는 시간"
         value={f.end}
@@ -388,9 +388,14 @@ export default function TaskEditScreen({ navigation, route }) {
         danger
         onCancel={() => setConfirmDelete(false)}
         onConfirm={() => {
-          deleteTask(existing.id);
-          setConfirmDelete(false);
-          navigation.goBack();
+          try {
+            deleteTask(existing.id);
+            setConfirmDelete(false);
+            navigation.goBack();
+          } catch (e) {
+            setConfirmDelete(false);
+            setError(e?.message || '삭제하지 못했어요.');
+          }
         }}
       />
     </KeyboardAvoidingView>

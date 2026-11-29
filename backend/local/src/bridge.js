@@ -69,13 +69,16 @@ function fingerprint(data) {
  * 옵션: conflicts 'merge'(기본, 스스로 합쳐 봄) | 'ask'(항상 화면에서 고름) · pause(화면에 차례를 넘기는 함수, 기본 setTimeout 0)
  */
 export function createBridge({
-  store, engine, db, transport, accountId = null, deviceId = null,
+  store, engine, db, transport, accountId = null, deviceId = null, newId = null,
   favorites = null, photos = null, workspaces = null, conflicts = 'merge',
   pause = () => new Promise(resolve => setTimeout(resolve, 0)), onWorkspaceAccess,
 }) {
   for (const fn of ['saveLocal', 'syncNow', 'listLocal']) if (typeof engine?.[fn] !== 'function') throw new Error(`engine.${fn}가 필요해요 (local-sync)`);
   if (conflicts !== 'merge' && conflicts !== 'ask') throw new Error("conflicts는 'merge' 또는 'ask'");
-  const contextOf = serverId => ({ db, transport, workspaceId: serverId, myAccountId: accountId, deviceId });
+  const contextOf = serverId => ({
+    db, transport, workspaceId: serverId, myAccountId: accountId, deviceId,
+    ...(typeof newId === 'function' ? { newId } : {}),
+  });
   const find = workspaceId => store.getWorkspaces().find(w => w.id === workspaceId || w.serverId === workspaceId);
   const linked = workspaceId => {
     const ws = find(workspaceId);
@@ -155,9 +158,14 @@ export function createBridge({
     return { ...result, merged };
   }
 
+  const isRunnableSideRow = row => isSideRow(row) && row.changes.some(
+    c => (c.kind === 'favorite' && Boolean(favorites)) || (c.kind === 'upload' && typeof photos?.upload === 'function'),
+  );
+
   /** ③ 별표·사진. 앞에 아직 안 넘어간 저장이 있으면(그 메모가 서버에 없을 수 있음) 거기서 멈춤. 실패한 줄은 남겨 두고 다음에 */
   async function sendSide(ws, pushed) {
     const uploadFailed = [];
+    let sideFailed = false;
     let notes = null;
     for (const row of outboxOf(ws.id)) {
       if (!isSideRow(row)) break;
@@ -169,7 +177,7 @@ export function createBridge({
             const ids = c.data.note_ids;
             for (let i = 0; i < ids.length; i += FAVORITE_BATCH) await favorites.set(ws.serverId, ids.slice(i, i + FAVORITE_BATCH), c.data.favorite);
           } catch (error) {
-            if (!(pushed && FAVORITE_GIVE_UP.has(codeOf(error)))) { done = false; break; }   // 연결 문제 등: 남겨 두고 다음에
+            if (!(pushed && FAVORITE_GIVE_UP.has(codeOf(error)))) { done = false; sideFailed = true; break; }   // 연결 문제 등: 남겨 두고 다음에
           }
           continue;
         }
@@ -182,13 +190,13 @@ export function createBridge({
           if (!isUuid(assetId)) throw Object.assign(new Error('photos.upload는 올린 첨부의 id(UUID)를 돌려줘야 해요'), { code: 'INVALID_REQUEST' });
           store.resolveUpload(ws.serverId, memoId, ref, assetId);    // 사진 연결이 보낼 목록에 들어가고, 이어지는 실행에서 올라감
         } catch (error) {
-          if (!UPLOAD_GIVE_UP.has(codeOf(error))) { done = false; break; }
+          if (!UPLOAD_GIVE_UP.has(codeOf(error))) { done = false; sideFailed = true; break; }
           uploadFailed.push({ memoId, ref, code: codeOf(error), error: String(error?.message ?? error) });
         }
       }
       if (done) store.ackOutbox(row.seq);
     }
-    return uploadFailed;
+    return { uploadFailed, sideFailed };
   }
 
   const lastApplied = new Map();   // 서버 공간 id → Map('entity|id' → 지문): 지난번에 화면용 표에 반영한 내용
@@ -301,11 +309,11 @@ export function createBridge({
       : initialPull;
     if (pull.status === 'CLOSED') return { status: 'CLOSED', flush, pull };   // 공간에서 빠짐·공간 삭제: 화면에서 알리고 store.deleteWorkspace
     if (initialPull.status === 'CLOSED' && pull.status === 'OFFLINE') return { status: 'OK', flush, pull };
-    const uploadFailed = await sendSide(ws, flush.status === 'DONE');
+    const { uploadFailed, sideFailed } = await sendSide(ws, flush.status === 'DONE');
     const applied = await reconcile(ws);
     return {
       status: 'OK', flush, pull, applied,
-      ...(merged ? { merged } : {}), ...(blocked ? { handOff: blocked } : {}), ...(uploadFailed.length ? { uploadFailed } : {}),
+      ...(merged ? { merged } : {}), ...(blocked ? { handOff: blocked } : {}), ...(uploadFailed.length ? { uploadFailed } : {}), ...(sideFailed ? { sideFailed: true } : {}),
     };
   }
 
@@ -321,10 +329,10 @@ export function createBridge({
   }
 
   /** 넘길 저장이 남은 공간 (막힌 공간 제외). 도는 동안 화면에서 새로 한 저장과, 방금 올린 사진의 연결이 여기에 잡힘 */
-  function waiting(stuck) {
+  function waiting(stuck, { includeRunnableSide = false } = {}) {
     const ids = new Set();
     for (const row of store.peekOutbox(1000)) {
-      if (row.serverId && !stuck.has(row.workspaceId) && !isSideRow(row)) ids.add(row.workspaceId);
+      if (row.serverId && !stuck.has(row.workspaceId) && (!isSideRow(row) || (includeRunnableSide && isRunnableSideRow(row)))) ids.add(row.workspaceId);
     }
     return [...ids];
   }
@@ -341,7 +349,7 @@ export function createBridge({
         const { status, pull } = out[id];
         if (status === 'CLOSED') onWorkspaceAccess?.(id, false);
         if (pull?.status === 'OK' || pull?.status === 'RESYNCED') onWorkspaceAccess?.(id, true);
-        if (out[id].status !== 'OK' || out[id].handOff) { stuck.add(id); stuckNow.add(id); } else stuckNow.delete(id);
+        if (out[id].status !== 'OK' || out[id].handOff || out[id].sideFailed) { stuck.add(id); stuckNow.add(id); } else stuckNow.delete(id);
       }
       ids = waiting(stuck).filter(id => !only || only.includes(id));
     }
@@ -471,7 +479,7 @@ export function createBridge({
         if (running) await running.catch(() => {});
         if (stopped) return;
         const out = await syncAll();
-        retry = Object.values(out).some(r => r.status === 'ERROR' || r.flush?.status === 'OFFLINE' || r.pull?.status === 'OFFLINE');
+        retry = Object.values(out).some(r => r.status === 'ERROR' || r.flush?.status === 'OFFLINE' || r.pull?.status === 'OFFLINE' || r.sideFailed);
         onResult?.(out);
       } catch (error) {
         retry = codeOf(error) !== 'account_mismatch';              // 다른 계정의 기기: 다시 해도 같음
@@ -483,9 +491,9 @@ export function createBridge({
       failures++;
     }
     // 화면에서 저장함: 조금 모아서 돎 (다시 시도를 기다리던 중이면 그 기다림 대신)
-    const unsubscribe = store.subscribeOutbox(() => { if (!working && waiting(stuckNow).length) schedule(debounceMs); });
+    const unsubscribe = store.subscribeOutbox(() => { if (!working && waiting(stuckNow, { includeRunnableSide: true }).length) schedule(debounceMs); });
     // 다리의 일이 끝났는데 그새 한 저장이 남아 있음 (마지막 확인 뒤에 저장한 경우)
-    afterJob = () => { if (!stopped && timer === null && waiting(stuckNow).length) schedule(debounceMs); };
+    afterJob = () => { if (!stopped && timer === null && waiting(stuckNow, { includeRunnableSide: true }).length) schedule(debounceMs); };
     const halt = () => {
       stopped = true;
       if (timer !== null) timers.clear(timer);

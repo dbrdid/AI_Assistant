@@ -13,9 +13,12 @@ import { PLANS, useSettings } from '../../../data/settings/SettingsStore';
 import { signOut } from '../../../data/auth/AuthStore';
 import { Group, Row, SectionTitle, useNotice } from '../../../shared/components/SettingsUi';
 import Icon from '../../../shared/components/Icon';
+import { useInsets } from '../../../shared/hooks/useInsets';
 
 export default function SettingsScreen({ navigation }) {
+  const insets = useInsets();
   const s = useSettings();
+  const planName = PLANS[s.plan]?.name ?? s.plan;
   const [confirmOut, setConfirmOut] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const notice = useNotice();
@@ -24,14 +27,14 @@ export default function SettingsScreen({ navigation }) {
   return (
     <View style={styles.root}>
       <ScreenHeader title="설정" onBack={navigation.goBack} />
-      <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.content}>
+      <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.content, { paddingBottom: spacing.xxl + insets.bottom }]}>
         <Pressable accessibilityRole="button" accessibilityLabel="계정 정보 보기" onPress={() => navigation.navigate(ROUTES.Account)} style={({ pressed }) => [styles.account, pressed && { backgroundColor: colors.mintSoft }]}>
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>{name ? name.charAt(0).toUpperCase() : '?'}</Text>
           </View>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={styles.name}>{name || '이름을 설정해 주세요'}</Text>
-            <Text style={styles.email} numberOfLines={1}>{s.profile.email && s.profile.email !== name ? `${s.profile.email}, ${PLANS[s.plan].name}` : !s.profile.email ? `로그인 전, ${PLANS[s.plan].name}` : PLANS[s.plan].name}</Text>
+            <Text style={styles.email} numberOfLines={1}>{s.profile.email && s.profile.email !== name ? `${s.profile.email}, ${planName}` : !s.profile.email ? `로그인 전, ${planName}` : planName}</Text>
           </View>
           <Icon name="chevronRight" size={18} color={colors.muted} />
         </Pressable>
@@ -43,7 +46,7 @@ export default function SettingsScreen({ navigation }) {
           <Row icon="bell" label="알림 설정" onPress={() => navigation.navigate(ROUTES.NotificationSettings)} />
           <Row icon="folder" label="파일 보관함" onPress={() => navigation.navigate(ROUTES.Files)} />
           <Row icon="cloud" label="백업 및 복원" onPress={() => navigation.navigate(ROUTES.Backup)} />
-          <Row icon="card" label="구독 관리" value={PLANS[s.plan].name} onPress={() => navigation.navigate(ROUTES.Subscription)} />
+          <Row icon="card" label="구독 관리" value={planName} onPress={() => navigation.navigate(ROUTES.Subscription)} />
         </Group>
 
         <SectionTitle>계정</SectionTitle>

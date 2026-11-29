@@ -64,8 +64,8 @@ export default function EditorTools({
     setSelectedVersion(null);
     onClose();
   }
-  function row(label, icon, action, disabled = false) {
-    return <Pressable key={label} accessibilityRole="button" disabled={disabled} accessibilityState={{
+  function row(label, icon, action, disabled = false, key = label) {
+    return <Pressable key={key} accessibilityRole="button" disabled={disabled} accessibilityState={{
       disabled
     }} onPress={action} style={[s.menuRow, disabled && {
       opacity: .45
@@ -115,14 +115,14 @@ export default function EditorTools({
             }]}><Text style={s.primaryText}>이 버전 복원</Text></Pressable></View>}</>}
     {panel === 'original' && original && <><Text style={s.note}>{original.capturedAt ? `${new Date(original.capturedAt).toLocaleString('ko-KR')}, 이 기기에서 편집 전에 보존한 원문` : '이 문서는 아직 보존한 이전 원문이 없어 현재 저장본을 표시합니다.'}</Text><Text selectable style={s.proposalBody}>{original.body}</Text><Text style={[s.sectionTitle, {
             marginTop: 20
-          }]}>연결된 출처와 문서</Text>{links.filter(link => link.source === memo.id || link.target === memo.id).map(link => {
+          }]}>연결된 출처와 문서</Text>{links.filter(link => link.source === memo.id || link.target === memo.id).map((link, index) => {
             const target = docs.find(document => document.id === (link.source === memo.id ? link.target : link.source));
             return target && row(target.title || '제목 없는 문서', 'link', () => {
               close();
               navigation.navigate(ROUTES.MemoEdit, {
                 memoId: target.id
               });
-            });
+            }, false, `${link.source}:${link.target}:${index}`);
           })}</>}
     {panel === 'compare' && <><Text style={s.note}>최신 저장본과 읽기 전용으로 비교해요.</Text><Text style={[s.sectionTitle, {
             marginTop: 18
@@ -139,7 +139,7 @@ export default function EditorTools({
             const siblings = docs.filter(document => document.parentId === current?.parentId);
             const index = siblings.findIndex(document => document.id === saved.id);
             if (index < siblings.length - 1) own.documents.moveDocument(saved.id, current?.parentId, siblings[index + 2]?.id ?? null);
-          }))}<Text style={s.note}>아래 문서의 하위로 이동</Text>{docs.filter(document => document.id !== memo?.id).map(document => row(document.title || '제목 없는 문서', 'file', () => run(saved => own.documents.moveDocument(saved.id, document.id))))}</>}
+          }))}<Text style={s.note}>아래 문서의 하위로 이동</Text>{docs.filter(document => document.id !== memo?.id).map(document => row(document.title || '제목 없는 문서', 'file', () => run(saved => own.documents.moveDocument(saved.id, document.id)), false, document.id))}</>}
     {panel === 'links' && <>{docs.filter(document => document.id !== memo?.id).map(document => {
             const linked = links.some(link => [link.source, link.target].includes(memo?.id) && [link.source, link.target].includes(document.id));
             return <Pressable key={document.id} accessibilityRole="checkbox" accessibilityState={{

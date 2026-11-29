@@ -39,6 +39,7 @@ Thumbs.db
 backend/cloud/.env
 # Supabase CLI link cache (project ref, pooler URL)
 backend/supabase/.temp/
+supabase/.temp/
 .next/
 .integration-build/
 

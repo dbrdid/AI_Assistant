@@ -1,3 +1,4 @@
 {
-  "extends": "expo/tsconfig.base"
+  "extends": "expo/tsconfig.base",
+  "exclude": ["dist", "android", "ios", ".expo", "node_modules"]
 }

@@ -31,36 +31,58 @@ export function open(aes, message) {
  * 반환값은 fetch Response의 필요한 부분 { ok, status, json(), text() }.
  */
 export function createRelayFetch({ key, digest, randomBytes, openChannel, newId, now = Date.now, timeoutMs = 120000 }) {
-  let session = null;   // { keys, channel, waiting: Map(id → resolve) }
-  async function connect() {
-    if (session) return session;
-    const keys = await relayKeys(key, digest);
-    const channel = openChannel(keys.topic);
-    const waiting = new Map();
-    channel.on('res', message => {
-      const done = waiting.get(message?.id);
-      if (!done) return;
-      try { done.resolve(open(keys.aes, message)); } catch { done.reject(new Error('브리지 응답을 풀지 못했습니다. 연결 키를 확인해 주세요.')); }
-      waiting.delete(message.id);
-    });
-    session = { keys, channel, waiting };
-    try { await channel.ready; } catch (error) { session = null; channel.close(); throw error; }
-    return session;
+  let session = null;   // { keys, channel, waiting: Map(id → { resolve, reject }) }
+  let connecting = null;
+  function connect() {
+    if (session) return Promise.resolve(session);
+    if (connecting) return connecting;
+    connecting = (async () => {
+      const keys = await relayKeys(key, digest);
+      const channel = openChannel(keys.topic);
+      const waiting = new Map();
+      channel.on('res', message => {
+        const done = waiting.get(message?.id);
+        if (!done) return;
+        let payload;
+        try { payload = open(keys.aes, message); } catch { return; } // 위조·손상된 프레임은 무시해 정상 응답을 기다림
+        waiting.delete(message.id);
+        done.resolve(payload);
+      });
+      try { await channel.ready; } catch (error) { channel.close(); throw error; }
+      session = { keys, channel, waiting };
+      return session;
+    })().finally(() => { connecting = null; });
+    return connecting;
   }
   const relayFetch = async (url, init = {}) => {
+    if (init.signal?.aborted) throw Object.assign(new Error('작업이 취소되었습니다.'), { name: 'AbortError' });
     const { keys, channel, waiting } = await connect();
+    if (init.signal?.aborted) throw Object.assign(new Error('작업이 취소되었습니다.'), { name: 'AbortError' });
     const id = newId();
     const path = String(url).replace(/^https?:\/\/[^/]+/, '');
     const reply = new Promise((resolve, reject) => {
-      const timer = setTimeout(() => { waiting.delete(id); reject(new Error('브리지가 응답하지 않습니다. PC에서 브리지가 켜져 있는지 확인해 주세요.')); }, timeoutMs);
-      const finish = fn => value => { clearTimeout(timer); fn(value); };
+      const timer = setTimeout(() => { waiting.delete(id); finish(reject)(new Error('브리지가 응답하지 않습니다. PC에서 브리지가 켜져 있는지 확인해 주세요.')); }, timeoutMs);
+      const onAbort = () => { waiting.delete(id); finish(reject)(Object.assign(new Error('작업이 취소되었습니다.'), { name: 'AbortError' })); };
+      const finish = fn => value => {
+        clearTimeout(timer);
+        init.signal?.removeEventListener?.('abort', onAbort);
+        fn(value);
+      };
       waiting.set(id, { resolve: finish(resolve), reject: finish(reject) });
-      init.signal?.addEventListener?.('abort', () => { waiting.delete(id); finish(reject)(Object.assign(new Error('작업이 취소되었습니다.'), { name: 'AbortError' })); });
+      init.signal?.addEventListener?.('abort', onAbort, { once: true });
     });
     channel.send('req', { id, ...seal(keys.aes, { method: init.method ?? 'GET', path, body: init.body ?? null, at: now() }, randomBytes) });
     const res = await reply;
     return { ok: res.status >= 200 && res.status < 300, status: res.status, text: async () => res.body ?? '', json: async () => JSON.parse(res.body ?? 'null') };
   };
-  relayFetch.close = () => { session?.channel.close(); session = null; };
+  relayFetch.close = () => {
+    const cur = session;
+    session = null;
+    if (cur) {
+      for (const [, done] of cur.waiting) done.reject(new Error('브리지 연결이 닫혔습니다.'));
+      cur.waiting.clear();
+      cur.channel.close();
+    }
+  };
   return relayFetch;
 }

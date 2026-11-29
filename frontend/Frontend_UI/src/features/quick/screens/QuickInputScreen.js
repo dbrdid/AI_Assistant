@@ -14,7 +14,7 @@ import { colors, font, radius, spacing } from '../../../shared/theme/theme';
 import { toKey } from '../../calendar/utils/DateUtils';
 import { addMemo, memoTitle, useMemos } from '../../../data/memos/MemoStore';
 import { analyzeText } from '../../../services/ai/AiAnalyze';
-import { addAsset, checkAsset, pickAssets } from '../../../data/files/FileStore';
+import { addAsset, checkAsset, pickAssets, useFiles } from '../../../data/files/FileStore';
 import { linkItems, projectOf, setItemProject, useProjects } from '../../../data/projects/ProjectStore';
 import { shortDate, tagText, useTasks } from '../../../data/tasks/TaskStore';
 import { scopedKey, useWorkspaces } from '../../../data/workspaces/WorkspaceStore';
@@ -31,6 +31,7 @@ const FILTERS = [
   { id: 'event', label: '일정' },
   { id: 'todo', label: '할 일' },
   { id: 'memo', label: '메모' },
+  { id: 'file', label: '파일' },
 ];
 const LINK_ICONS = { event: 'calendar', todo: 'checkSquare', memo: 'file', file: 'paperclip' };
 const LINK_HOLD_MS = 280;
@@ -62,6 +63,7 @@ export default function QuickInputScreen({ navigation, route }) {
   const tasks = useTasks();
   const projects = useProjects();
   const memos = useMemos();
+  const files = useFiles();
   const { current: workspace } = useWorkspaces();
   const canLink = canLinkProjectItems(workspace);
   const notice = useNotice();
@@ -189,24 +191,39 @@ export default function QuickInputScreen({ navigation, route }) {
     available: task.status !== '완료',
   }));
   const memoRows = memos.map(memo => ({ id: memo.id, kind: 'memo', category: 'memo', title: memoTitle(memo), available: true }));
+  const fileRows = files.map(file => ({
+    id: file.id,
+    kind: 'file',
+    category: 'file',
+    title: file.title || file.name || '파일',
+    sub: file.kind || '',
+    available: true,
+  }));
   const draft = tab === 'memo'
     ? { id: 'draft', kind: 'draft', category: 'memo', title: body.trim().split('\n')[0].slice(0, 60) || '작성 중인 메모' }
     : { id: 'draft', kind: 'draft', category: 'file', title: '선택한 파일' };
   const itemKey = row => `${row.kind}-${row.id}`;
   const tasksById = new Map(taskRows.map(row => [row.id, row]));
   const memosById = new Map(memoRows.map(row => [row.id, row]));
+  const filesById = new Map(fileRows.map(row => [row.id, row]));
   const grouped = new Map(projects.map(project => {
     const children = [
       ...project.links.tasks.map(id => tasksById.get(id)),
       ...project.links.memos.map(id => memosById.get(id)),
+      ...(project.links.files ?? []).map(id => filesById.get(id)),
     ].filter(Boolean)
       .map(row => ({ ...row, projectId: project.id }));
     if (projectId === project.id) children.unshift(draft);
     return [project.id, children];
   }));
   const linked = new Set([...grouped.values()].flat().map(itemKey));
-  const candidates = [...(projectId ? [] : [draft]), ...[...taskRows, ...memoRows]
-    .filter(row => row.available && !linked.has(itemKey(row)) && (filter === 'all' || filter === row.category)).slice(0, 40)];
+  const showDraft = !projectId && (filter === 'all' || filter === draft.category);
+  const candidates = [
+    ...(showDraft ? [draft] : []),
+    ...[...taskRows, ...memoRows, ...fileRows]
+      .filter(row => row.available && !linked.has(itemKey(row)) && (filter === 'all' || filter === row.category))
+      .slice(0, 40),
+  ];
 
   const canMoveFrom = project => {
     if (!project) return true;
@@ -370,13 +387,16 @@ export default function QuickInputScreen({ navigation, route }) {
       notice.show('파일을 불러오지 못했어요');
     }
   };
+  const savingFilesRef = useRef(false);
   const patch = (key, p) => setStaged((cur) => cur.map((s) => (s.key === key ? { ...s, ...p } : s)));
   const upload = async (list) => {
     const ids = [];
+    const keys = new Set(list.map((s) => s.key));
+    setStaged((cur) => cur.map((s) => (keys.has(s.key) ? { ...s, status: 'uploading', reason: '' } : s)));
     for (const s of list) {
-      patch(s.key, { status: 'uploading', reason: '' });
       try {
-        ids.push(await addAsset(s.asset, { taskIds }, { referenceOnly: true }));   // 원본은 그대로 두고 연결만
+        const added = await addAsset(s.asset, { taskIds }, { referenceOnly: true });   // 원본은 그대로 두고 연결만
+        if (added?.id) ids.push(added.id);
         patch(s.key, { status: 'done' });
       } catch (e) {
         patch(s.key, { status: 'failed', reason: '연결하지 못했어요', canRetry: true });
@@ -386,17 +406,29 @@ export default function QuickInputScreen({ navigation, route }) {
     return ids.length;
   };
   const saveFiles = async () => {
+    if (savingFilesRef.current) return;
     const todo = staged.filter((s) => s.status === 'ready');
     if (!todo.length) {
       notice.show(staged.length ? '연결할 수 있는 파일이 없어요' : '사진이나 파일을 먼저 선택해 주세요');
       return;
     }
-    const n = await upload(todo);
-    notice.show(n === todo.length ? `${n}개 파일을 연결했어요` : `${n}개 파일을 연결했고, 실패한 파일이 있어요`);
+    savingFilesRef.current = true;
+    try {
+      const n = await upload(todo);
+      notice.show(n === todo.length ? `${n}개 파일을 연결했어요` : `${n}개 파일을 연결했고, 실패한 파일이 있어요`);
+    } finally {
+      savingFilesRef.current = false;
+    }
   };
   const retry = async (s) => {
-    const n = await upload([s]);
-    if (n) notice.show('파일을 연결했어요');
+    if (savingFilesRef.current || s.status === 'uploading') return;
+    savingFilesRef.current = true;
+    try {
+      const n = await upload([s]);
+      if (n) notice.show('파일을 연결했어요');
+    } finally {
+      savingFilesRef.current = false;
+    }
   };
 
   const onSave = tab === 'memo' ? saveMemo : saveFiles;

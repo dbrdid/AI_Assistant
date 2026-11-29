@@ -46,7 +46,8 @@ export default function ChatPanels({
   return (
     <>
       <Modal transparent visible={panel === 'attach'} animationType="fade" onRequestClose={() => setPanel(null)}>
-        <Pressable style={styles.backdrop} onPress={() => setPanel(null)}>
+        <View style={styles.backdrop}>
+          <Pressable accessibilityRole="button" accessibilityLabel="첨부하기 닫기" style={StyleSheet.absoluteFill} onPress={() => setPanel(null)} />
           <View style={styles.sheet} accessibilityViewIsModal>
             <Text style={styles.sheetTitle}>첨부하기</Text>
             <Pressable accessibilityRole="button" onPress={() => addFiles('image')} style={styles.option}>
@@ -63,11 +64,12 @@ export default function ChatPanels({
             </Pressable>
             <Text style={styles.sheetNote}>파일은 대화 기록에 저장되지 않지만, 처리에 필요한 내용은 서버로 전송될 수 있어요. 읽을 수 없는 형식이나 처리 한도를 넘은 파일만 따로 안내해요.</Text>
           </View>
-        </Pressable>
+        </View>
       </Modal>
 
       <Modal transparent visible={panel === 'route'} animationType="fade" onRequestClose={() => setPanel(null)}>
-        <Pressable style={styles.backdrop} onPress={() => setPanel(null)}>
+        <View style={styles.backdrop}>
+          <Pressable accessibilityRole="button" accessibilityLabel="AI 선택 닫기" style={StyleSheet.absoluteFill} onPress={() => setPanel(null)} />
           <View style={styles.sheet} accessibilityViewIsModal>
             <Text style={styles.sheetTitle}>어떤 AI로 답할까요?</Text>
             {['external', 'self_hosted'].map((id) => {
@@ -90,11 +92,12 @@ export default function ChatPanels({
               );
             })}
           </View>
-        </Pressable>
+        </View>
       </Modal>
 
       <Modal transparent visible={panel === 'more'} animationType="fade" onRequestClose={() => setPanel(null)}>
-        <Pressable style={styles.menuBackdrop} onPress={() => setPanel(null)}>
+        <View style={styles.menuBackdrop}>
+          <Pressable accessibilityRole="button" accessibilityLabel="메뉴 닫기" style={StyleSheet.absoluteFill} onPress={() => setPanel(null)} />
           <View style={[styles.menu, { top: (headerBottom || insets.top + 60) + spacing.xs }]} accessibilityViewIsModal>
             {[
               { key: 'history', label: '이전 대화', icon: 'history', onPress: () => setPanel('history') },
@@ -109,11 +112,12 @@ export default function ChatPanels({
               </Pressable>
             ))}
           </View>
-        </Pressable>
+        </View>
       </Modal>
 
       <Modal transparent visible={panel === 'usage'} animationType="fade" onRequestClose={() => setPanel(null)}>
-        <Pressable style={styles.backdrop} onPress={() => setPanel(null)}>
+        <View style={styles.backdrop}>
+          <Pressable accessibilityRole="button" accessibilityLabel="AI 사용량 닫기" style={StyleSheet.absoluteFill} onPress={() => setPanel(null)} />
           <View style={styles.sheet} accessibilityViewIsModal>
             <Text style={styles.sheetTitle}>이번 달 AI 사용량</Text>
             {usage.error ? (
@@ -122,7 +126,7 @@ export default function ChatPanels({
               <ActivityIndicator color={colors.mintDark} style={{ alignSelf: 'flex-start', marginVertical: spacing.md }} />
             ) : (
               <>
-                <Text style={styles.optionSub}>요금제 {PLANS[usage.data.plan].name}</Text>
+                <Text style={styles.optionSub}>요금제 {PLANS[usage.data.plan]?.name ?? usage.data.plan}</Text>
                 {usage.data.items.map((u) => {
                   const ratio = u.limit > 0 ? Math.min(1, u.used / u.limit) : 0;
                   return (
@@ -143,7 +147,7 @@ export default function ChatPanels({
               <Text style={styles.optionName}>요금제 보기</Text>
             </Pressable>
           </View>
-        </Pressable>
+        </View>
       </Modal>
 
       <Modal transparent visible={!!renaming} animationType="fade" onRequestClose={() => setRenaming(null)}>

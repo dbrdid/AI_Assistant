@@ -44,7 +44,7 @@ export default function SearchDock({ docs, tasks = [], projects = [], files = []
   const input = useRef(null);
   const animate = to => Animated.timing(grow, { toValue: to, duration: 240, easing: Easing.out(Easing.cubic), useNativeDriver: false });
   const show = () => { setMenu(false); setOpen(true); animate(1).start(() => input.current?.focus()); };
-  const hide = () => { Keyboard.dismiss(); animate(0).start(() => { setOpen(false); setQuery(''); }); };
+  const hide = () => { filterAfterKeyboard.current = false; Keyboard.dismiss(); animate(0).start(() => { setOpen(false); setQuery(''); }); };
   useEffect(() => {
     onOverlayChange?.(open || menu);
     return () => onOverlayChange?.(false);

@@ -2,7 +2,7 @@ import { routeCommand } from '../stella/appCommands.mjs';
 import { isItemCommand } from '../stella/itemCommands.mjs';
 import { isProjectCommand } from '../stella/projectCommands.mjs';
 
-const DOCUMENT = /^(?:문서\s*(?:만들기|생성|추가)\s*[:：]|문서\s*제목\s*변경\s*[:：]|(?:상위 문서 변경|문서 연결(?: 해제)?)\s*[:：]|최상위로 이동$)/u;
+const DOCUMENT = /^(?:(?:새\s*)?문서\s*(?:만들기|생성|추가)\s*[:：]|문서\s*제목\s*변경\s*[:：]|(?:상위 문서 변경|문서 연결(?: 해제)?)\s*[:：]|최상위로 이동$)/u;
 const BLOCK = /^(?:\d+\s*번\s*블록|(?:문단|본문|제목|목록|체크|표)\s*블록\s*(?:추가|생성))/u;
 const CREATE = /^(?:새\s*)?문서\s*(?:만들기|생성|추가)\s*[:：]/u;
 
@@ -11,7 +11,7 @@ export function planChatCommand(input, { memos, recentSources = [] }) {
   const named = /^["“](.+?)["”]\s*문서(?:에서|의|에)\s*(.+)$/u.exec(text);
   const commandText = named?.[2] ?? text;
   const routed = routeCommand(commandText);
-  const blockType = /^(\d+)\s*번\s*블록(?:을|를)?\s*(문단|본문|제목|목록|체크)(?:\s*블록)?\s*(?:으)?로\s*(?:바꿔|변경해|전환해)\s*(?:줘|주세요)[.!?]?$/u.exec(commandText);
+  const blockType = /^(\d+)\s*번\s*블록(?:을|를)?\s*(문단|본문|제목|목록|체크)(?:\s*블록)?\s*(?:으)?로\s*(?:바꿔|변경해|전환해)(?:\s*(?:줘|주세요))?[.!?]?$/u.exec(commandText);
   const newDocument = !named && /^(.+?)\s+문서(?:를|을)?\s*(?:만들어|생성해|작성해)\s*(?:줘|주세요)[.!?]?$/u.exec(commandText);
   const command = blockType ? `${blockType[1]}번 블록 종류 변경: ${blockType[2]}`
     : routed.command || (newDocument ? `문서 만들기: ${newDocument[1]}` : commandText);

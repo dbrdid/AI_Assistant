@@ -89,17 +89,21 @@ export default function NotificationSettingsScreen({ navigation }) {
           disabled={saving || same(n, saved)}
           onPress={async () => {
             setSaving(true);
-            updateSettings('notify', n);
-            const r = unavailable ? { ok: true } : await registerPush({ ask: true });
-            setSaving(false);
-            notice.show(r.ok || !n.server.on ? '저장했어요' : `저장했어요. ${r.reason}`);
+            try {
+              updateSettings('notify', n);
+              const r = unavailable ? { ok: true } : await registerPush({ ask: true });
+              notice.show(r.ok || !n.server.on ? '저장했어요' : `저장했어요. ${r.reason}`);
+            } catch (e) {
+              notice.show(e?.message || '알림 설정을 저장하지 못했어요');
+            } finally {
+              setSaving(false);
+            }
           }}
         />
       </ScrollView>
       {notice.view}
 
       <TimePickerModal
-        key={`dnd-${picker}`}
         visible={picker !== null}
         title={picker === 'dndStart' ? '방해 금지 시작' : '방해 금지 끝'}
         value={picker ? n[picker] : ''}

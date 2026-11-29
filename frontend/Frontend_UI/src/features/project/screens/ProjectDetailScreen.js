@@ -358,7 +358,7 @@ export default function ProjectDetailScreen({ navigation, route }) {
                         accessibilityState={editing ? { checked: on } : undefined}
                         onPress={() => (editing ? toggle(k) : openItem(s, x.id))}
                         onLongPress={() => {
-                          if (!editing) {
+                          if (!editing && canManageItems) {
                             setEditing(true);
                             setPicked([k]);
                           }

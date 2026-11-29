@@ -35,9 +35,9 @@ export function BottomBar({ children, style }) {
 }
 
 // 하단 줄 오른쪽 글자 동작 (저장 등)
-export function BarAction({ label, onPress, disabled, danger }) {
+export function BarAction({ label, onPress, disabled, danger, style }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} hitSlop={6} style={({ pressed }) => [styles.dockButton, { paddingHorizontal: 8 }, pressed && { opacity: 0.5 }, disabled && { opacity: 0.4 }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} hitSlop={6} style={({ pressed }) => [styles.dockButton, { paddingHorizontal: 8 }, pressed && { opacity: 0.5 }, disabled && { opacity: 0.4 }, style]}>
       <Text style={{ fontSize: 16, fontWeight: '600', color: danger ? colors.coral : colors.ink }}>{label}</Text>
     </Pressable>
   );

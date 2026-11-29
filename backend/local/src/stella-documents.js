@@ -143,16 +143,16 @@ export function createStellaDocumentStore({
     });
     const blocks = normalizeBlocks(fields.blocks);
     if (blocksText(blocks) !== fields.body) throw new Error('블록 내용과 본문이 일치하지 않습니다');
-    rememberOriginal(memo);
-    store.updateMemo(id, {
+    const saved = store.updateMemo(id, {
       title: fields.title,
       body: fields.body
     }, {
       expectedRevision
+    }, next => {
+      rememberOriginal(memo);
+      ensureMeta(id);
+      db.runSync('update stella_document_meta set blocks_json=?,blocks_revision=? where workspace_id=? and memo_id=?', [JSON.stringify(blocks), next.revision, scope(), id]);
     });
-    const saved = requireMemo(id);
-    ensureMeta(id);
-    db.runSync('update stella_document_meta set blocks_json=?,blocks_revision=? where workspace_id=? and memo_id=?', [JSON.stringify(blocks), saved.revision, scope(), id]);
     changed();
     return saved;
   }

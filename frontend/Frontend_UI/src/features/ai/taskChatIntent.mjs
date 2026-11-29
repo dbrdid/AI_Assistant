@@ -189,7 +189,9 @@ export function taskActionFromPlan(planned, today) {
   if (planned.op === 'create') {
     const kind = planned.kind === 'event' ? 'event' : 'task';
     const date = planned.date ? dayOffset(planned.date, 0) : dayOffset(today, 0);
-    const start = planned.start && /^(?:[01]\d|2[0-3]):[0-5]\d$/u.test(planned.start) ? planned.start : '';
+    const rawStart = typeof planned.start === 'string' ? planned.start.trim() : '';
+    if (rawStart && !/^(?:[01]\d|2[0-3]):[0-5]\d$/u.test(rawStart)) return null;
+    const start = rawStart;
     if (!date) return null;
     return { action: 'create', kind, fields: { kind, title, date, ...(start && { start }) } };
   }

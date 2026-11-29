@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { supabase } from '../../lib/stella/supabase';
 import { forgetRememberedKeys } from '../../integration/rememberedKeys';
+import { resetGatewayRuntime } from '../../integration/aiGateway.mjs';
 import { openSession, closeSession, flushSessionDrafts, maybeRuntime, wipeSessionData } from '../../integration/runtime';
 import { getWithdrawPreview, withdrawAccount, withdrawErrorMessage } from '../../lib/stella/withdraw';
 import { Linking, Platform } from 'react-native';
@@ -34,15 +35,23 @@ if (LOCAL_PREVIEW) void enqueue(PREVIEW_USER);
 else completeWebSignIn()
   .catch(error => ({ failed: error?.message || '소셜 로그인을 마치지 못했어요. 다시 시도해 주세요' }))
   .then(r => supabase.auth.getSession().then(({ data, error }) => {
-    if (r?.failed) return publish({ status: 'out', user: null, error: r.failed });
-    return error ? publish({ status: 'out', user: null, error: error.message }) : enqueue(data.session?.user ?? null);
+    if (r?.failed) {
+      queue = queue.catch(() => undefined).then(() => { if (state.status !== 'in') publish({ status: 'out', user: null, error: r.failed }); });
+      return queue;
+    }
+    if (error) {
+      queue = queue.catch(() => undefined).then(() => { if (state.status !== 'in') publish({ status: 'out', user: null, error: error.message }); });
+      return queue;
+    }
+    return enqueue(data.session?.user ?? null);
   }));
 // 휴대폰: 가입 인증 메일의 링크를 누르면 앱이 auth/callback 주소로 열림 → 그 주소로 로그인 마무리.
 // (무료 요금제 기본 메일은 템플릿을 바꿀 수 없어 코드 대신 링크만 옴)
 if (!LOCAL_PREVIEW && Platform.OS !== 'web') {
   const handle = url => {
-    if (!url || !url.includes('auth/callback')) return;
-    // 이미 로그인한 상태면 잘못된 링크라도 화면을 바꾸지 않는다
+    if (!url || !/^ai-assistant-planner:\/\/auth\/callback(?:[?#]|$)/i.test(url)) return;
+    // 이미 로그인한 상태면 외부 딥링크로 세션이 덮어써지지 않도록 무시한다
+    if (state.status === 'in') return;
     completeSignInFromUrl(url).catch(error => { if (state.status !== 'in') publish({ status: 'out', user: null, error: error?.message || '인증 링크로 로그인하지 못했어요. 이메일과 비밀번호로 로그인해 주세요' }); });
   };
   Linking.getInitialURL().then(handle).catch(() => undefined);
@@ -69,6 +78,7 @@ export function signOut() {
     }
     try {
       await forgetRememberedKeys();
+      resetGatewayRuntime();
       // Close the account database while keeping its on-device records and sync queue.
       await apply(null);
     } catch (error) {
@@ -89,6 +99,9 @@ export function deleteAccount() {
     } catch (error) {
       return { ok: false, message: withdrawErrorMessage(error) };
     }
+    try { await unregisterPush(); } catch { /* ignore push unregister failure on withdrawal */ }
+    try { await forgetRememberedKeys(); } catch { /* ignore key clear failure */ }
+    resetGatewayRuntime();
     try { await wipeSessionData(); } catch (error) { console.error('[auth] 기기 데이터를 지우지 못했습니다', error); }
     publish({ status: 'out', user: null, error: null });
     return { ok: true };

@@ -88,13 +88,21 @@ function findProjectScope(question, projectTitles) {
   return named.length === 1 ? named[0] : null;
 }
 
+const GENERIC_PROJECT_MODIFIER = /^(?:모든|전체|각|각각|이|그|저|다른|새|새로운|현재|진행|완료|내|우리|팀|해당|관련)$/u;
+
 export function guardPlan(plan, question, history = [], projectTitles = []) {
-  if (plan?.intent === 'action' && plan.action) return plan;
+  if (plan?.intent === 'action' && plan.action) {
+    if (/[?？]$/.test(String(question ?? '').trim()) || EXISTENCE.test(question)) {
+      return { ...plan, intent: 'search', action: null };
+    }
+    return plan;
+  }
   const said = [question, ...(REFERS_BACK.test(question) ? history.filter(turn => turn.role === 'user').map(turn => turn.text) : [])].join('\n');
+  const rawProjectFallback = /(?:^|\s)([^\s]+)\s*프로젝트(?:의|에서)/u.exec(question)?.[1] ?? null;
   const project = findProjectScope(question, projectTitles)
     ?? (plan.project && /프로젝트/.test(question) && searchKey(question).includes(searchKey(plan.project))
       ? projectTitles.find(title => projectKey(title) === projectKey(plan.project)) ?? plan.project : null)
-    ?? /(?:^|\s)([^\s]+)\s*프로젝트(?:의|에서)/u.exec(question)?.[1] ?? null;
+    ?? (rawProjectFallback && !GENERIC_PROJECT_MODIFIER.test(rawProjectFallback) ? rawProjectFallback : null);
   const dateBasis = /프로젝트/u.test(question) && /마감|기한/u.test(question) ? 'due'
     : /작성|생성|만든|만들어진|등록한/u.test(said) ? 'created'
     : /수정|편집|고친/u.test(said) ? 'updated' : undefined;
