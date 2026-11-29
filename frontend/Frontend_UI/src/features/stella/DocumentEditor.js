@@ -1,10 +1,11 @@
 import { SheetModal } from "../../shared/components/Motion";
 import React, { useEffect, useRef, useState } from 'react';
-import { AppState, BackHandler, KeyboardAvoidingView, Modal, useWindowDimensions, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { AppState, BackHandler, Keyboard, KeyboardAvoidingView, Modal, useWindowDimensions, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { addMemo, getMemo, updateMemo, setFavorites, useMemos } from '../../data/memos/MemoStore';
 import { useTasks } from '../../data/tasks/TaskStore';
 import { projectOf, setItemProject, useItemAccess } from '../../data/projects/ProjectStore';
 import GroupAccessRow from '../project/components/GroupAccessRow';
+import { InkPreview } from '../memo/components/MemoCard';
 import { EXPORT_FORMATS } from '../../services/export/MeetingExport.mjs';
 import { exportMemo } from '../../services/export/ShareExport';
 import ConfirmDialog from '../../shared/components/ConfirmDialog';
@@ -19,12 +20,14 @@ import { ROUTES } from '../../navigation/routes';
 import { analyzeText } from '../../services/ai/AiAnalyze';
 import Icon from '../../shared/components/Icon';
 import { useInsets } from '../../shared/hooks/useInsets';
+import { useKeyboardHeight } from '../../shared/hooks/useKeyboardHeight';
 import { WorkspaceHeader, IconButton } from './WorkspaceScreen';
-import { palette as c, styles as s } from './theme';
-import BlockEditor from './BlockEditor';
+import { inputColors, palette as c, styles as s } from './theme';
+import BlockEditor, { BLOCK_TYPES } from './BlockEditor';
 import BlockAiSheet from './BlockAiSheet';
 import EditorTools from './EditorTools';
 import { blocksText, normalizeBlocks } from '../../../../../backend/local/src/stella-documents.js';
+import { MAX_BLOCKS } from '../../../../../backend/local/src/document-blocks.mjs';
 import { LOCAL_PREVIEW } from '../../integration/mode';
 import { metrics } from '../../integration/s22Gate';
 export default function DocumentEditor({
@@ -51,6 +54,8 @@ export default function DocumentEditor({
   }]);
   const [editorMode, setEditorMode] = useState('blocks');
   const blockEditorRef = useRef(null);
+  const [canEditBlock, setCanEditBlock] = useState(false);
+  const keyboardVisible = useKeyboardHeight() > 0;
   const [tools, setTools] = useState(false);
   const [toolsRequest, setToolsRequest] = useState(null);
   const [panel,setPanel] = useState(null);
@@ -438,6 +443,7 @@ export default function DocumentEditor({
     }
   }
   const currentMemo = memos.find(memo => memo.id === saved.current?.id) ?? saved.current;
+  const hasInk = Boolean(currentMemo?.strokes?.length);
   const docProposals = currentMemo
     ? proposals.filter(p => p.status === 'pending' && p.sourceId === currentMemo.id && !proposalActions.hidden.has(p.id) && !isPlaced(p, readPreference))
     : [];
@@ -575,12 +581,19 @@ export default function DocumentEditor({
       setError(e.message);
     }
   }
-  return <KeyboardAvoidingView style={s.root} behavior="padding"><WorkspaceHeader title={own.store.getCurrentWorkspace().name} onBack={() => leave()} left={<IconButton name="menu" label="왼쪽 문서 탐색 열기" onPress={()=>setPanel("tree")}/>} right={<><IconButton name="link" label="할 일과 일정 연결" onPress={() => { if (attemptSave()) setLinkPicker(true); else setError("연결하기 전에 문서 내용을 작성해 주세요."); }} disabled={readOnly || missing} /><View ref={actionsButton} collapsable={false}><IconButton name="moreHorizontal" label="문서 작업 메뉴 열기" onPress={openActions} disabled={missing} /></View></>} />{error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}{missing ? <Text style={s.empty}>문서가 없거나 현재 공간에서 접근할 수 없습니다.</Text> : <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={s.page}>{ancestors.length > 0 && <View accessibilityLabel="상위 문서 경로" style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',marginBottom:12}}>{ancestors.map(parent => <Pressable key={parent.id} accessibilityRole="button" accessibilityLabel={`상위 문서 열기: ${parent.title || '제목 없는 문서'}`} onPress={() => openDocument(parent.id)} style={{flexDirection:'row',alignItems:'center',minHeight:44,maxWidth:'100%',gap:6,paddingRight:8}}><Text numberOfLines={1} style={[s.meta,{flexShrink:1}]}>{parent.title || '제목 없는 문서'}</Text><Icon name="chevronRight" size={14} color={c.subtle}/></Pressable>)}</View>}<TextInput accessibilityLabel="문서 제목" value={title} onChangeText={setTitle} onBlur={attemptSave} editable={!readOnly} placeholder="제목 없는 문서" placeholderTextColor={c.subtle} multiline scrollEnabled={false} onContentSizeChange={event => setTitleHeight(Math.max(58, event.nativeEvent.contentSize.height))} maxLength={200} style={[s.editorTitle, { height: titleHeight }]} /><GroupAccessRow kind="memo" id={saved.current?.id} textStyle={{ color: c.text }} /><Text accessibilityLiveRegion="polite" style={s.meta}>{readOnly ? '보기 전용 공간' : status}</Text>{docProposals.length > 0 && <View style={{ marginTop: 10, marginBottom: 6, gap: 6 }}><Text style={s.meta}>이 문서의 AI 제안 ({docProposals.length})</Text>{docProposals.map(p => <ProposalCard key={p.id} p={p} actions={proposalActions} expanded={selectedProposal === p.id || docProposals.length === 1} onToggle={() => setSelectedProposal(id => id === p.id ? null : p.id)} onPlace={() => placeDocProposal(p)} readOnly={readOnly} />)}</View>}{[pendingDoc && ['AI가 만든 문서', decideDocument]].filter(Boolean).map(([label, choose]) => <View key={label} style={{flexDirection:'row',alignItems:'center',gap:4,marginTop:8}}><Text style={[s.meta,{flex:1}]}>{label}</Text>{[['모두 수용', true], ['모두 거절', false]].map(([text, accept]) => <Pressable key={text} accessibilityRole="button" accessibilityLabel={`${label} ${text}`} disabled={readOnly} onPress={() => choose(accept)} style={{minHeight:44,justifyContent:'center',paddingHorizontal:8,opacity:readOnly ? 0.4 : 1}}><Text style={s.linkText}>{text}</Text></Pressable>)}</View>)}{editorMode === "blocks" ? <BlockEditor ref={blockEditorRef} blocks={blocks} onChange={applyBlocks} disabled={readOnly} onAskAI={askAI} pending={pendingById} onDecide={decideBlocks} /> : <TextInput accessibilityLabel="문서 본문" value={body} onChangeText={text => applyBlocks([{
+  return <KeyboardAvoidingView style={s.root} behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined}><WorkspaceHeader title={own.store.getCurrentWorkspace().name} onBack={() => leave()} left={<IconButton name="menu" label="왼쪽 문서 탐색 열기" onPress={()=>setPanel("tree")}/>} right={<><IconButton name="link" label="할 일과 일정 연결" onPress={() => { if (attemptSave()) setLinkPicker(true); else setError("연결하기 전에 문서 내용을 작성해 주세요."); }} disabled={readOnly || missing} /><View ref={actionsButton} collapsable={false}><IconButton name="moreHorizontal" label="문서 작업 메뉴 열기" onPress={openActions} disabled={missing} /></View></>} />{error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}{missing ? <Text style={s.empty}>문서가 없거나 현재 공간에서 접근할 수 없습니다.</Text> : <ScrollView showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={s.page}>{ancestors.length > 0 && <View accessibilityLabel="상위 문서 경로" style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',marginBottom:12}}>{ancestors.map(parent => <Pressable key={parent.id} accessibilityRole="button" accessibilityLabel={`상위 문서 열기: ${parent.title || '제목 없는 문서'}`} onPress={() => openDocument(parent.id)} style={{flexDirection:'row',alignItems:'center',minHeight:44,maxWidth:'100%',gap:6,paddingRight:8}}><Text numberOfLines={1} style={[s.meta,{flexShrink:1}]}>{parent.title || '제목 없는 문서'}</Text><Icon name="chevronRight" size={14} color={c.subtle}/></Pressable>)}</View>}<TextInput {...inputColors} accessibilityLabel="문서 제목" value={title} onChangeText={setTitle} onBlur={attemptSave} editable={!readOnly} placeholder="제목 없는 문서" placeholderTextColor={c.subtle} multiline scrollEnabled={false} onContentSizeChange={event => setTitleHeight(Math.max(58, event.nativeEvent.contentSize.height))} maxLength={200} style={[s.editorTitle, { height: titleHeight }]} /><GroupAccessRow kind="memo" id={saved.current?.id} textStyle={{ color: c.text }} /><Text accessibilityLiveRegion="polite" style={s.meta}>{readOnly ? '보기 전용 공간' : status}</Text>{docProposals.length > 0 && <View style={{ marginTop: 10, marginBottom: 6, gap: 6 }}><Text style={s.meta}>이 문서의 AI 제안 ({docProposals.length})</Text>{docProposals.map(p => <ProposalCard key={p.id} p={p} actions={proposalActions} expanded={selectedProposal === p.id || docProposals.length === 1} onToggle={() => setSelectedProposal(id => id === p.id ? null : p.id)} onPlace={() => placeDocProposal(p)} readOnly={readOnly} />)}</View>}{[pendingDoc && ['AI가 만든 문서', decideDocument]].filter(Boolean).map(([label, choose]) => <View key={label} style={{flexDirection:'row',alignItems:'center',gap:4,marginTop:8}}><Text style={[s.meta,{flex:1}]}>{label}</Text>{[['모두 수용', true], ['모두 거절', false]].map(([text, accept]) => <Pressable key={text} accessibilityRole="button" accessibilityLabel={`${label} ${text}`} disabled={readOnly} onPress={() => choose(accept)} style={{minHeight:44,justifyContent:'center',paddingHorizontal:8,opacity:readOnly ? 0.4 : 1}}><Text style={s.linkText}>{text}</Text></Pressable>)}</View>)}{editorMode === "blocks" ? <BlockEditor ref={blockEditorRef} blocks={blocks} onChange={applyBlocks} disabled={readOnly} onAskAI={askAI} pending={pendingById} onDecide={decideBlocks} showInlineControls={!keyboardVisible} onCanEditBlock={setCanEditBlock} /> : <TextInput {...inputColors} accessibilityLabel="문서 본문" value={body} onChangeText={text => applyBlocks([{
         id: "body",
         type: "paragraph",
         text,
         checked: false
-      }])} onBlur={attemptSave} editable={!readOnly} placeholder="생각을 자유롭게 적어 보세요." placeholderTextColor={c.subtle} multiline scrollEnabled={false} style={s.editorBody} />}{original?.strokes?.length || original?.photos?.length ? <Pressable accessibilityRole="button" onPress={() => leave('advanced')} style={s.secondary}><Text style={s.secondaryText}>필기와 첨부 편집</Text></Pressable> : null}{currentMemo && (children.length > 0 || documentLinks.length > 0) && <View accessibilityLabel="하위 문서와 연결된 문서" style={s.pageLinks}>
+      }])} onBlur={attemptSave} editable={!readOnly} placeholder="생각을 자유롭게 적어 보세요." placeholderTextColor={c.subtle} multiline scrollEnabled={false} style={s.editorBody} />}
+      {hasInk && <View style={{ height: 160, marginVertical: 8 }} pointerEvents="none">
+        <InkPreview strokes={currentMemo.strokes} accessibilityLabel="저장된 손글씨" />
+      </View>}
+      {!readOnly && (hasInk || Boolean(currentMemo?.photos?.length)) && <Pressable accessibilityRole="button" onPress={() => leave('advanced')} style={s.secondary}>
+        <Text style={s.secondaryText}>필기와 첨부 편집</Text>
+      </Pressable>}
+      {currentMemo && (children.length > 0 || documentLinks.length > 0) && <View accessibilityLabel="하위 문서와 연결된 문서" style={s.pageLinks}>
         {/* Notion처럼 본문 아래에 하위 페이지를, Obsidian처럼 이 문서를 참조하는 문서(백링크)를 보여 준다. */}
         {children.length > 0 && <Text style={s.pageLinksLabel}>하위 문서</Text>}
         {children.map(child => <Pressable key={'child:' + child.id} accessibilityRole="button" accessibilityLabel={`하위 문서 열기: ${child.title || '제목 없는 문서'}`} onPress={() => openDocument(child.id)} style={({ pressed }) => [s.pageLink, pressed && s.pageLinkPressed]}><Icon name="file" size={17} color={c.muted} /><Text numberOfLines={1} style={s.pageLinkTitle}>{child.title || '제목 없는 문서'}</Text></Pressable>)}
@@ -590,7 +603,35 @@ export default function DocumentEditor({
           const other = documents.find(item => item.id === (incoming ? link.source : link.target));
           return other ? <Pressable key={`link:${other.id}:${index}`} accessibilityRole="button" accessibilityLabel={`연결된 문서 열기: ${other.title || '제목 없는 문서'}`} onPress={() => openDocument(other.id)} style={({ pressed }) => [s.pageLink, pressed && s.pageLinkPressed]}><Icon name="link" size={16} color={c.muted} /><Text numberOfLines={1} style={s.pageLinkTitle}>{other.title || '제목 없는 문서'}</Text><Text style={s.pageLinkKind}>{link.kind === 'manual' ? '직접 연결' : incoming ? '이 문서를 언급' : '이 문서가 언급'}</Text></Pressable> : null;
         })}
-      </View>}</ScrollView>}<Modal visible={panel!==null} transparent animationType="fade" onRequestClose={()=>setPanel(null)}>
+      </View>}</ScrollView>}
+    {!missing && !readOnly && editorMode === 'blocks' && !aiBlock && <View accessibilityLabel="블록 편집 도구" style={[s.blockToolbar, { paddingBottom: keyboardVisible ? 0 : insets.bottom }]}>
+      <View style={s.blockToolRow}>
+        {/* Notion처럼 키보드 위 한 줄에 모든 블록 도구를 펼치고 옆으로 밀어 본다. 별도 도구 화면·더보기 메뉴는 두지 않는다. */}
+        <ScrollView horizontal keyboardShouldPersistTaps="always" showsHorizontalScrollIndicator={false}
+          style={s.blockToolScroll} contentContainerStyle={s.blockToolItems}>
+          {[
+            { label: '선택한 블록으로 AI에게 요청', icon: 'sparkles', disabled: !canEditBlock, run: () => blockEditorRef.current?.askSelected() },
+            { label: '아래에 텍스트 블록 추가', icon: 'plus', disabled: blocks.length >= MAX_BLOCKS, run: () => blockEditorRef.current?.applyType('paragraph', true) },
+            ...BLOCK_TYPES.map(([type, label, icon]) => ({ label: label + ' 블록으로 변경', icon, disabled: !canEditBlock, run: () => blockEditorRef.current?.applyType(type, false) })),
+            { label: '블록 편집 되돌리기', icon: 'undo', disabled: !history.current.undo.length, run: () => stepHistory('undo') },
+            { label: '블록 편집 다시 실행', icon: 'redo', disabled: !history.current.redo.length, run: () => stepHistory('redo') },
+            { label: '블록 위로 이동', icon: 'chevronUp', disabled: !canEditBlock, run: () => blockEditorRef.current?.act('up') },
+            { label: '블록 아래로 이동', icon: 'chevronDown', disabled: !canEditBlock, run: () => blockEditorRef.current?.act('down') },
+            { label: '블록 복제', icon: 'copy', disabled: !canEditBlock || blocks.length >= MAX_BLOCKS, run: () => blockEditorRef.current?.act('duplicate') },
+            { label: '블록 삭제', icon: 'trash', disabled: !canEditBlock || blocks.length === 1, run: () => blockEditorRef.current?.act('delete') },
+          ].map(({ label, icon, disabled, run }) => <Pressable key={label} accessibilityRole="button" accessibilityLabel={label}
+            accessibilityState={{ disabled }} disabled={disabled}
+            style={({ pressed }) => [s.blockTool, pressed && s.blockToolSelected, disabled && s.blockToolDimmed]} onPress={run}>
+            <Icon name={icon} size={20} color={c.text} />
+          </Pressable>)}
+        </ScrollView>
+        {keyboardVisible && <Pressable accessibilityRole="button" accessibilityLabel="키보드 내리기" style={[s.blockTool, s.blockKeyboardToggle]}
+          onPress={() => Keyboard.dismiss()}>
+          <Icon name="keyboard" size={20} color={c.text} />
+        </Pressable>}
+      </View>
+    </View>}
+    <Modal visible={panel!==null} transparent animationType="fade" onRequestClose={()=>setPanel(null)}>
     <View style={{flex:1,flexDirection:'row',justifyContent:panel==='tree'?'flex-start':'flex-end'}}>
       <Pressable accessibilityRole="button" accessibilityLabel="메뉴 닫기" onPress={()=>setPanel(null)} style={{position:'absolute',inset:0,top:0,right:0,bottom:0,left:0,backgroundColor:'#0006'}}/>
       <View style={panel === 'actions' && menuAnchor ? {

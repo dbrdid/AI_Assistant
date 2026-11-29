@@ -1,0 +1,55 @@
+name: Android release build
+# Windows에서는 Expo prebuild(withPackageRefactor)가 끝나지 않아 릴리스 APK가 예전 native 프로젝트로
+# 빌드될 수 있다. 릴리스 APK는 이 Linux 작업에서 매번 prebuild부터 새로 만든다.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths:
+      - 'frontend/Frontend_UI/**'
+      - 'scripts/verify-android-prebuild.mjs'
+      - '.github/workflows/android-release.yml'
+permissions:
+  contents: read
+jobs:
+  assemble-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/Frontend_UI/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm ci --ignore-scripts
+        working-directory: frontend/Frontend_UI
+      - name: Expo prebuild (clean native project)
+        run: npx expo prebuild --platform android --no-install --clean
+        working-directory: frontend/Frontend_UI
+      - name: Verify prebuilt Android security hardening and version parity
+        run: node scripts/verify-android-prebuild.mjs
+      - name: Assemble release APK (arm64-v8a)
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
+        working-directory: frontend/Frontend_UI/android
+      - name: Check final manifest matches app.json plugins
+        working-directory: frontend/Frontend_UI/android
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          AAPT2=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2
+          "$AAPT2" dump permissions "$APK" | tee permissions.txt
+          for p in READ_MEDIA_IMAGES READ_MEDIA_VIDEO READ_MEDIA_VISUAL_USER_SELECTED; do
+            grep -q "android.permission.$p" permissions.txt || { echo "missing $p"; exit 1; }
+          done
+          "$AAPT2" dump resources "$APK" | grep -A2 "attr/colorAccent" | head -4
+          sha256sum "$APK"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atria-release-apk
+          path: frontend/Frontend_UI/android/app/build/outputs/apk/release/*.apk
+          retention-days: 14

@@ -10,7 +10,7 @@ import { keysReady } from '../../integration/rememberedKeys';
 import BridgeAccountRows, { accountBridgeUrl } from './BridgeAccountRows';
 import { accountBridgeId } from '../../integration/aiGateway.mjs';
 import { ROUTES } from '../../navigation/routes';
-import { palette as c, styles as s } from './theme';
+import { inputColors, palette as c, styles as s } from './theme';
 import { WorkspaceHeader, IconButton } from './WorkspaceScreen';
 import Icon from '../../shared/components/Icon';
 import { SheetModal } from '../../shared/components/Motion';
@@ -216,7 +216,7 @@ export default function LocalModelScreen({ navigation, route, sheet = null }) {
       <BridgeAccountRows serverUrl={connection.serverUrl} disabled={!!busy}
         onUse={b => { setError(''); update({ serverUrl: accountBridgeUrl(b.id), serverModel: '', viaBridge: false }); }}
         onClear={() => update({ serverUrl: '', serverModel: '', viaBridge: false })} />
-      {!accountBridgeId(connection.serverUrl) && <TextInput accessibilityLabel="서버 주소" value={connection.serverUrl} onChangeText={serverUrl => {
+      {!accountBridgeId(connection.serverUrl) && <TextInput {...inputColors} accessibilityLabel="서버 주소" value={connection.serverUrl} onChangeText={serverUrl => {
         // A pasted bridge link fills the address; its key stays in memory for this run only, like a typed server key.
         const bridge = parseBridgeLink(serverUrl);
         if (bridge) setSessionKey('server', bridge.key);
@@ -227,11 +227,11 @@ export default function LocalModelScreen({ navigation, route, sheet = null }) {
       {connection.serverModel?.startsWith('chatgpt/') && detailRow('ChatGPT 플랜 사용 중', '사용량 관리', () => Linking.openURL('https://chatgpt.com/settings/usage'))}
       {!!connection.serverUrl && serverList.length > 0 && <View style={s.aiActions}>{ghost('모델 목록 새로고침', 'refresh', loadServer)}</View>}
     </>}
-    {(id === 'openai' || id === 'anthropic') && <TextInput accessibilityLabel="모델 이름" value={connection[id + 'Model']} onChangeText={value => update({ [id + 'Model']: value })}
+    {(id === 'openai' || id === 'anthropic') && <TextInput {...inputColors} accessibilityLabel="모델 이름" value={connection[id + 'Model']} onChangeText={value => update({ [id + 'Model']: value })}
       editable={!busy} autoCapitalize="none" autoCorrect={false} placeholder={DEFAULT_CONNECTION[id + 'Model']} placeholderTextColor={c.subtle} style={s.connInput} />}
     {['server', 'openai', 'anthropic'].includes(id) && <>
       {/* 입력하는 즉시 적용하고, 이 휴대폰의 보안 저장소에 기억한다 (서버로 보내지 않음) */}
-      <TextInput accessibilityLabel="API 키" importantForAutofill="no" autoComplete="off" value={keyDraft} onChangeText={value => { setKeyDraft(value); if (value) { setSessionKey(id, value); setError(''); } }} secureTextEntry editable={!busy}
+      <TextInput {...inputColors} accessibilityLabel="API 키" importantForAutofill="no" autoComplete="off" value={keyDraft} onChangeText={value => { setKeyDraft(value); if (value) { setSessionKey(id, value); setError(''); } }} secureTextEntry editable={!busy}
         autoCapitalize="none" autoCorrect={false} placeholder={hasSessionKey(id) ? '키 입력됨. 바꾸려면 다시 입력' : id === 'server' ? '서버 키 (필요할 때만)' : 'API 키'}
         placeholderTextColor={c.subtle} style={s.connInput} />
       {hasSessionKey(id) && <Pressable accessibilityRole="button" disabled={!!busy} hitSlop={6}
@@ -267,7 +267,7 @@ export default function LocalModelScreen({ navigation, route, sheet = null }) {
       {!asking && <View style={{ marginTop: 8 }}>{cards}</View>}
       {!asking && errorView}
       {asking && <>
-        <TextInput accessibilityLabel="AI에게 요청" value={prompt} onChangeText={value => { setPrompt(value); setReply(null); }} autoFocus={!sheet}
+        <TextInput {...inputColors} accessibilityLabel="AI에게 요청" value={prompt} onChangeText={value => { setPrompt(value); setReply(null); }} autoFocus={!sheet}
           editable={!busy} placeholder="AI에게 요청" placeholderTextColor={c.subtle} multiline maxLength={commandMode ? 2000 : 12000} style={s.promptBox} />
         {!agreed && <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: consent }} disabled={!!busy} onPress={() => setConsent(!consent)} style={s.aiConsent}>
           <Icon name={consent ? 'checkSquare' : 'square'} size={19} color={consent ? c.text : c.muted} /><Text style={[s.menuLabel, { color: c.muted }]}>{CONSENT[provider]}</Text></Pressable>}

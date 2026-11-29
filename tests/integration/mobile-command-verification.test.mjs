@@ -182,18 +182,20 @@ test('결정11: 정오·자정·원문 시각은 값을 유지하고 경고하�
   assert.match(unstatedTimeWarning({ start: '15:00', end: '18:00' }, '오후 3시 시작'), /: 18:00\./);
 });
 
-test('결정12: Android 자동 백업 제외 규칙은 모델 폴더 하나만 가리킨다', () => {
-  const android = new URL('../../frontend/Frontend_UI/modules/stella-model-device/android/src/main/', import.meta.url);
-  const read = path => readFileSync(new URL(path, android), 'utf8');
-  const manifest = read('AndroidManifest.xml');
-  assert.match(manifest, /fullBackupContent="@xml\/stella_model_backup_rules"/);
-  assert.match(manifest, /dataExtractionRules="@xml\/stella_model_extraction_rules"/);
-  assert.doesNotMatch(manifest, /allowBackup/);
-  assert.match(read('java/expo/modules/stellamodeldevice/StellaModelDeviceModule.kt'), /File\(context\.filesDir, "qwen35"\)/);
-  for (const file of ['res/xml/stella_model_backup_rules.xml', 'res/xml/stella_model_extraction_rules.xml']) {
-    const rules = read(file).replace(/<!--[\s\S]*?-->/g, '');
-    assert.deepEqual(rules.match(/<(?:exclude|include)\b[^>]*>/g), ['<exclude domain="file" path="qwen35/" />']);
-  }
+test('결정12: 모델 폴더는 Android 자동 백업·기기 간 이전에서 빠지고, 앱과 백업 규칙이 충돌하지 않는다', () => {
+  const ui = new URL('../../frontend/Frontend_UI/', import.meta.url);
+  const read = path => readFileSync(new URL(path, ui), 'utf8');
+  // 라이브러리 모듈이 앱 전체 백업 규칙을 지정하면 expo-secure-store 규칙과 매니페스트 병합이 충돌한다(clean 빌드 실패).
+  const manifest = read('modules/stella-model-device/android/src/main/AndroidManifest.xml');
+  assert.doesNotMatch(manifest, /fullBackupContent|dataExtractionRules|allowBackup/);
+  assert.match(read('modules/stella-model-device/android/src/main/java/expo/modules/stellamodeldevice/StellaModelDeviceModule.kt'), /File\(context\.filesDir, "qwen35"\)/);
+  // 실제로 적용되는 규칙은 expo-secure-store 플러그인의 것(공유 설정만 include)이라 filesDir/qwen35 모델 파일은 빠진다.
+  // 그 플러그인의 백업 규칙 설정을 끄면(configureAndroidBackup: false) 이 보장이 사라지므로 함께 확인한다.
+  const expo = JSON.parse(read('app.json')).expo;
+  const secureStore = expo.plugins.find(plugin => (Array.isArray(plugin) ? plugin[0] : plugin) === 'expo-secure-store');
+  assert.ok(secureStore);
+  assert.notEqual(Array.isArray(secureStore) ? secureStore[1]?.configureAndroidBackup : undefined, false);
+  assert.equal(expo.android.allowBackup, false);
 });
 
 test('결함2: 앱 명령의 시각 누락·변경은 승인 전에, 저장 값 불일치는 저장 후에 막는다', t => {

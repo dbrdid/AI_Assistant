@@ -101,7 +101,7 @@ export function TaskForm({ form, onAction }) {
       <Text style={styles.aiText}>
         {target
           ? `${target.title} (${target.date})\n${target.status} → ${fields.status}`
-          : `${fields.title}\n${fields.date}${fields.start ? ' ' + fields.start : ''}`}
+          : `${fields.title}\n${fields.date}${fields.endDate ? '~' + fields.endDate : ''}${fields.start ? ' ' + fields.start : ''}`}
       </Text>
       {!!form.overlap && <Text style={styles.formNote}>같은 시간에 다른 항목이 있어요.</Text>}
       <View style={styles.formRow}>
