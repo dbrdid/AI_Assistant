@@ -535,5 +535,5 @@ export function createBridge({
     });
   }
 
-  return Object.freeze({ syncWorkspace, syncAll, requestSync, refresh, issues, resolve, discard, status, start, signOut });
+  return Object.freeze({ syncWorkspace, syncAll, requestSync, refresh, issues, resolve, discard, status, isSyncing: () => working > 0, start, signOut });
 }

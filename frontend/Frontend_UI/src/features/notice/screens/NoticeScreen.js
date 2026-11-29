@@ -8,11 +8,14 @@ import ScreenHeader from '../../../shared/components/ScreenHeader';
 import ConfirmDialog from '../../../shared/components/ConfirmDialog';
 import { colors, font, radius, spacing } from '../../../shared/theme/theme';
 import Icon from '../../../shared/components/Icon';
-import { Chip, IconTile } from '../../../shared/components/Ui';
+import { Chip } from '../../../shared/components/Ui';
 import { dateLabel } from '../../memo/components/MemoCard';
 import { clearNotices, markAllRead, markRead, removeNotice, useNotices } from '../../../data/notices/NoticeStore';
+import { enterSpace, getWorkspaces } from '../../../data/workspaces/WorkspaceStore';
+import { maybeRuntime } from '../../../data/hooks';
 
 const KIND = {
+  agenda: { label: '안건', icon: 'folder' },
   schedule: { label: '일정', icon: 'calendar' },
   due: { label: '마감', icon: 'clock' },
   brief: { label: '브리핑', icon: 'file' },
@@ -55,7 +58,7 @@ export default function NoticeScreen({ navigation }) {
         {list.length === 0 ? (
           <View style={styles.empty}>
             <Text style={styles.emptyTitle}>{all.length === 0 ? '새 알림이 없어요' : '이 종류의 알림이 없어요'}</Text>
-            <Text style={styles.emptySub}>일정이나 할 일에 알림을 설정하면 여기에 모여요.{'\n'}알림 종류와 방해 금지 시간은 설정 &gt; 알림 설정에서 바꿀 수 있어요.</Text>
+            <Text style={styles.emptySub}>일정과 할 일 알림, 프로젝트 안건 변경이 여기에 모여요.{'\n'}일정 알림과 방해 금지 시간은 설정 &gt; 알림 설정에서 바꿀 수 있어요.</Text>
           </View>
         ) : (
           list.map((n) => {
@@ -68,21 +71,31 @@ export default function NoticeScreen({ navigation }) {
                 accessibilityLabel={`${k.label} 알림 ${n.title}. ${body}`}
                 onPress={() => {
                   markRead(n.id);
-                  if (n.route) navigation.navigate(n.route, n.params);
+                  if (n.route) {
+                    const workspaceId = n.params?.workspaceId;
+                    if (workspaceId) {
+                      const rt = maybeRuntime();
+                      if (rt?.closedSpaces.has(workspaceId) || !getWorkspaces().some(workspace => workspace.id === workspaceId)) return;
+                      enterSpace(workspaceId);
+                    }
+                    navigation.navigate(n.route, n.params);
+                  }
                 }}
-                style={({ pressed }) => [styles.card, !n.read && styles.cardNew, pressed && { opacity: 0.75 }]}
+                style={({ pressed }) => [styles.row, !n.read && styles.rowNew, pressed && { opacity: 0.72 }]}
               >
-                <IconTile icon={k.icon} size={40} bg={n.read ? colors.cream : colors.card} color={n.read ? colors.muted : colors.ink} />
-                <View style={{ flex: 1, gap: 2 }}>
+                <View style={[styles.iconWrap, !n.read && styles.iconWrapNew]}>
+                  <Icon name={k.icon} size={18} color={n.read ? colors.subtle : colors.ink} />
+                </View>
+                <View style={{ flex: 1, gap: 3 }}>
                   <View style={styles.titleRow}>
                     {!n.read && <View style={styles.dot} />}
-                    <Text style={styles.title} numberOfLines={1}>{n.title}</Text>
+                    <Text style={[styles.title, n.read && styles.titleRead]} numberOfLines={1}>{n.title}</Text>
                   </View>
                   <Text style={styles.body} numberOfLines={2}>{body}</Text>
                   <Text style={styles.time}>{k.label}, {dateLabel(n.at)}</Text>
                 </View>
-                <Pressable accessibilityRole="button" accessibilityLabel="이 알림 지우기" onPress={() => removeNotice(n.id)} hitSlop={10}>
-                  <Icon name="x" size={18} color={colors.muted} />
+                <Pressable accessibilityRole="button" accessibilityLabel="이 알림 지우기" onPress={() => removeNotice(n.id)} hitSlop={10} style={styles.dismissBtn}>
+                  <Icon name="x" size={16} color={colors.subtle} />
                 </Pressable>
               </Pressable>
             );
@@ -107,20 +120,24 @@ export default function NoticeScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
-  content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.sm },
-  actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
-  allRead: { fontSize: font.body, color: colors.muted },
-  clear: { fontSize: font.body, fontWeight: '500', color: colors.coral },
-  chips: { gap: spacing.sm, paddingVertical: spacing.xs },
-  readAllText: { fontSize: font.body, fontWeight: '500', color: colors.mintDark },
-  empty: { alignItems: 'center', paddingTop: 80, gap: spacing.sm },
-  emptyTitle: { fontSize: 13, fontWeight: '400', color: colors.subtle },
-  emptySub: { fontSize: 12, color: colors.subtle, textAlign: 'center', lineHeight: 18 },
-  card: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg, borderRadius: radius.card, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line },
-  cardNew: { borderColor: colors.line, backgroundColor: colors.mintSoft },
+  content: { paddingHorizontal: 20, paddingBottom: spacing.xxl, gap: 4 },
+  actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 40, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
+  allRead: { fontSize: 13, color: colors.subtle },
+  clear: { fontSize: 13, fontWeight: '500', color: colors.coral },
+  chips: { gap: spacing.xs, paddingVertical: spacing.xs },
+  readAllText: { fontSize: 13, fontWeight: '500', color: colors.ink },
+  empty: { alignItems: 'center', paddingTop: 72, gap: spacing.sm },
+  emptyTitle: { fontSize: 14, fontWeight: '500', color: colors.muted },
+  emptySub: { fontSize: 13, color: colors.subtle, textAlign: 'center', lineHeight: 20 },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 14, paddingHorizontal: 8, marginHorizontal: -8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line, borderRadius: 6 },
+  rowNew: { backgroundColor: colors.card },
+  iconWrap: { width: 34, height: 34, borderRadius: 6, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
+  iconWrapNew: { backgroundColor: colors.raised },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.mint },
-  title: { flex: 1, fontSize: font.bodyLg, fontWeight: '600', color: colors.ink },
-  body: { fontSize: font.body, color: colors.ink, lineHeight: 20 },
-  time: { fontSize: font.caption, color: colors.muted },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.ink },
+  title: { flex: 1, fontSize: 15, fontWeight: '600', color: colors.ink, lineHeight: 21 },
+  titleRead: { fontWeight: '500', color: colors.muted },
+  body: { fontSize: 13, color: colors.muted, lineHeight: 19 },
+  time: { fontSize: 12, color: colors.subtle, marginTop: 2 },
+  dismissBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', marginRight: -6 },
 });

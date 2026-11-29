@@ -53,6 +53,26 @@ test('a realtime request during a pull runs again and retries an offline result'
   assert.equal(timers.size, 0);
 });
 
+test('the bridge reports an in-flight sync so observers can wait for a complete pull', async () => {
+  let releasePull;
+  let enteredPull;
+  const entered = new Promise(resolve => { enteredPull = resolve; });
+  const gate = new Promise(resolve => { releasePull = resolve; });
+  const t = world({ engineExtra: {
+    syncNow: async () => {
+      enteredPull();
+      await gate;
+      return { flush: { status: 'DONE' }, pull: { status: 'OK' } };
+    },
+  } });
+  const sync = t.bridge.syncAll();
+  await entered;
+  assert.equal(t.bridge.isSyncing(), true);
+  releasePull();
+  await sync;
+  assert.equal(t.bridge.isSyncing(), false);
+});
+
 /**
  * 공유 공간으로 전환한 저장소 + 가짜 엔진.
  * 가짜 엔진은 local-sync의 규칙을 흉내 냄: 한 묶음 1~100개·같은 대상 한 번, handoffKey는 한 번만, 넘겨받은 변경을 자기 기록에 얹음.

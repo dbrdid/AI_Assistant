@@ -18,7 +18,7 @@ import {
   View,
 } from 'react-native';
 import { randomUUID } from 'expo-crypto';
-import { aiPolicy, askFromDevice, lookupChatDocument, lookupChatReadTool, titleForChat, runtime } from '../../../integration/runtime';
+import { aiPolicy, askAgendaChangesFromDevice, askFromDevice, lookupChatDocument, lookupChatReadTool, titleForChat, runtime } from '../../../integration/runtime';
 import { documentLookupTerms } from '../../../data/memos/memoSearch.mjs';
 import { readPreference } from '../../../data/hooks';
 import { nextField, parseProjectRequest, parseProjectStatusRequest, projectDraftValues } from '../projectTemplate.mjs';
@@ -45,6 +45,8 @@ import { describe, extract, pickAttachments } from '../../../services/ai/ChatAtt
 import { canRecognize, getCloudFiles, getFiles, recognizeFile, useCloudFiles, useFiles } from '../../../data/files/FileStore';
 import { chatAttachmentsForTurn } from '../../../integration/ChatSourceScope.mjs';
 import { chatErrorMessage, todayIn } from '../../../lib/stella/ai-chat';
+import { isAgendaChangeQuestion } from '../../../services/ai/agendaChangeSummary.mjs';
+import { enterSpace } from '../../../data/workspaces/WorkspaceStore';
 import { colors, font, radius, spacing } from '../../../shared/theme/theme';
 
 const ATTACH_ONLY_QUESTION = '첨부한 자료를 요약해줘';
@@ -305,7 +307,8 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
         setMessages(previous => [...previous, { id: nextId(), role: 'user', text }, { id: nextId(), role: 'ai', done: true, ...local }]);
         return;
       }
-      if (!routeReady) return setBanner('로컬 AI는 아직 연결 전이에요. 클라우드 AI로 바꿔 주세요');
+      const agendaQuestion = !turnFiles.length && isAgendaChangeQuestion(text);
+      if (!routeReady && !agendaQuestion) return setBanner('로컬 AI는 아직 연결 전이에요. 클라우드 AI로 바꿔 주세요');
 
       const aiId = nextId();
       const userId = nextId();
@@ -323,12 +326,14 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
       let answer;
       chatFiles.current = [...sentFiles, ...chatFiles.current.filter((f) => !sentFiles.some((s) => s.id === f.id))];
       try {
-        answer = await askFromDevice(text, controller.signal, {
-          history,
-          attachments: turnFiles,
-          fileVaultOnly: turnFiles.some(file => file.sourceScope === 'vault'),
-          getCatalog: getChatCatalog,
-        });
+        answer = agendaQuestion
+          ? await askAgendaChangesFromDevice(text, controller.signal)
+          : await askFromDevice(text, controller.signal, {
+            history,
+            attachments: turnFiles,
+            fileVaultOnly: turnFiles.some(file => file.sourceScope === 'vault'),
+            getCatalog: getChatCatalog,
+          });
       } catch (error) {
         if (!controller.signal.aborted) setMessages((prev) => [...prev, { id: aiId, role: 'ai', text: errorText(error), done: true, sources: [], error: true }]);
         if (requestRef.current === controller) setStatus('idle');
@@ -500,7 +505,11 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
             renderItem={({ item }) => (
               <ChatMessageBubble
                 message={item}
-                onOpenSource={(src) => src.route && navigateFromChat(src.route, openParams(src.type, src.id))}
+                onOpenSource={(src) => {
+                  if (!src.route) return;
+                  if (src.workspaceId) enterSpace(src.workspaceId);
+                  navigateFromChat(src.route, openParams(src.kind ?? src.type, src.itemId ?? src.id));
+                }}
                 onCommand={actions.onCommand}
                 onDraft={actions.onDraft}
                 onTask={actions.onTask}
