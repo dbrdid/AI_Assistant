@@ -19,7 +19,7 @@ import {
   View,
 } from 'react-native';
 import { randomUUID } from 'expo-crypto';
-import { askFromDevice, titleForChat, runtime, writePreference } from '../../../integration/runtime';
+import { askAgendaChangesFromDevice, askFromDevice, titleForChat, runtime, writePreference } from '../../../integration/runtime';
 import { readPreference } from '../../../data/hooks';
 import { createAiDocument } from '../../stella/aiPending.mjs';
 import { nextField, parseProjectRequest, summary as projectSummary } from '../projectTemplate.mjs';
@@ -40,6 +40,8 @@ import UpSheet from '../components/UpSheet';
 import { describe, extract, pickAttachments } from '../../../services/ai/ChatAttachments';
 import { canRecognize, recognizeFile, useCloudFiles, useFiles } from '../../../data/files/FileStore';
 import { chatErrorMessage } from '../../../lib/stella/ai-chat';
+import { isAgendaChangeQuestion } from '../../../services/ai/agendaChangeSummary.mjs';
+import { enterSpace } from '../../../data/workspaces/WorkspaceStore';
 import { colors, font, radius, shadow, spacing } from '../../../shared/theme/theme';
 
 // 대화가 비어 있을 때 보여줄 "추천 질문" 버튼들. 누르면 그 문장이 바로 전송됩니다.
@@ -69,7 +71,8 @@ const dayLabel = (ms) => {
 };
 
 // 출처 칩 아이콘: 메모 · 일정 · 첨부
-const sourceIcon = (src) => (!src.route ? 'paperclip' : src.type === 'memo' ? 'file' : 'calendar');
+const sourceIcon = (src) => (!src.route ? 'paperclip' : src.type === 'memo' ? 'file' : src.type === 'file' ? 'file' : 'calendar');
+const sourceLabel = (src) => src.type === 'memo' ? '메모' : src.type === 'file' ? '파일' : src.type === 'event' ? '일정' : '할 일';
 
 // ------------------------------------------------------------
 // 말풍선 하나 (내 메시지 / AI 메시지)
@@ -141,7 +144,7 @@ function MessageBubble({ message, onOpenSource, onMakeDoc, onProject }) {
                 <Pressable
                   key={src.id}
                   accessibilityRole={src.route ? 'button' : 'text'}
-                  accessibilityLabel={src.route ? `출처 ${src.type === 'memo' ? '메모' : '일정'} ${src.title} 열기` : `첨부 ${src.title}`}
+                  accessibilityLabel={src.route ? `출처 ${sourceLabel(src)} ${src.title} 열기` : `첨부 ${src.title}`}
                   disabled={!src.route}
                   onPress={() => onOpenSource(src)}
                   style={({ pressed }) => [styles.sourceChip, pressed && { backgroundColor: colors.mintSoft }]}
@@ -303,6 +306,7 @@ export default function AiChatScreen({ navigation }) {
     async (raw) => {
       const text = raw.trim() || (ready.length ? ATTACH_ONLY_QUESTION : '');
       if (!text || status !== 'idle' || reading) return;
+      const agendaQuestion = !ready.length && !chatFiles.current.length && isAgendaChangeQuestion(text);
       const waiting = [...messages].reverse().find((m) => m.projectForm && !m.projectForm.created && !m.projectForm.cancelled);
       if (waiting && nextField(waiting.projectForm.values)?.key === 'title') {
         dirty.current = true;
@@ -320,7 +324,7 @@ export default function AiChatScreen({ navigation }) {
           { id: nextId(), role: 'ai', text: '프로젝트를 만들게요. 필요한 항목을 골라 주세요.', done: true, sources: [], projectForm: { values: project.title ? { title: project.title } : {} } }]);
         return;
       }
-      if (!routeReady) return setBanner('로컬 AI는 아직 연결 전이에요. 클라우드 AI로 바꿔 주세요');
+      if (!routeReady && !agendaQuestion) return setBanner('로컬 AI는 아직 연결 전이에요. 클라우드 AI로 바꿔 주세요');
 
       const aiId = nextId();
       const userId = nextId();
@@ -340,11 +344,13 @@ export default function AiChatScreen({ navigation }) {
       // 새 첨부가 앞, 앞서 보낸 첨부가 뒤
       chatFiles.current = [...sentFiles, ...chatFiles.current.filter((f) => !sentFiles.some((s) => s.id === f.id))];
       try {
-        answer = await askFromDevice(text, controller.signal, {
-          history,
-          attachments: chatFiles.current,
-          fileVaultOnly: chatFiles.current.some((file) => file.sourceScope === 'vault'),
-        });
+        answer = agendaQuestion
+          ? await askAgendaChangesFromDevice(text, controller.signal)
+          : await askFromDevice(text, controller.signal, {
+            history,
+            attachments: chatFiles.current,
+            fileVaultOnly: chatFiles.current.some((file) => file.sourceScope === 'vault'),
+          });
       }
       catch (error) {
         if (!controller.signal.aborted) setMessages((prev) => [...prev, { id: aiId, role: 'ai', text: errorText(error), done: true, sources: [], error: true }]);
@@ -513,7 +519,11 @@ export default function AiChatScreen({ navigation }) {
             data={messages}
             keyExtractor={(m) => m.id}
             renderItem={({ item }) => (
-              <MessageBubble message={item} onOpenSource={(src) => src.route && navigation.navigate(src.route, openParams(src.type, src.id))}
+              <MessageBubble message={item} onOpenSource={(src) => {
+                if (!src.route) return;
+                if (src.workspaceId) enterSpace(src.workspaceId);
+                navigation.navigate(src.route, openParams(src.kind ?? src.type, src.itemId ?? src.id));
+              }}
                 onProject={(message, action, field, value) => {
                   let form = message.projectForm;
                   if (action === 'open') return navigation.navigate(ROUTES.ProjectDetail, { projectId: form.createdId });

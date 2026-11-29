@@ -13,7 +13,11 @@ import { captureNow, computeChanges, daysFor, subscribeAgenda } from '../../../d
 import { useFiles } from '../../../data/files/FileStore';
 import { useProjects } from '../../../data/projects/ProjectStore';
 import { useTasks } from '../../../data/tasks/TaskStore';
+import { enterSpace } from '../../../data/workspaces/WorkspaceStore';
+import { runtime } from '../../../data/hooks';
 import { judgeDiscussion } from '../../../services/ai/AgendaJudge';
+import { agendaChangeReport, agendaChangeSelectionKey, selectedAgendaChanges } from '../../../services/ai/agendaChangeSummary.mjs';
+import { summarizeAgendaChangesForDevice } from '../../../integration/runtime';
 import { diffExcerpt, longDateKey, shortDateKey } from '../utils/AgendaUtils';
 
 const STATUS = {
@@ -49,6 +53,9 @@ export default function AgendaCompareScreen({ navigation, route }) {
   const [day, setDay] = useState(today);
   const [open, setOpen] = useState({}); // 펼친 항목 key
   const [judged, setJudged] = useState({});
+  const [selectedChangeKeys, setSelectedChangeKeys] = useState(() => new Set());
+  const [agendaSummary, setAgendaSummary] = useState(null);
+  const [summarizingAgenda, setSummarizingAgenda] = useState(false);
 
   // 화면을 열 때 오늘 기록을 한 번 갱신
   useEffect(() => {
@@ -63,7 +70,68 @@ export default function AgendaCompareScreen({ navigation, route }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [project, day, memos, tasks, files, projects],
   );
-  const { changes, basis, prevDay } = result;
+  const noticeChange = route?.params?.agendaChange;
+  const changes = useMemo(() => {
+    if (!noticeChange || day !== today || result.changes.some(change => change.key === noticeChange.key)) return result.changes;
+    return [...result.changes, noticeChange];
+  }, [day, noticeChange, result.changes, today]);
+  const { basis, prevDay } = result;
+
+  useEffect(() => {
+    setAgendaSummary(null);
+    setSelectedChangeKeys(new Set());
+  }, [project?.id, day, noticeChange?.key]);
+
+  const selectedChanges = selectedAgendaChanges(changes, selectedChangeKeys);
+
+  const summarizeChanges = async () => {
+    if (!project || !selectedChanges.length || summarizingAgenda) return;
+    const detectedAt = noticeChange?.detectedAt ?? Date.now();
+    const workspaceId = runtime().store.getCurrentWorkspace().id;
+    const summaryChanges = selectedChanges.map(change => ({
+      ...change,
+      workspaceId,
+      projectTitle: project.title,
+      detectedAt,
+    }));
+    setSummarizingAgenda(true);
+    setAgendaSummary({ text: agendaChangeReport(summaryChanges), sources: [] });
+    try {
+      const result = await summarizeAgendaChangesForDevice({
+        changes: summaryChanges,
+        projectTitle: project.title,
+        workspaceId,
+        detectedAt,
+        question: `${project.title || '프로젝트'}에서 선택한 안건 변경을 요약해 주세요.`,
+      });
+      setAgendaSummary(result);
+    } catch (error) {
+      setAgendaSummary({
+        text: `${agendaChangeReport(summaryChanges)}\n\nAI 요약에 실패했어요: ${error?.message ?? '요청을 완료하지 못했습니다.'}`,
+        sources: [],
+        error,
+      });
+    } finally {
+      setSummarizingAgenda(false);
+    }
+  };
+
+  const toggleSummarySelection = change => {
+    const key = agendaChangeSelectionKey(change);
+    setSelectedChangeKeys(previous => {
+      const next = new Set(previous);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+    setAgendaSummary(null);
+  };
+
+  const openSummarySource = source => {
+    if (!source.route) return;
+    if (source.workspaceId) enterSpace(source.workspaceId);
+    navigation.navigate(source.route, openParams(source.kind, source.itemId));
+  };
 
   // AI 판단: 그날 이 프로젝트의 회의 메모를 근거로 항목마다 논의됨/미논의 (같은 내용은 캐시라 다시 열어도 횟수를 안 씀)
   const [judgeNote, setJudgeNote] = useState('');
@@ -75,7 +143,7 @@ export default function AgendaCompareScreen({ navigation, route }) {
     let alive = true;
     setJudged({});
     setJudgeNote('');
-    if (!changes.length || !project) return undefined;
+    if (!changes.length || !project || noticeChange) return undefined;
     setJudging(true);
     judgeDiscussion({ project, day, changes, memos })
       .then((r) => { if (alive) { setJudged(r.judged || {}); setJudgeNote(r.note || ''); } })
@@ -85,7 +153,7 @@ export default function AgendaCompareScreen({ navigation, route }) {
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [project?.id, day, judgeInput]);
+  }, [project?.id, day, judgeInput, noticeChange]);
 
   const count = { added: 0, changed: 0, removed: 0 };
   changes.forEach((c) => (count[c.status] += 1));
@@ -145,7 +213,48 @@ export default function AgendaCompareScreen({ navigation, route }) {
               <Text style={styles.summaryText}>추가 {count.added}, 내용 바뀜 {count.changed}, 삭제 {count.removed}</Text>
               {judging ? <Text style={styles.summarySub}>회의 메모와 비교하는 중…</Text>
                 : judgedVals.length > 0 && <Text style={styles.summarySub}>논의됨 {nDiscussed}, 미논의 {nOpen}</Text>}
+              {!!changes.length && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={selectedChanges.length
+                    ? `선택한 안건 ${selectedChanges.length}개 AI 요약`
+                    : '요약할 항목을 선택하세요'}
+                  disabled={summarizingAgenda || selectedChanges.length === 0}
+                  onPress={summarizeChanges}
+                  style={[styles.summaryAction, (summarizingAgenda || selectedChanges.length === 0) && { opacity: 0.55 }]}
+                >
+                  <Text style={styles.summaryActionText}>
+                    {summarizingAgenda
+                      ? '변경을 요약하는 중…'
+                      : selectedChanges.length
+                        ? `선택 항목 ${selectedChanges.length}개 AI 요약`
+                        : '요약할 항목을 선택하세요'}
+                  </Text>
+                </Pressable>
+              )}
             </View>
+
+            {!!agendaSummary && (
+              <View style={styles.summaryResult}>
+                <Text style={styles.summaryResultTitle}>변경 요약 · {project.title || '프로젝트'}</Text>
+                <Text style={styles.summaryResultText} selectable>{agendaSummary.text}</Text>
+                {!!agendaSummary.sources?.some(source => source.route) && (
+                  <View style={styles.summarySources}>
+                    {agendaSummary.sources.filter(source => source.route).map(source => (
+                      <Pressable
+                        key={source.id}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${source.title} 원본 열기`}
+                        onPress={() => openSummarySource(source)}
+                        style={styles.summarySource}
+                      >
+                        <Text style={styles.summarySourceText} numberOfLines={1}>{source.title} 열기</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                )}
+              </View>
+            )}
 
             {changes.length === 0 && (
               <Text style={styles.hint}>
@@ -159,27 +268,40 @@ export default function AgendaCompareScreen({ navigation, route }) {
               const st = STATUS[c.status];
               const j = JUDGE[judged[c.key]];
               const isOpen = !!open[c.key];
+              const selectionKey = agendaChangeSelectionKey(c);
+              const isSelected = selectedChangeKeys.has(selectionKey);
               const title = diffExcerpt(c.titleBefore, c.title);
               const body = diffExcerpt(c.bodyBefore, c.bodyAfter);
               const canOpen = c.status !== 'removed';
               return (
                 <View key={c.key} style={styles.card}>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`${KIND[c.kind]} ${c.title}, ${st.label}, ${isOpen ? '접기' : '자세히 보기'}`}
-                    onPress={() => setOpen((o) => ({ ...o, [c.key]: !o[c.key] }))}
-                    style={styles.cardHead}
-                  >
-                    <Text style={styles.icon}>{TYPE_INFO[c.kind].icon}</Text>
-                    <View style={{ flex: 1, gap: 2 }}>
-                      <Text style={styles.cardTitle} numberOfLines={isOpen ? 3 : 1}>{c.title || '(제목 없음)'}</Text>
-                      <Text style={styles.cardKind}>{KIND[c.kind]}</Text>
-                    </View>
-                    <View style={{ gap: 4, alignItems: 'flex-end' }}>
-                      <View style={[styles.badge, { backgroundColor: st.bg }]}><Text style={[styles.badgeText, { color: st.color }]}>{st.label}</Text></View>
-                      {j && <View style={[styles.badge, { backgroundColor: j.bg }]}><Text style={[styles.badgeText, { color: j.color }]}>{j.label}</Text></View>}
-                    </View>
-                  </Pressable>
+                  <View style={styles.cardHead}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`${KIND[c.kind]} ${c.title}, ${st.label}, ${isOpen ? '접기' : '자세히 보기'}`}
+                      onPress={() => setOpen((o) => ({ ...o, [c.key]: !o[c.key] }))}
+                      style={styles.cardMain}
+                    >
+                      <Text style={styles.icon}>{TYPE_INFO[c.kind].icon}</Text>
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <Text style={styles.cardTitle} numberOfLines={isOpen ? 3 : 1}>{c.title || '(제목 없음)'}</Text>
+                        <Text style={styles.cardKind}>{KIND[c.kind]}</Text>
+                      </View>
+                      <View style={{ gap: 4, alignItems: 'flex-end' }}>
+                        <View style={[styles.badge, { backgroundColor: st.bg }]}><Text style={[styles.badgeText, { color: st.color }]}>{st.label}</Text></View>
+                        {j && <View style={[styles.badge, { backgroundColor: j.bg }]}><Text style={[styles.badgeText, { color: j.color }]}>{j.label}</Text></View>}
+                      </View>
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: isSelected }}
+                      accessibilityLabel={`${c.title || '제목 없는 안건'} ${isSelected ? 'AI 요약에서 제외' : 'AI 요약에 포함'}`}
+                      onPress={() => toggleSummarySelection(c)}
+                      style={styles.selectionButton}
+                    >
+                      <Icon name={isSelected ? 'checkSquare' : 'square'} size={20} color={isSelected ? colors.mintDark : colors.muted} />
+                    </Pressable>
+                  </View>
 
                   {isOpen && (
                     <View style={styles.detail}>
@@ -241,12 +363,22 @@ const styles = StyleSheet.create({
   summary: { padding: spacing.lg, borderRadius: radius.md, backgroundColor: colors.mintSoft, alignItems: 'center', gap: 4 },
   summaryText: { fontSize: font.bodyLg, fontWeight: '600', color: colors.mintDark },
   summarySub: { fontSize: font.body, fontWeight: '500', color: colors.mintDark },
+  summaryAction: { alignSelf: 'stretch', minHeight: 44, marginTop: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.sm, backgroundColor: colors.action, alignItems: 'center', justifyContent: 'center' },
+  summaryActionText: { fontSize: font.body, fontWeight: '600', color: colors.onPrimary },
+  summaryResult: { padding: spacing.lg, gap: spacing.sm, backgroundColor: colors.card, borderRadius: radius.md },
+  summaryResultTitle: { fontSize: font.bodyLg, fontWeight: '600', color: colors.ink },
+  summaryResultText: { fontSize: font.body, lineHeight: 21, color: colors.ink },
+  summarySources: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  summarySource: { minHeight: 40, justifyContent: 'center', paddingHorizontal: spacing.md, borderRadius: radius.sm, backgroundColor: colors.raised },
+  summarySourceText: { fontSize: font.caption, color: colors.ink },
   hint: { fontSize: font.body, color: colors.muted, textAlign: 'center', paddingVertical: spacing.lg },
   empty: { padding: spacing.xl, borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, gap: spacing.sm, alignItems: 'center' },
   emptyTitle: { fontSize: 13, fontWeight: '400', color: colors.subtle },
   emptySub: { fontSize: font.body, color: colors.muted, textAlign: 'center', lineHeight: 20 },
   card: { borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg, minHeight: 60 },
+  cardMain: { flex: 1, minWidth: 0, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  selectionButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   icon: { fontSize: 20 },
   cardTitle: { fontSize: font.bodyLg, fontWeight: '500', color: colors.ink },
   cardKind: { fontSize: font.caption, color: colors.muted },

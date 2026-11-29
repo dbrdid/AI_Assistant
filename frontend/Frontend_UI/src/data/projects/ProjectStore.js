@@ -198,6 +198,68 @@ export const subscribeProjects = runtimeSubscribe;
 export const getProject = id => getProjects().find(p => p.id === id) ?? null;
 export const projectOf = (kind, id) => getProjects().find(p => p.links[kindOf(kind)].includes(id)) ?? null;
 
+export async function getAgendaProjectsAcrossWorkspaces() {
+  const rt = maybeRuntime();
+  if (!rt) return [];
+  const workspaces = rt.store.getWorkspaces().filter(ws => !rt.closedSpaces.has(ws.id));
+  const allTasks = rt.store.getAllTasks();
+  const out = [];
+
+  for (const ws of workspaces) {
+    const links = readPreference(`${ws.id}:project-links`, EMPTY_LINKS) ?? EMPTY_LINKS;
+    const localFiles = readPreference(`${ws.id}:files`, EMPTY) ?? EMPTY;
+    const tasks = allTasks.filter(task => task.workspaceId === ws.id);
+
+    if (ws.personal || !ws.serverId) {
+      const rows = readPreference(`${ws.id}:projects`, EMPTY) ?? EMPTY;
+      out.push(...buildPersonal(rows, tasks, links).map(project => ({
+        ...project,
+        workspaceId: ws.id,
+        files: localFiles,
+      })));
+      continue;
+    }
+
+    const [projectRows, noteRows, projectFileRows, assetRows] = await Promise.all([
+      engine.listLocal(rt.syncDb, ws.serverId, 'projects'),
+      engine.listLocal(rt.syncDb, ws.serverId, 'note_projects'),
+      engine.listLocal(rt.syncDb, ws.serverId, 'project_files'),
+      engine.listLocal(rt.syncDb, ws.serverId, 'assets'),
+    ]);
+    if (maybeRuntime() !== rt) return [];
+
+    const byTask = taskIndex(tasks);
+    const assets = new Map(assetRows.map(row => [row.key, row.data]).filter(([, asset]) =>
+      asset?.purpose === 'ATTACHMENT' && asset.status === 'AVAILABLE' && !asset.deleted_at));
+    const cloudFiles = projectFileRows.map(row => ({ data: row.data }));
+    for (const row of projectRows) {
+      const data = row.data;
+      if (!data || data.deleted_at) continue;
+      const project = rt.store.serverMap.projectFromServer(data);
+      const linkedCloudFiles = projectFilesOf(cloudFiles, data.id).map(file => file.asset_id);
+      const fileIds = [...new Set([...linkedCloudFiles, ...keysFor(links.files, data.id)])];
+      const files = fileIds.map(id => {
+        const cloudFile = assets.get(id);
+        const localFile = localFiles.find(file => file.id === id);
+        if (cloudFile) return { id, name: cloudFile.original_name || '파일', createdAt: Date.parse(cloudFile.created_at) || 0 };
+        return localFile ?? null;
+      }).filter(Boolean);
+      out.push({
+        ...project,
+        id: data.id,
+        workspaceId: ws.id,
+        links: {
+          memos: noteRows.filter(link => link.data.project_id === data.id).map(link => link.data.note_id),
+          tasks: byTask[data.id] ?? EMPTY,
+          files: fileIds,
+        },
+        files,
+      });
+    }
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------------
 // Write helpers
 // ---------------------------------------------------------------------

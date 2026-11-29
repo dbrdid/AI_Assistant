@@ -15,6 +15,8 @@ import { listNoteFavorites, setNoteFavorites } from '../lib/stella/favorites';
 import { createAIService } from './ai-service';
 import { CHAT_LIMITS, answerQuery, askAssistant, excerptFor, planQuery, rankRecords, toSources, todayIn } from '../lib/stella/ai-chat';
 import { requireTransmission } from '../../../../shared/contracts/ai-policy.js';
+import { selectAgendaChangesForQuestion, summarizeAgendaChanges } from '../services/ai/agendaChangeSummary.mjs';
+import { pullUntilAgendaWorkspaceIsCurrent } from './agendaWorkspaceFreshness.mjs';
 import { selectChatSources } from './ChatSourceScope.mjs';
 import { retryPlan, transcribeErrorMessage, transcribeUploaded, uploadRecording } from '../lib/stella/transcribe';
 import {
@@ -286,7 +288,7 @@ async function initSession(user, db, syncNative) {
     workspaces: { list: async () => (await listMyWorkspaces()).map(m => ({ id: m.workspace.id, name: m.workspace.name,
       description: m.workspace.description, role: m.role })) },
   });
-  current = { db, syncNative, syncDb, store, bridge, session, stop: null, ai: null, closedSpaces };
+  current = { db, syncNative, syncDb, store, bridge, session, stop: null, ai: null, closedSpaces, lastAgendaSyncResults: null };
   preferenceCache.clear();
   const own = current;
   await prepareDocumentTables(db);
@@ -296,7 +298,13 @@ async function initSession(user, db, syncNative) {
     getSession: () => current?.session,
     getPolicy: aiPolicy,
   });
-  const stopBridge = LOCAL_PREVIEW ? () => {} : bridge.start({ onResult: (out) => { logSyncProblems(out); if (current === own) emit(); } });
+  const stopBridge = LOCAL_PREVIEW ? () => {} : bridge.start({ onResult: (out) => {
+    logSyncProblems(out);
+    if (current === own) {
+      own.lastAgendaSyncResults = out;
+      emit();
+    }
+  } });
   const stopSignals = LOCAL_PREVIEW ? () => {} : watchSharedWorkspaces(own);
   current.stop = () => { stopSignals(); stopBridge(); documentContent.dispose(); };
   store.subscribe(emit); emit();
@@ -623,6 +631,148 @@ export async function askFromDevice(question, signal, { history = [], attachment
   }
   requireTransmission(policy.route, [aiPolicy()], aiPolicy().consent);
   return { ...answer, sources: answer.sources.map(s => ({ ...s, route: attachedIds.has(s.id) ? null : s.type === 'memo' ? 'MemoEdit' : 'TaskEdit' })) };
+}
+
+async function resolveAgendaSource(own, change) {
+  const workspace = own.store.getWorkspaces().find(item => item.id === change.workspaceId);
+  if (!workspace || own.closedSpaces.has(workspace.id)) return null;
+
+  let record;
+  if (change.kind === 'memo') {
+    record = own.store.getAllMemos().find(item => item.workspaceId === workspace.id && item.id === change.id);
+  } else if (change.kind === 'task' || change.kind === 'event') {
+    record = own.store.getAllTasks().find(item => item.workspaceId === workspace.id && item.id === change.id);
+  } else if (change.kind === 'file') {
+    const files = readPreference(`${workspace.id}:files`, []);
+    record = Array.isArray(files) ? files.find(item => item.id === change.id) : null;
+    if (!record && workspace.serverId) {
+      const assets = await engine.listLocal(own.syncDb, workspace.serverId, 'assets');
+      const asset = assets.find(item => item.key === change.id)?.data;
+      if (asset?.purpose === 'ATTACHMENT' && asset.status === 'AVAILABLE' && !asset.deleted_at) {
+        record = { id: change.id, title: asset.original_name || '파일', revision: asset.revision };
+      }
+    }
+  }
+  if (!record || record.deletedAt) return null;
+
+  const sourcePolicy = aiPolicy(record);
+  return {
+    record,
+    workspaceId: workspace.id,
+    serverWorkspaceId: workspace.personal ? null : workspace.serverId,
+    policy: { ...sourcePolicy, workspaceId: workspace.personal ? null : workspace.serverId },
+  };
+}
+
+async function refreshAgendaWorkspace(own, workspace) {
+  if (workspace.personal || !workspace.serverId) return true;
+  const freshness = await pullUntilAgendaWorkspaceIsCurrent(
+    () => engine.pullWorkspace(syncContext(workspace.serverId)),
+  );
+  if (current !== own) return false;
+  if (freshness.status === 'CLOSED') {
+    own.closedSpaces.add(workspace.id);
+    emit();
+    return false;
+  }
+  if (freshness.status !== 'READY') return false;
+  await own.bridge.refresh(workspace.id);
+  return current === own && !own.closedSpaces.has(workspace.id);
+}
+
+/** Summarize only the app's recorded agenda changes; callers decide when the user explicitly requests it. */
+export async function summarizeAgendaChangesForDevice(input, signal) {
+  const own = runtime();
+  const generation = own.session.generation;
+  const request = { ...input, signal };
+  const initialPolicy = aiPolicy();
+  const freshness = new Map();
+  const workspaceFresh = workspace => {
+    if (!freshness.has(workspace.id)) freshness.set(workspace.id, refreshAgendaWorkspace(own, workspace));
+    return freshness.get(workspace.id);
+  };
+  const canSend = initialPolicy.route === 'external'
+    && initialPolicy.consent?.external === true
+    && initialPolicy.allowedProviders?.includes('external')
+    && !initialPolicy.excluded;
+  const verifySources = async (entries, initialPolicy) => {
+    if (signal?.aborted || current !== own || own.session.generation !== generation) {
+      throw Object.assign(new Error('요청이 취소됐습니다'), { code: 'CANCELLED' });
+    }
+    const latestPolicy = aiPolicy();
+    requireTransmission(initialPolicy.route, [latestPolicy], latestPolicy.consent);
+    const refreshed = new Set();
+    for (const entry of entries) {
+      const workspace = own.store.getWorkspaces().find(item => item.id === entry.change.workspaceId);
+      if (!workspace || own.closedSpaces.has(workspace.id)) {
+        throw Object.assign(new Error('접근할 수 없는 안건 변경은 AI에 보내지 않았어요'), {
+          code: 'SOURCE_UNAVAILABLE',
+          workspaceId: entry.change.workspaceId,
+        });
+      }
+      if (!refreshed.has(workspace.id)) {
+        refreshed.add(workspace.id);
+        if (!await refreshAgendaWorkspace(own, workspace)) {
+          throw Object.assign(new Error('공간 접근 상태를 확인하지 못해 변경 내용을 보내지 않았어요'), {
+            code: 'SOURCE_UNAVAILABLE',
+            workspaceId: workspace.id,
+          });
+        }
+      }
+      const latest = await resolveAgendaSource(own, entry.change);
+      if (!latest) {
+        throw Object.assign(new Error('접근할 수 없는 안건 변경은 AI에 보내지 않았어요'), {
+          code: 'SOURCE_UNAVAILABLE',
+          workspaceId: workspace.id,
+        });
+      }
+      requireTransmission(initialPolicy.route, [latest.policy], latest.policy.consent);
+    }
+  };
+
+  return summarizeAgendaChanges(request, {
+    getPolicy: () => aiPolicy(),
+    resolveSource: async change => {
+      const workspace = own.store.getWorkspaces().find(item => item.id === change.workspaceId);
+      if (!workspace || own.closedSpaces.has(workspace.id)) return null;
+      if (canSend && !await workspaceFresh(workspace)) return null;
+      return resolveAgendaSource(own, change);
+    },
+    verifySources,
+    invokeAI: async ({ question, sources, signal: requestSignal }) => {
+      const client = { functions: { invoke: async (name, options) => {
+        await verifySources(sources.map(source => ({
+          change: { workspaceId: source.workspaceId, id: source.itemId, kind: source.kind },
+        })), aiPolicy());
+        const data = await gateway(name.replace(/^ai-gateway\//, ''), options.body, {
+          route: aiPolicy().route,
+          signal: requestSignal,
+        });
+        return { data, error: null };
+      } } };
+      const result = await answerQuery(client, {
+        clientRequestId: randomUUID(),
+        question,
+        timezone: aiPolicy().timezone,
+        sources: sources.map(({ id, type, title, text, workspace_id }) => ({
+          id, type, title, text, workspace_id,
+        })),
+      });
+      return { text: result.answer.answer, remaining: result.remaining };
+    },
+  });
+}
+
+/** AI-chat bridge for explicit questions about recorded project changes. */
+export async function askAgendaChangesFromDevice(question, signal) {
+  const rows = readPreference('notices', []);
+  const { changes: selected, projectTitle } = selectAgendaChangesForQuestion(rows, question);
+  return summarizeAgendaChangesForDevice({
+    question,
+    changes: selected,
+    projectTitle,
+    detectedAt: Date.now(),
+  }, signal);
 }
 
 export async function recommendMemoForPhoto(photoText, signal) {

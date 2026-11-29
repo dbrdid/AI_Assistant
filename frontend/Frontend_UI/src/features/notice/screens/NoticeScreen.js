@@ -11,8 +11,11 @@ import Icon from '../../../shared/components/Icon';
 import { Chip, IconTile } from '../../../shared/components/Ui';
 import { dateLabel } from '../../memo/components/MemoCard';
 import { clearNotices, markAllRead, markRead, removeNotice, useNotices } from '../../../data/notices/NoticeStore';
+import { enterSpace, getWorkspaces } from '../../../data/workspaces/WorkspaceStore';
+import { maybeRuntime } from '../../../data/hooks';
 
 const KIND = {
+  agenda: { label: '안건', icon: 'folder' },
   schedule: { label: '일정', icon: 'calendar' },
   due: { label: '마감', icon: 'clock' },
   brief: { label: '브리핑', icon: 'file' },
@@ -55,7 +58,7 @@ export default function NoticeScreen({ navigation }) {
         {list.length === 0 ? (
           <View style={styles.empty}>
             <Text style={styles.emptyTitle}>{all.length === 0 ? '새 알림이 없어요' : '이 종류의 알림이 없어요'}</Text>
-            <Text style={styles.emptySub}>일정이나 할 일에 알림을 설정하면 여기에 모여요.{'\n'}알림 종류와 방해 금지 시간은 설정 &gt; 알림 설정에서 바꿀 수 있어요.</Text>
+            <Text style={styles.emptySub}>일정·할 일 알림과 프로젝트 안건 변경이 여기에 모여요.{'\n'}일정 알림과 방해 금지 시간은 설정 &gt; 알림 설정에서 바꿀 수 있어요.</Text>
           </View>
         ) : (
           list.map((n) => {
@@ -67,7 +70,15 @@ export default function NoticeScreen({ navigation }) {
                 accessibilityLabel={`${k.label} 알림 ${n.title}. ${n.body}`}
                 onPress={() => {
                   markRead(n.id);
-                  if (n.route) navigation.navigate(n.route, n.params);
+                  if (n.route) {
+                    const workspaceId = n.params?.workspaceId;
+                    if (workspaceId) {
+                      const rt = maybeRuntime();
+                      if (rt?.closedSpaces.has(workspaceId) || !getWorkspaces().some(workspace => workspace.id === workspaceId)) return;
+                      enterSpace(workspaceId);
+                    }
+                    navigation.navigate(n.route, n.params);
+                  }
                 }}
                 style={({ pressed }) => [styles.card, !n.read && styles.cardNew, pressed && { opacity: 0.75 }]}
               >

@@ -12,6 +12,7 @@ import { colors } from './src/shared/theme/theme';
 import SetupFlow from './src/features/setup/SetupFlow';
 import { isSetupDone } from './src/data/setup/SetupStore';
 import { startNotifier, stopNotifier } from './src/services/notify/NotifyEngine';
+import { startAgendaNoticeEngine } from './src/data/agenda/AgendaNoticeEngine';
 import { LOCAL_PREVIEW } from './src/integration/mode';
 
 // 로그인 상태에 따라 화면 고르기: 확인 중(로딩) / 로그인 전(로그인 / 가입) / 로그인 후(앱 본 화면)
@@ -130,8 +131,12 @@ function Root() {
   // 로그인 + 최초 설정을 마친 상태에서만 알림 예약/알림함 동작
   const live = !LOCAL_PREVIEW && status === 'in' && setup === 'done';
   useEffect(() => {
-    if (live) startNotifier();
-    else stopNotifier();
+    if (live) {
+      void startNotifier();
+      return startAgendaNoticeEngine();
+    }
+    void stopNotifier();
+    return undefined;
   }, [live]);
 
   // 짧은 확인 단계: 스피너 없이 스플래시와 같은 배경만 (깜빡임 없음)
