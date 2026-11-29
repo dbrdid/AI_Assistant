@@ -11,7 +11,7 @@ import { planItemCommand } from '../../frontend/Frontend_UI/src/features/stella/
 import { createAiDocument } from '../../frontend/Frontend_UI/src/features/stella/aiPending.mjs';
 import { planChatCommand } from '../../frontend/Frontend_UI/src/features/ai/chatCommands.mjs';
 import { parseProjectRequest } from '../../frontend/Frontend_UI/src/features/ai/projectTemplate.mjs';
-import { taskActionFromPlan } from '../../frontend/Frontend_UI/src/features/ai/taskChatIntent.mjs';
+import { parseTaskAction, taskActionFromPlan } from '../../frontend/Frontend_UI/src/features/ai/taskChatIntent.mjs';
 import { guardPlan } from '../../frontend/Frontend_UI/src/integration/recordEvidence.mjs';
 import { executeChatReadTool } from '../../frontend/Frontend_UI/src/integration/chatReadTools.mjs';
 import { createRelayFetch, relayKeys as appKeys, seal as appSeal } from '../../frontend/Frontend_UI/src/integration/bridgeRelay.mjs';
@@ -367,7 +367,7 @@ test('atria-mcp hides ai-excluded proposals and enforces MAX_OUTPUT_CHARS cap on
   assert.ok(JSON.stringify(docRes.blocks).length <= 8500, 'blocks output must respect MAX_OUTPUT_CHARS cap');
 });
 
-test('release security hardening artifacts (migrations, Android manifest, version parity) are in place', () => {
+test('release security hardening artifacts (migrations, Expo Android config/plugins, version parity) are in place', async () => {
   const root = path.resolve(import.meta.dirname, '../..');
   const secSql = fs.readFileSync(path.join(root, 'backend/supabase/migrations/20261129000000_audit_security_hardening.sql'), 'utf8');
   const billSql = fs.readFileSync(path.join(root, 'backend/supabase/migrations/20261129000100_disable_fake_billing.sql'), 'utf8');
@@ -379,17 +379,199 @@ test('release security hardening artifacts (migrations, Android manifest, versio
   assert.match(secSql, /private\.account_can_view_item/);
   assert.match(billSql, /BILLING_DISABLED/);
 
-  const manifest = fs.readFileSync(path.join(root, 'frontend/Frontend_UI/android/app/src/main/AndroidManifest.xml'), 'utf8');
-  assert.match(manifest, /android:allowBackup="false"/);
-  assert.doesNotMatch(manifest, /SYSTEM_ALERT_WINDOW/);
-
+  // Verify version-controlled Expo config & plugins rather than gitignored android/ build files.
   const appJson = JSON.parse(fs.readFileSync(path.join(root, 'frontend/Frontend_UI/app.json'), 'utf8'));
   const pkgJson = JSON.parse(fs.readFileSync(path.join(root, 'frontend/Frontend_UI/package.json'), 'utf8'));
-  const gradle = fs.readFileSync(path.join(root, 'frontend/Frontend_UI/android/app/build.gradle'), 'utf8');
   assert.equal(appJson.expo.version, '0.0.16');
+  assert.equal(appJson.expo.android.package, 'com.stella.notionpreview');
   assert.equal(appJson.expo.android.versionCode, 18);
-  assert.equal(pkgJson.version, '0.0.16');
-  assert.match(gradle, /versionCode\s+18/);
-  assert.match(gradle, /versionName\s+"0\.0\.16"/);
-  assert.match(gradle, /ATRIA_UPLOAD_STORE_FILE/);
+  assert.equal(appJson.expo.android.allowBackup, false);
+  assert.ok(
+    Array.isArray(appJson.expo.android.blockedPermissions)
+      && appJson.expo.android.blockedPermissions.includes('android.permission.SYSTEM_ALERT_WINDOW'),
+    'app.json must block SYSTEM_ALERT_WINDOW',
+  );
+  assert.ok(appJson.expo.plugins.includes('./plugins/with-cleartext'));
+  assert.ok(appJson.expo.plugins.includes('./plugins/with-release-signing'));
+  assert.equal(pkgJson.version, appJson.expo.version);
+
+  const { createRequire } = await import('node:module');
+  const require = createRequire(import.meta.url);
+  const withReleaseSigning = require('../../frontend/Frontend_UI/plugins/with-release-signing.js');
+  const sampleGradle = `android {
+    signingConfigs {
+        debug {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
+        release {
+            signingConfig signingConfigs.debug
+            minifyEnabled false
+        }
+    }
+}`;
+  const hardened = withReleaseSigning.applyReleaseSigning(sampleGradle);
+  assert.match(hardened, /ATRIA_UPLOAD_STORE_FILE/);
+  assert.match(hardened, /signingConfig hasReleaseKeystore \? signingConfigs\.release : signingConfigs\.debug/);
+  assert.equal(withReleaseSigning.applyReleaseSigning(hardened), hardened, 'plugin transform must be idempotent');
+
+  const acceptGuardSql = fs.readFileSync(path.join(root, 'backend/supabase/migrations/20261129000200_accept_invite_email_guard.sql'), 'utf8');
+  assert.match(acceptGuardSql, /public\.accept_invite\(text\)/);
+  assert.match(acceptGuardSql, /project_invites/);
+});
+
+test('secureAuthStorage enforces UTF-8 byte budget for Korean/emoji tokens and serializes concurrent writes', async () => {
+  const { createChunkedSecureStorage, splitUtf8Chunks } = await import('../../frontend/Frontend_UI/src/lib/stella/secureAuthStorage.ts');
+  const encoder = new TextEncoder();
+  const payload = JSON.stringify({ name: '홍길동'.repeat(250), emoji: '🚀✨'.repeat(120), token: 'a'.repeat(500) });
+  const chunks = splitUtf8Chunks(payload, 1800);
+  assert.ok(chunks.length > 1);
+  assert.equal(chunks.join(''), payload);
+  for (const chunk of chunks) {
+    assert.ok(encoder.encode(chunk).length <= 1800, `chunk exceeded 1800 UTF-8 bytes: ${encoder.encode(chunk).length}`);
+    assert.equal(Buffer.from(chunk, 'utf8').toString('utf8'), chunk, 'chunk must not split UTF-16 surrogate pairs');
+  }
+
+  const secureMap = new Map();
+  let writeDelay = 15;
+  const secure = {
+    async getItemAsync(k) { return secureMap.has(k) ? secureMap.get(k) : null; },
+    async setItemAsync(k, v) {
+      assert.ok(encoder.encode(v).length <= 2048, 'every SecureStore item must stay <= 2048 UTF-8 bytes');
+      await new Promise(r => setTimeout(r, writeDelay));
+      writeDelay = Math.max(0, writeDelay - 5);
+      secureMap.set(k, v);
+    },
+    async deleteItemAsync(k) { secureMap.delete(k); },
+  };
+  const legacy = { async getItem() { return null; }, async setItem() {}, async removeItem() {} };
+  const store = createChunkedSecureStorage(secure, legacy, 1800);
+  await Promise.all([
+    store.setItem('sb-auth', '가'.repeat(900)),
+    store.setItem('sb-auth', '나'.repeat(200)),
+  ]);
+  assert.equal(await store.getItem('sb-auth'), '나'.repeat(200), 'later serialized write must win without torn chunks');
+});
+
+test('backup.clearAll wipes memo_versions, ai_feedback, and stella_document_* tables completely', () => {
+  const { db, store } = openMemoryStore();
+  const docs = createStellaDocumentStore({ db, store });
+  const m1 = store.addMemo({ title: '원본 문서', body: '내용 1' });
+  const m2 = store.addMemo({ title: '연결 문서', body: '내용 2' });
+  const updated = store.updateMemo(m1.id, { body: '내용 1 수정' });
+  docs.saveContent(m1.id, { title: '원본 문서', body: '내용 1 수정', blocks: [{ id: 'b1', type: 'paragraph', text: '내용 1 수정' }] }, updated.revision);
+  const wsId = store.getWorkspaces()[0].id;
+  db.runSync('insert into stella_document_links(workspace_id,source_id,target_id,anchors_json) values(?,?,?,?)', [wsId, m1.id, m2.id, '{}']);
+  store.recordAiFeedback({ surface: 'command', decision: 'accepted', request: '요약', output: '완료' });
+
+  assert.ok(db.getFirstSync('select count(*) as n from memo_versions').n >= 1);
+  assert.ok(db.getFirstSync('select count(*) as n from ai_feedback').n >= 1);
+  assert.ok(db.getFirstSync('select count(*) as n from stella_document_meta').n >= 1);
+  assert.ok(db.getFirstSync('select count(*) as n from stella_document_links').n >= 1);
+
+  store.clearAll();
+  for (const table of ['memo_versions', 'ai_feedback', 'stella_document_meta', 'stella_document_links', 'stella_document_versions', 'stella_document_originals']) {
+    assert.equal(db.getFirstSync(`select count(*) as n from ${table}`).n, 0, `${table} must be empty after clearAll`);
+  }
+});
+
+test('bridge sideFailed backs off side retries without blocking normal memo edits from debounced sync', async () => {
+  const { store } = openMemoryStore();
+  const wsId = store.createWorkspace({ name: '팀 공간' });
+  const serverId = randomUUID();
+  store.linkWorkspace(wsId, serverId);
+  store.switchWorkspace(wsId);
+  const memo = store.addMemo({ title: '초안', body: '본문' });
+  store.updateMemo(memo.id, { favorite: true });
+
+  let syncCalls = 0;
+  const scheduled = [];
+  const engine = {
+    async saveLocal() {},
+    async syncNow() { syncCalls++; return { flush: { status: 'DONE', sent: 1 }, pull: { status: 'OK', applied: 0 } }; },
+    async listLocal(_db, _ws, entity) {
+      if (entity !== 'notes') return [];
+      return [{ key: memo.id, serverRevision: 1, data: { id: memo.id, title: '초안', body_markdown: '본문', strokes: [], created_at: new Date(memo.createdAt).toISOString(), updated_at: new Date(memo.updatedAt).toISOString(), deleted_at: null } }];
+    },
+  };
+  const bridge = createBridge({
+    store, engine, db: {}, transport: {},
+    favorites: {
+      async set() { throw Object.assign(new Error('network blip'), { code: 'OFFLINE' }); },
+    },
+  });
+  const stop = bridge.start({
+    debounceMs: 400,
+    retryMs: [15000],
+    timers: {
+      set(fn, ms) { scheduled.push({ fn, ms }); return scheduled.length; },
+      clear() {},
+    },
+  });
+  try {
+    // Run initial scheduled sync: normal memo syncs, favorite fails transiently -> schedules 15000ms retry
+    await scheduled.shift().fn();
+    assert.equal(syncCalls, 1);
+    assert.equal(scheduled.at(-1).ms, 15000, 'transient favorite failure must schedule backoff retry');
+
+    // Now edit a normal memo: must schedule 400ms debounce instead of staying blocked by sideStuck!
+    store.updateMemo(memo.id, { body: '즉시 동기화돼야 하는 수정' });
+    assert.equal(scheduled.at(-1).ms, 400, 'normal memo edit must not be blocked by sideFailed backoff');
+  } finally {
+    stop();
+  }
+});
+
+test('taskChatIntent parses midnight (밤 12시) as 00:00 and preserves nouns ending in 을/를 via Hangul batchim rule', () => {
+  assert.deepEqual(
+    parseTaskAction('내일 밤 12시에 배포 일정 추가해줘', '2026-11-29'),
+    { action: 'create', kind: 'event', fields: { kind: 'event', title: '배포', date: '2026-11-30', start: '00:00' } },
+  );
+  assert.deepEqual(
+    parseTaskAction('내일 서울 일정 추가해줘', '2026-11-29'),
+    { action: 'create', kind: 'event', fields: { kind: 'event', title: '서울', date: '2026-11-30' } },
+  );
+  assert.deepEqual(
+    parseTaskAction('내일 가을 일정 추가해줘', '2026-11-29'),
+    { action: 'create', kind: 'event', fields: { kind: 'event', title: '가을', date: '2026-11-30' } },
+  );
+  assert.deepEqual(
+    parseTaskAction('내일 점검을 할 일 추가해줘', '2026-11-29'),
+    { action: 'create', kind: 'task', fields: { kind: 'task', title: '점검', date: '2026-11-30' } },
+  );
+  assert.deepEqual(
+    parseTaskAction('내일 회의를 일정 추가해줘', '2026-11-29'),
+    { action: 'create', kind: 'event', fields: { kind: 'event', title: '회의', date: '2026-11-30' } },
+  );
+});
+
+test('ai-gateway ALLOWED_CHAT_SYSTEM_SHA256 matches live frontend CHAT_SYSTEM byte-for-byte', async () => {
+  const root = path.resolve(import.meta.dirname, '../..');
+  const { gatewayMessages } = await import('../../frontend/Frontend_UI/src/integration/aiGateway.mjs');
+  const msg = gatewayMessages('테스트 질문', 'chat', new Date('2026-11-29T00:00:00Z'));
+  const stripped = msg.system.replace(/\n오늘 날짜: \d{4}-\d{2}-\d{2} \([일월화수목금토]요일\)$/, '');
+  const expectedHash = createHash('sha256').update(stripped).digest('hex');
+  const gatewaySrc = fs.readFileSync(path.join(root, 'backend/supabase/functions/ai-gateway/index.ts'), 'utf8');
+  assert.ok(
+    gatewaySrc.includes(`ALLOWED_CHAT_SYSTEM_SHA256 = "${expectedHash}"`),
+    `ai-gateway/index.ts ALLOWED_CHAT_SYSTEM_SHA256 must match live CHAT_SYSTEM sha256 (${expectedHash})`,
+  );
+});
+
+test('dateless tasks are never classified overdue or formatted as NaN and billingErrorMessage maps BILLING_DISABLED', () => {
+  const root = path.resolve(import.meta.dirname, '../..');
+  const taskStoreSrc = fs.readFileSync(path.join(root, 'frontend/Frontend_UI/src/data/tasks/TaskStore.js'), 'utf8');
+  const taskListSrc = fs.readFileSync(path.join(root, 'frontend/Frontend_UI/src/features/tasks/screens/TaskListScreen.js'), 'utf8');
+  const billingSrc = fs.readFileSync(path.join(root, 'frontend/Frontend_UI/src/lib/stella/billing.ts'), 'utf8');
+  assert.match(taskStoreSrc, /const end = lastDate\(t\);\s*if \(!end\) return 'upcoming';/);
+  assert.match(taskListSrc, /const end = lastDate\(t\);\s*if \(!end\) return 'later';/);
+  assert.match(taskListSrc, /if \(!Number\.isFinite\(n\) \|\| n < 1\) return '';/);
+  assert.match(billingSrc, /BILLING_DISABLED:\s*'정식 결제 연동 준비 중/);
 });

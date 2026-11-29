@@ -290,16 +290,32 @@ async function initSession(user, db, syncNative) {
     store.getWorkspaces().filter(ws => closedServerIds.has(ws.serverId)).map(ws => ws.id),
   );
   const uploadSharedPhoto = async (serverId, ref) => {
-    const ws = store.getWorkspaces().find(w => w.serverId === serverId);
-    const localRows = ws ? readPreference(`${ws.id}:files`, []) : [];
-    const row = Array.isArray(localRows) ? localRows.find(f => f?.id === ref) : null;
+    const spaces = store.getWorkspaces();
+    const ws = spaces.find(w => w.serverId === serverId);
+    let row = null;
+    const findInSpace = spaceId => {
+      const localRows = readPreference(`${spaceId}:files`, []);
+      return Array.isArray(localRows) ? localRows.find(f => f?.id === ref) ?? null : null;
+    };
+    if (ws) row = findInSpace(ws.id);
+    if (!row) {
+      for (const other of spaces) {
+        if (other.id === ws?.id) continue;
+        row = findInSpace(other.id);
+        if (row) break;
+      }
+    }
     const uri = row?.uri || (typeof ref === 'string' && /^(?:file|content|https?):/i.test(ref) ? ref : '');
     if (!uri) throw Object.assign(new Error('기기에 저장된 사진 파일을 찾을 수 없어요'), { code: 'FILE_NOT_FOUND' });
     let bytes;
     try {
-      bytes = Platform.OS === 'web'
-        ? new Uint8Array(await (await fetch(uri)).arrayBuffer())
-        : await new File(uri).bytes();
+      if (Platform.OS === 'web') {
+        const res = await fetch(uri);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        bytes = new Uint8Array(await res.arrayBuffer());
+      } else {
+        bytes = await new File(uri).bytes();
+      }
     } catch {
       throw Object.assign(new Error('기기 사진 파일을 읽을 수 없어요'), { code: 'FILE_NOT_FOUND' });
     }

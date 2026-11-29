@@ -90,6 +90,7 @@ export function createBridge({
   let working = 0;                 // 지금 도는 다리의 일 (0이 아니면 보낼 목록 알림은 다리 자신이 낸 것이거나, 이어지는 실행이 처리함)
   let afterJob = null;             // start()가 넣음: 일이 끝난 뒤 그새 생긴 저장이 있으면 다시 돌게 함
   const stuckNow = new Set();      // 마지막 실행에서 막힌 공간 (엔진이 줄을 안 받음·오류): 풀릴 때까지 스스로 되풀이하지 않음
+  const sideStuck = new Set();     // 별표·사진 올리기만 일시 실패한 공간: 일반 메모·일정 저장은 막지 않고 side 재시도만 간격을 둠
   const serial = fn => {
     const next = chain.then(async () => {
       working++;
@@ -329,10 +330,15 @@ export function createBridge({
   }
 
   /** 넘길 저장이 남은 공간 (막힌 공간 제외). 도는 동안 화면에서 새로 한 저장과, 방금 올린 사진의 연결이 여기에 잡힘 */
-  function waiting(stuck, { includeRunnableSide = false } = {}) {
+  function waiting(stuck, { includeRunnableSide = false, sideBlocked = null } = {}) {
     const ids = new Set();
     for (const row of store.peekOutbox(1000)) {
-      if (row.serverId && !stuck.has(row.workspaceId) && (!isSideRow(row) || (includeRunnableSide && isRunnableSideRow(row)))) ids.add(row.workspaceId);
+      if (!row.serverId || stuck.has(row.workspaceId)) continue;
+      if (!isSideRow(row)) {
+        ids.add(row.workspaceId);
+      } else if (includeRunnableSide && !sideBlocked?.has(row.workspaceId) && isRunnableSideRow(row)) {
+        ids.add(row.workspaceId);
+      }
     }
     return [...ids];
   }
@@ -349,7 +355,8 @@ export function createBridge({
         const { status, pull } = out[id];
         if (status === 'CLOSED') onWorkspaceAccess?.(id, false);
         if (pull?.status === 'OK' || pull?.status === 'RESYNCED') onWorkspaceAccess?.(id, true);
-        if (out[id].status !== 'OK' || out[id].handOff || out[id].sideFailed) { stuck.add(id); stuckNow.add(id); } else stuckNow.delete(id);
+        if (out[id].status !== 'OK' || out[id].handOff) { stuck.add(id); stuckNow.add(id); } else stuckNow.delete(id);
+        if (out[id].sideFailed) sideStuck.add(id); else sideStuck.delete(id);
       }
       ids = waiting(stuck).filter(id => !only || only.includes(id));
     }
@@ -491,9 +498,9 @@ export function createBridge({
       failures++;
     }
     // 화면에서 저장함: 조금 모아서 돎 (다시 시도를 기다리던 중이면 그 기다림 대신)
-    const unsubscribe = store.subscribeOutbox(() => { if (!working && waiting(stuckNow, { includeRunnableSide: true }).length) schedule(debounceMs); });
+    const unsubscribe = store.subscribeOutbox(() => { if (!working && waiting(stuckNow, { includeRunnableSide: true, sideBlocked: sideStuck }).length) schedule(debounceMs); });
     // 다리의 일이 끝났는데 그새 한 저장이 남아 있음 (마지막 확인 뒤에 저장한 경우)
-    afterJob = () => { if (!stopped && timer === null && waiting(stuckNow, { includeRunnableSide: true }).length) schedule(debounceMs); };
+    afterJob = () => { if (!stopped && timer === null && waiting(stuckNow, { includeRunnableSide: true, sideBlocked: sideStuck }).length) schedule(debounceMs); };
     const halt = () => {
       stopped = true;
       if (timer !== null) timers.clear(timer);

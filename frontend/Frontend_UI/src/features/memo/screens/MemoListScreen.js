@@ -598,7 +598,8 @@ export default function MemosScreen({ navigation, route, favoritesOnly = false, 
 
       {/* ⋮ 메뉴: 오른쪽 위에 뜨는 작은 패널 */}
       <Modal transparent visible={menuOpen} animationType="fade" onRequestClose={() => setMenuOpen(false)}>
-        <Pressable style={styles.menuBackdrop} onPress={() => setMenuOpen(false)} accessibilityLabel="메뉴 닫기">
+        <View style={styles.menuBackdrop}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setMenuOpen(false)} accessibilityLabel="메뉴 닫기" />
           <View style={[styles.menu, { top: insets.top + 56 }]}>
             {!favoritesOnly && canCreateMemo && (
               <Pressable accessibilityRole="button" style={styles.menuItem} onPress={importMarkdown}>
@@ -632,7 +633,7 @@ export default function MemosScreen({ navigation, route, favoritesOnly = false, 
               );
             })}
           </View>
-        </Pressable>
+        </View>
       </Modal>
     </View>
   );

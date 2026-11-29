@@ -77,7 +77,16 @@ export function shiftKey(key, n) {
 // 오늘은 현지 날짜 (toISOString은 UTC라 한국에서 오전 9시 전에는 어제가 됨)
 const localToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 export function classify(t, today = localToday()) {
-  if (t.status === '완료') return 'done'; if (lastDate(t) < today) return 'overdue'; if (occursOn(t, today)) return 'today';
+  if (t.status === '완료') return 'done';
+  const end = lastDate(t);
+  if (!end) return 'upcoming';
+  if (end < today) return 'overdue';
+  if (occursOn(t, today)) return 'today';
   return (Date.parse(t.date) - Date.parse(today)) / 86400000 <= 3 ? 'soon' : 'upcoming';
 }
-export const searchTasks = (items, query = '') => (Array.isArray(items) ? items : getTasks()).filter(t => `${t.title} ${t.desc}`.includes(query));
+export function searchTasks(items, query = '') {
+  const list = Array.isArray(items) ? items : getTasks();
+  const q = String(query ?? '').trim().toLowerCase();
+  if (!q) return list;
+  return list.filter(t => `${t.title ?? ''} ${t.desc ?? ''} ${t.place ?? ''} ${t.project ?? ''} ${t.assignee ?? ''}`.toLowerCase().includes(q));
+}

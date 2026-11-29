@@ -138,7 +138,7 @@ export default function AiSettingsForm({ onOpenUsage, contentStyle, compact = fa
         </Group>
 
         <SectionTitle>이용량</SectionTitle>
-        <Row icon="sparkles" label="이용량" value={PLANS[saved.plan].name} onPress={onOpenUsage} />
+        <Row icon="sparkles" label="이용량" value={PLANS[saved.plan]?.name ?? saved.plan} onPress={onOpenUsage} />
         </>)}
 
         <SaveButton

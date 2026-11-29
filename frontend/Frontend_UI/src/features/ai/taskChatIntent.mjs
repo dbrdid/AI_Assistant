@@ -57,6 +57,7 @@ function parseKoreanTime(meridiem, rawHour, half, rawMinute) {
   if (meridiem) {
     if (hour < 1 || hour > 12) return null;
     if (/^(?:오전|아침|새벽)$/u.test(meridiem)) hour = hour === 12 ? 0 : hour;
+    else if (meridiem === '밤') hour = hour === 12 ? 0 : hour + 12;
     else if (/^(?:낮|점심)$/u.test(meridiem)) hour = hour >= 10 ? hour : hour + 12;
     else hour = hour === 12 ? 12 : hour + 12;
   } else {
@@ -114,11 +115,25 @@ const QUESTION_OR_OTHER = /[?？]$|(?:있어|있나|있니|있나요|뭐야|보�
 const STATUS_WITH_KIND = new RegExp('^(.+?)\\s+' + KIND + '(?:을|를)?\\s*완료(?:\\s*(취소))?\\s*(?:처리)?\\s*(?:해\\s*(?:줘|주세요|요)?|해)?[.!]*$', 'u');
 const STATUS_SHORT = /^(.+?)\s+(?:완료(?:\s*(취소))?(?:\s*처리)?(?:\s*해\s*(?:줘|주세요|요)?)?|끝났어|끝냈어)[.!]*$/u;
 
+function stripObjectParticle(text) {
+  if (text.length < 2) return text;
+  const last = text[text.length - 1];
+  if (last !== '을' && last !== '를') return text;
+  const prev = text.charCodeAt(text.length - 2);
+  if (prev < 0xac00 || prev > 0xd7a3) return text;
+  const hasBatchim = (prev - 0xac00) % 28 !== 0;
+  // 한국어 목적격 조사 규칙: 받침 뒤에는 '을', 받침 없는 글자 뒤에는 '를'만 조사로 제거 ('서울', '가을' 등 명사 보존)
+  if ((last === '을' && hasBatchim) || (last === '를' && !hasBatchim)) {
+    return text.slice(0, -1).trim();
+  }
+  return text;
+}
+
 function cleanTitle(raw) {
-  return named(raw)
-    .replace(/^(?:으로|로|에|을|를)\s+/u, '')
-    .replace(/(?:을|를)$/u, '')
-    .trim();
+  const trimmed = String(raw ?? '').trim();
+  const quoted = /^["“](.*)["”]$/u.test(trimmed);
+  const base = named(trimmed).replace(/^(?:으로|로|에|을|를)\s+/u, '').trim();
+  return quoted ? base : stripObjectParticle(base);
 }
 
 export function parseTaskAction(input, today) {

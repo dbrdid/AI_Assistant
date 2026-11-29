@@ -108,7 +108,7 @@ export default function SubscriptionScreen({ navigation, route }) {
           <Text style={styles.label}>현재 요금제</Text>
           {sub ? (
             <Text style={styles.plan}>
-              {PLANS[current].name}
+              {PLANS[current]?.name ?? current}
               {sub.state === 'CANCELING' ? ' (해지 예약)' : ''}
             </Text>
           ) : loadError ? (
@@ -161,7 +161,7 @@ export default function SubscriptionScreen({ navigation, route }) {
             ))}
           </View>
         )}
-        <Text style={styles.note}>시연용 결제예요. 실제로 돈이 결제되지 않아요.</Text>
+        <Text style={styles.note}>정식 결제 연동 준비 중이에요. 출시 후 유료 요금제 결제가 지원돼요.</Text>
       </ScrollView>
       {notice.view}
       <PaymentFailedDialog visible={payFailed} onConfirm={() => setPayFailed(false)} />

@@ -7,7 +7,7 @@
 //   Radio     : 동그란 선택 표시 (◉ ○ 대신)
 
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import Icon from './Icon';
 import { colors, font, radius, spacing } from '../theme/theme';
 import { useInsets } from '../hooks/useInsets';
@@ -89,6 +89,7 @@ export function ToggleRow({ label, sub, value, onValueChange, disabled, icon }) 
         onValueChange={onValueChange}
         trackColor={{ false: colors.raised, true: colors.subtle }}
         thumbColor={colors.ink}
+        {...(Platform.OS === 'web' ? { activeThumbColor: colors.ink } : {})}
       />
     </View>
   );

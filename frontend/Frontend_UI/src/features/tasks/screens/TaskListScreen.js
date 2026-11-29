@@ -28,7 +28,9 @@ const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400
 
 // 진행 중 항목이 들어갈 묶음
 function groupOf(t, today) {
-  if (lastDate(t) < today) return 'overdue';
+  const end = lastDate(t);
+  if (!end) return 'later';
+  if (end < today) return 'overdue';
   if (occursOn(t, today)) return 'today';
   const d = daysBetween(today, t.date);
   if (d === 1) return 'tomorrow';
@@ -44,8 +46,11 @@ const GROUPS = [
 
 // 오른쪽 작은 글자: '2일 지남' / '금' / '11/28' / 시간
 function whenText(t, today, group) {
+  const end = lastDate(t);
+  if (!end) return '';
   if (group === 'overdue') {
-    const n = daysBetween(lastDate(t), today);
+    const n = daysBetween(end, today);
+    if (!Number.isFinite(n) || n < 1) return '';
     return n === 1 ? '어제까지' : `${n}일 지남`;
   }
   if (group === 'today' || group === 'tomorrow') return t.start || '';
@@ -95,12 +100,13 @@ export default function TasksScreen({ navigation }) {
     if (!run(t, 'toggleDone', t.id)) return;
     if (t.status !== '완료') snack.show(`“${t.title}” 완료`, { label: '되돌리기', onPress: () => run(t, 'toggleDone', t.id) });
   };
-  // 미루기: 오늘 이전·오늘 항목은 내일로, 이후 항목은 하루 뒤로 (여러 날 일정은 끝 날짜도 같이)
+  // 미루기: 날짜가 없거나 오늘 이전·오늘 항목은 내일로, 이후 항목은 하루 뒤로 (여러 날 일정은 끝 날짜도 같이)
   const postpone = (t) => {
     const before = { date: t.date, endDate: t.endDate };
-    const date = t.date <= today ? tomorrow : shiftKey(t.date, 1);
-    const shift = daysBetween(t.date, date);
-    if (!run(t, 'updateTask', t.id, { date, endDate: t.endDate ? shiftKey(t.endDate, shift) : '' })) return;
+    const date = !t.date || t.date <= today ? tomorrow : shiftKey(t.date, 1);
+    const shift = t.date ? daysBetween(t.date, date) : 0;
+    const endDate = t.date && t.endDate ? shiftKey(t.endDate, shift) : '';
+    if (!run(t, 'updateTask', t.id, { date, endDate })) return;
     snack.show(date === tomorrow ? `“${t.title}” 내일로 옮겼어요` : `“${t.title}” 하루 미뤘어요`, { label: '되돌리기', onPress: () => run(t, 'updateTask', t.id, before) });
   };
 

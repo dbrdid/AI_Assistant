@@ -2,7 +2,7 @@
 // 검색을 누르면 돋보기가 검색창으로 길게 늘어나며 검색 화면이 열린다: 맨 위 AI에게 묻기, 아래로 오늘, 어제, 이번 주,
 // 이번 달, 이전 문서. 검색창 오른쪽 필터에서 정렬과 제목만 검색을 고른다. 새로 만들기는 음성 메모, 캘린더, 문서, 프로젝트.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, BackHandler, Easing, Keyboard, Pressable, ScrollView, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Animated, BackHandler, Easing, Keyboard, Platform, Pressable, ScrollView, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import Icon from '../../shared/components/Icon';
 import { SheetModal } from '../../shared/components/Motion';
 import { documentSubtitle, duplicateTitleSet, filterDockEntities } from './model.mjs';
@@ -164,7 +164,7 @@ export default function SearchDock({ docs, tasks = [], projects = [], files = []
       </Pressable>)}
       <View style={s.menuRow}>
         <Text style={{ color: c.muted, fontSize: 14, width: 24 }} numberOfLines={1}>Aa</Text><Text style={[s.menuLabel, { flex: 1 }]}>제목만</Text>
-        <Switch accessibilityLabel="제목만 검색" value={titleOnly} onValueChange={setTitleOnly} trackColor={{ true: c.subtle, false: c.raised }} thumbColor={c.text} />
+        <Switch accessibilityLabel="제목만 검색" value={titleOnly} onValueChange={setTitleOnly} trackColor={{ true: c.subtle, false: c.raised }} thumbColor={c.text} {...(Platform.OS === 'web' ? { activeThumbColor: c.text } : {})} />
       </View>
     </SheetModal>
   </>;

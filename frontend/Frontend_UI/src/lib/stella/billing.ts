@@ -177,6 +177,7 @@ export function planOptionText(s: Pick<Subscription, 'plans'>, id: AppPlanId): s
 export function billingErrorMessage(err: unknown): string {
   const code = (err as { code?: string } | null)?.code ?? '';
   const text: Record<string, string> = {
+    BILLING_DISABLED: '정식 결제 연동 준비 중이에요. 출시 후 유료 요금제를 이용할 수 있어요',
     PAYMENT_DECLINED: '결제가 승인되지 않았어요. 결제 수단을 확인해 주세요',
     NOT_SUBSCRIBED: '이용 중인 유료 요금제가 없어요',
     AUTH_REQUIRED: '로그인이 필요해요',

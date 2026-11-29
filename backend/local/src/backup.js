@@ -101,7 +101,14 @@ export function importAll(ctx, payload) {
 
 /** 이 기기의 기록을 모두 지우고 빈 개인 공간으로 시작 (로그아웃·회원 탈퇴 뒤). 연결된 계정도 지움 */
 export function clearAll(ctx) {
-  for (const table of ['outbox', 'proposals', 'memo_tasks', 'memos', 'tasks', 'workspaces', 'settings']) ctx.db.runSync(`delete from ${table}`);
+  for (const table of ['outbox', 'proposals', 'memo_tasks', 'memo_versions', 'ai_feedback', 'memos', 'tasks', 'workspaces', 'settings']) {
+    ctx.db.runSync(`delete from ${table}`);
+  }
+  for (const table of ['stella_document_meta', 'stella_document_links', 'stella_document_versions', 'stella_document_originals']) {
+    if (ctx.db.getFirstSync("select 1 as ok from sqlite_master where type='table' and name=?", [table])) {
+      ctx.db.runSync(`delete from ${table}`);
+    }
+  }
   ctx.setWs(createPersonal(ctx.db, { now: ctx.now, newId: ctx.newId }));
   ctx.touch('all');
   return true;

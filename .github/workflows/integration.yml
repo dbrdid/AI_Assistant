@@ -24,3 +24,19 @@ jobs:
       - run: npm run test:local
       - run: npm run test:ai
       - run: npm run test:integration
+  android-prebuild-hardening:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/Frontend_UI/package-lock.json
+      - run: npm ci --ignore-scripts
+        working-directory: frontend/Frontend_UI
+      - name: Generate Android native project via Expo prebuild
+        run: npx expo prebuild --platform android --no-install
+        working-directory: frontend/Frontend_UI
+      - name: Verify prebuilt Android security hardening and version parity
+        run: node scripts/verify-android-prebuild.mjs

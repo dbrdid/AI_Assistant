@@ -11,11 +11,16 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.stella.notionpreview",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "versionCode": 18
+      "versionCode": 18,
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -38,6 +43,7 @@
       ],
       "./plugins/with-cleartext",
       "./plugins/with-neutral-accent",
+      "./plugins/with-release-signing",
       [
         "expo-camera",
         {
