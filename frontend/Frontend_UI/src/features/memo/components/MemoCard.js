@@ -30,7 +30,7 @@ export function dateLabel(ms, now = new Date(), yesterdayTime = false) {
 }
 
 // 손글씨 축소 그림
-function InkPreview({ strokes }) {
+export function InkPreview({ strokes, accessibilityLabel }) {
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   strokes.forEach((s) => s.p.forEach(([x, y]) => {
     if (x < minX) minX = x;
@@ -44,7 +44,8 @@ function InkPreview({ strokes }) {
   const h = Math.max(40, maxY - minY + pad * 2);
   const thin = Math.max(w, h) / 70; // 축소해도 선이 보이게 최소 굵기
   return (
-    <Svg width="100%" height="100%" viewBox={`${minX - pad} ${minY - pad} ${w} ${h}`} preserveAspectRatio="xMidYMid meet">
+    <Svg width="100%" height="100%" viewBox={`${minX - pad} ${minY - pad} ${w} ${h}`} preserveAspectRatio="xMidYMid meet"
+      accessible={Boolean(accessibilityLabel)} accessibilityLabel={accessibilityLabel}>
       {strokes.map((s) => (
         <Path key={s.id} d={pointsToPath(s.p)} stroke={visibleInkColor(s.c)} strokeWidth={Math.max(s.w, thin)} strokeLinecap="round" strokeLinejoin="round" fill="none" />
       ))}

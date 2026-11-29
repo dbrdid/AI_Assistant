@@ -3,6 +3,10 @@ const ISO_DATE = '(\\d{4}-\\d{2}-\\d{2})';
 const REL_DATE = '(오늘|내일|모레|글피|어제)';
 const EXPLICIT_DATE = '(\\d{4}-\\d{2}-\\d{2}|오늘|내일|모레|글피|어제)';
 const WEEKDAY = '(?:(이번|다음|다다음)\\s*주\\s*)?(월|화|수|목|금|토|일)요일';
+// "다음 주 전부/내내/동안" 같은 한 주 전체: 그 주 월~일 (이번 주는 오늘부터)
+const WEEK_RANGE = '(이번|다음|다다음)\\s*주\\s*(?:전부|내내|동안|전체|매일|통째로)';
+// 날짜로 바꾸지 못한 기간 표현이 남은 일정은 오늘로 넣지 않고 날짜를 다시 묻는다
+const UNRESOLVED_PERIOD = /(?:이번|지난|저번|다음|다다음)\s*(?:주|달|해)|주말|월말|연말/u;
 const MONTH_DAY = '(?:(\\d{4})\\s*년\\s*)?(\\d{1,2})\\s*월\\s*(\\d{1,2})\\s*일';
 const TIME_24 = '(?<![\\d:])(\\d{1,2}):(\\d{2})(?![\\d:])';
 const TIME_KO = '(오전|오후|아침|점심|낮|저녁|밤|새벽)?\\s*(?<!\\d)(\\d{1,2})\\s*시(?!간|즌|리즈)(?:\\s*(반)|\\s*(\\d{1,2})\\s*분)?';
@@ -75,6 +79,17 @@ function parseClockTime(rawHour, rawMinute) {
 }
 
 function extractDateToken(body, today) {
+  const range = new RegExp(`(?:^|\\s)${WEEK_RANGE}(?:에|까지|부터)?(?=\\s|$)`, 'u').exec(body);
+  if (range) {
+    const rest = `${body.slice(0, range.index)} ${body.slice(range.index + range[0].length)}`.replace(/\s+/gu, ' ').trim();
+    const base = new Date(`${today}T00:00:00Z`);
+    if (!dayOffset(today, 0)) return { found: true, date: null, rest };
+    const weeks = { 이번: 0, 다음: 1, 다다음: 2 }[range[1]];
+    const monday = dayOffset(today, 7 * weeks - (base.getUTCDay() + 6) % 7);
+    const date = weeks ? monday : today;
+    const end = dayOffset(monday, 6);
+    return { found: true, date, endDate: end > date ? end : '', rest };
+  }
   const patterns = [
     new RegExp(`(?:^|\\s)${ISO_DATE}(?:에|까지|부터)?(?=\\s|$)`, 'u'),
     new RegExp(`(?:^|\\s)(${MONTH_DAY})(?:에|까지|부터)?(?=\\s|$)`, 'u'),
@@ -192,9 +207,11 @@ export function parseTaskAction(input, today) {
   if (timePart.found && !timePart.start) return { error: '제목, 날짜와 시간을 확인해 주세요.' };
 
   const title = cleanTitle(timePart.rest);
+  if (datePart.endDate && kind === 'task') return { error: '할 일은 하루 날짜로 알려 주세요. 여러 날은 일정으로 추가할 수 있어요.' };
+  if (!datePart.found && kind === 'event' && UNRESOLVED_PERIOD.test(title)) return { error: '일정 날짜를 확인해 주세요. 예: 다음 주 월요일, 12월 7일, 다음 주 전부' };
   const date = datePart.date ?? dayOffset(today, 0);
   if (!date || !title || title.length > 200) return { error: '제목, 날짜와 시간을 확인해 주세요.' };
-  return { action: 'create', kind, fields: { kind, title, date, ...(timePart.start && { start: timePart.start }) } };
+  return { action: 'create', kind, fields: { kind, title, date, ...(datePart.endDate && { endDate: datePart.endDate }), ...(timePart.start && { start: timePart.start }) } };
 }
 
 export function taskActionFromPlan(planned, today) {

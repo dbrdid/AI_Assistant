@@ -30,6 +30,15 @@ test('typed and natural requests keep the requested kind, date, title and explic
     { action: 'create', kind: 'event', fields: { kind: 'event', date: '2026-11-30', start: '10:00', title: '팀 회의' } });
   assert.deepEqual(parseTaskAction('다음주 월요일까지 보고서 제출 할 일 추가해줘', today),
     { action: 'create', kind: 'task', fields: { kind: 'task', date: '2026-11-30', title: '보고서 제출' } });
+  // 한 주 전체는 여러 날 일정으로 저장하고, 기간 표현을 제목에 남긴 채 오늘로 넣지 않는다
+  assert.deepEqual(parseTaskAction('다음주 전부 시험공부 일정 추가해줘', today),
+    { action: 'create', kind: 'event', fields: { kind: 'event', date: '2026-11-30', endDate: '2026-12-06', title: '시험공부' } });
+  assert.deepEqual(parseTaskAction('이번 주 내내 출장 일정 추가해줘', '2026-11-25').fields,
+    { kind: 'event', date: '2026-11-25', endDate: '2026-11-29', title: '출장' });
+  assert.equal(parseTaskAction('이번 주 내내 출장 일정 추가해줘', '2026-11-29').fields.endDate, undefined);
+  assert.ok(parseTaskAction('다음 주 시험공부 일정 추가해줘', today).error);
+  assert.ok(parseTaskAction('다음주 전부 시험공부 할 일 추가해줘', today).error);
+  assert.equal(parseTaskAction('다음 주 발표 준비 할 일 추가해줘', today).fields.date, today);
   assert.deepEqual(parseTaskAction('12월 5일 오전 9시 30분 치과 일정 등록해줘', today),
     { action: 'create', kind: 'event', fields: { kind: 'event', date: '2026-12-05', start: '09:30', title: '치과' } });
   assert.deepEqual(parseTaskAction('장보기 완료', today),

@@ -3,6 +3,8 @@ import { StyleSheet } from 'react-native';
 import { palette } from '../../shared/theme/theme';
 export { palette };
 const c = palette;
+// Android 기본 청록색 커서·선택 손잡이 대신 앱의 무채색을 쓴다(입력란마다 펼쳐 넣음).
+export const inputColors = { cursorColor: '#f0f0ee', selectionHandleColor: '#d9d9d6', selectionColor: 'rgba(217,217,214,0.35)' };
 export const styles = StyleSheet.create({
   blockTypeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingVertical: 12 },
   blockTypeOption: { width: '48%', minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, backgroundColor: c.surface, borderRadius: 7 },
@@ -393,6 +395,15 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between'
   },
+  blockToolbar: { backgroundColor: c.background, borderTopWidth: StyleSheet.hairlineWidth, borderColor: c.line },
+  blockToolRow: { flexDirection: 'row', alignItems: 'center', minHeight: 44 },
+  blockToolScroll: { flex: 1 },
+  blockToolItems: { paddingHorizontal: 4 },
+  blockTool: { width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  blockToolSelected: { backgroundColor: c.surface },
+  blockToolDimmed: { opacity: 0.45 },
+  blockToolText: { color: c.text, fontSize: 16, fontWeight: '600' },
+  blockKeyboardToggle: { borderLeftWidth: StyleSheet.hairlineWidth, borderColor: c.line },
   proposal: {
     paddingVertical: 19,
     borderTopWidth: 1,
