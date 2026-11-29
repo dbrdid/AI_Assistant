@@ -24,6 +24,7 @@ import { canLinkProjectItems, canManageProjectItems } from '../../project/projec
 import { maybeRuntime } from '../../../data/hooks';
 import { isProjectLeader } from '../../../lib/stella/project-team';
 
+const MAX_TITLE_LEN = 200;
 const MAX_LEN = 2000;
 const DRAFT_KEY = 'myapp.quickinput.draft.v1';
 const FILTERS = [
@@ -33,6 +34,7 @@ const FILTERS = [
   { id: 'memo', label: '메모' },
   { id: 'file', label: '파일' },
 ];
+const CATEGORY_FILTERS = FILTERS.filter(f => f.id !== 'all');
 const LINK_ICONS = { event: 'calendar', todo: 'checkSquare', memo: 'file', file: 'paperclip' };
 const LINK_HOLD_MS = 280;
 const DRAG_THRESHOLD = 6;
@@ -68,10 +70,13 @@ export default function QuickInputScreen({ navigation, route }) {
   const canLink = canLinkProjectItems(workspace);
   const notice = useNotice();
   const [tab, setTab] = useState(route?.params?.tab === 'file' ? 'file' : 'memo');
+  const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [taskIds, setTaskIds] = useState([]);
   const [projectId, setProjectId] = useState(null);
   const [filter, setFilter] = useState('all');
+  const [filterMenuOpen, setFilterMenuOpen] = useState(false);
+  const [createMenuOpen, setCreateMenuOpen] = useState(false);
   const workspaceId = workspace?.id || 'default';
   const [staged, setStaged] = useState([]); // [{ key, asset, status:'ready'|'uploading'|'done'|'failed', reason, canRetry }]
   const [loadedWorkspace, setLoadedWorkspace] = useState(null);
@@ -158,6 +163,7 @@ export default function QuickInputScreen({ navigation, route }) {
   useEffect(() => {
     let alive = true;
     setLoadedWorkspace(null);
+    setTitle('');
     setBody('');
     setTaskIds([]);
     setProjectId(null);
@@ -165,6 +171,7 @@ export default function QuickInputScreen({ navigation, route }) {
       .then((raw) => {
         if (!alive || !raw) return;
         const d = JSON.parse(raw);
+        if (typeof d.title === 'string') setTitle(d.title.slice(0, MAX_TITLE_LEN));
         if (typeof d.body === 'string') setBody(d.body.slice(0, MAX_LEN));
         if (Array.isArray(d.taskIds)) setTaskIds(d.taskIds);
         if (d.projectId) setProjectId(d.projectId);
@@ -179,8 +186,8 @@ export default function QuickInputScreen({ navigation, route }) {
   // 바뀔 때마다 임시 저장 (현재 공간 불러오기가 끝난 뒤부터)
   useEffect(() => {
     if (loadedWorkspace !== workspaceId) return;
-    AsyncStorage.setItem(scopedKey(DRAFT_KEY), JSON.stringify({ body, taskIds, projectId })).catch(() => {});
-  }, [body, taskIds, projectId, loadedWorkspace, workspaceId]);
+    AsyncStorage.setItem(scopedKey(DRAFT_KEY), JSON.stringify({ title, body, taskIds, projectId })).catch(() => {});
+  }, [title, body, taskIds, projectId, loadedWorkspace, workspaceId]);
 
   const taskRows = tasks.map(task => ({
     id: task.id,
@@ -199,8 +206,11 @@ export default function QuickInputScreen({ navigation, route }) {
     sub: file.kind || '',
     available: true,
   }));
+  const hasDraft = tab === 'memo'
+    ? (title.trim().length > 0 || body.trim().length > 0)
+    : staged.some(s => s.status === 'ready');
   const draft = tab === 'memo'
-    ? { id: 'draft', kind: 'draft', category: 'memo', title: body.trim().split('\n')[0].slice(0, 60) || '작성 중인 메모' }
+    ? { id: 'draft', kind: 'draft', category: 'memo', title: title.trim() || body.trim().split('\n')[0].slice(0, 60) || '작성 중인 메모' }
     : { id: 'draft', kind: 'draft', category: 'file', title: '선택한 파일' };
   const itemKey = row => `${row.kind}-${row.id}`;
   const tasksById = new Map(taskRows.map(row => [row.id, row]));
@@ -213,11 +223,11 @@ export default function QuickInputScreen({ navigation, route }) {
       ...(project.links.files ?? []).map(id => filesById.get(id)),
     ].filter(Boolean)
       .map(row => ({ ...row, projectId: project.id }));
-    if (projectId === project.id) children.unshift(draft);
+    if (projectId === project.id && hasDraft) children.unshift(draft);
     return [project.id, children];
   }));
   const linked = new Set([...grouped.values()].flat().map(itemKey));
-  const showDraft = !projectId && (filter === 'all' || filter === draft.category);
+  const showDraft = hasDraft && !projectId && (filter === 'all' || filter === draft.category);
   const candidates = [
     ...(showDraft ? [draft] : []),
     ...[...taskRows, ...memoRows, ...fileRows]
@@ -351,18 +361,21 @@ export default function QuickInputScreen({ navigation, route }) {
 
   // ---------- 메모 저장 ----------
   const saveMemo = () => {
+    const trimmedTitle = title.trim();
     const text = body.trim();
-    if (!text) {
+    if (!trimmedTitle && !text) {
       notice.show('내용을 입력해 주세요');
       return;
     }
-    const memo = addMemo({ title: '', body: text, taskIds });
+    const memo = addMemo({ title: trimmedTitle, body: text, taskIds });
     if (projectId) setItemProject('memos', memo.id, projectId);
+    setTitle('');
     setBody('');
     setTaskIds([]);
     setProjectId(null);
     AsyncStorage.removeItem(scopedKey(DRAFT_KEY)).catch(() => {});
-    analyzeText({ sourceType: 'memo', sourceId: memo.id, sourceTitle: text.slice(0, 20), text }).then((r) => {
+    const analyzeBody = trimmedTitle && text ? `${trimmedTitle}\n${text}` : (text || trimmedTitle);
+    analyzeText({ sourceType: 'memo', sourceId: memo.id, sourceTitle: (trimmedTitle || text).slice(0, 20), text: analyzeBody }).then((r) => {
       if (!r?.added) return;
       notice.show(r.saved > 0 ? `메모를 저장했어요. ${r.saved}건 자동 저장${r.pending ? `, ${r.pending}건 확인 필요` : ''}` : `메모를 저장했어요. AI 제안 ${r.pending ?? r.added}건`);
     });
@@ -434,7 +447,27 @@ export default function QuickInputScreen({ navigation, route }) {
   const onSave = tab === 'memo' ? saveMemo : saveFiles;
   const { embedded } = useScreenEntry();
   const readyCount = staged.filter((s) => s.status === 'ready').length;
-  const canSave = tab === 'memo' ? body.trim().length > 0 : readyCount > 0;
+  const canSave = tab === 'memo' ? (title.trim().length > 0 || body.trim().length > 0) : readyCount > 0;
+  const activeCategory = CATEGORY_FILTERS.find(f => f.id === filter) ?? null;
+  const createForCategory = category => {
+    setCreateMenuOpen(false);
+    setFilterMenuOpen(false);
+    if (category === 'event') navigation.navigate(ROUTES.TaskEdit, { kind: 'event' });
+    else if (category === 'todo') navigation.navigate(ROUTES.TaskEdit, { kind: 'task' });
+    else if (category === 'memo') navigation.navigate(ROUTES.MemoEdit);
+    else if (category === 'file') {
+      setTab('file');
+      void pick();
+    }
+  };
+  const onQuickCreate = () => {
+    if (activeCategory) {
+      createForCategory(activeCategory.id);
+      return;
+    }
+    setFilterMenuOpen(false);
+    setCreateMenuOpen(open => !open);
+  };
 
   return (
     <View ref={screenRef} collapsable={false} style={styles.root}
@@ -462,11 +495,21 @@ export default function QuickInputScreen({ navigation, route }) {
           {tab === 'memo' ? (
             <>
               <TextInput
+                accessibilityLabel="메모 제목"
+                style={styles.memoTitle}
+                value={title}
+                onChangeText={(v) => setTitle(v.slice(0, MAX_TITLE_LEN))}
+                placeholder="제목"
+                placeholderTextColor={colors.subtle}
+                returnKeyType="next"
+                maxLength={MAX_TITLE_LEN}
+              />
+              <TextInput
                 accessibilityLabel="메모 내용"
                 style={styles.memo}
                 value={body}
                 onChangeText={(v) => setBody(v.slice(0, MAX_LEN))}
-                placeholder="메모"
+                placeholder="내용을 입력하세요"
                 placeholderTextColor={colors.muted}
                 multiline
                 textAlignVertical="top"
@@ -514,13 +557,89 @@ export default function QuickInputScreen({ navigation, route }) {
                 {isProjectLinked(picked) ? '프로젝트 밖으로 끌어 놓으면 연결이 해제돼요' : !projects.length ? '아래 프로젝트에서 + 를 눌러 만든 뒤 항목을 연결하세요' : '항목을 길게 눌러 프로젝트로 끌어 놓으세요'}
               </Text>
             )}
-            <ScrollView showsHorizontalScrollIndicator={false} horizontal contentContainerStyle={styles.filters}>
-              {FILTERS.map((f) => (
-                <Pressable key={f.id} accessibilityRole="button" accessibilityState={{ selected: filter === f.id }} onPress={() => { setPicked(null); setFilter(f.id); }} style={styles.chip}>
-                  <Text style={[styles.chipText, filter === f.id && { color: colors.ink, fontWeight: '700' }]}>{f.label}</Text>
+            <View style={styles.filterBar}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ selected: filter === 'all' }}
+                onPress={() => { setPicked(null); setFilter('all'); setFilterMenuOpen(false); setCreateMenuOpen(false); }}
+                style={styles.chip}
+              >
+                <Text style={[styles.chipText, filter === 'all' && { color: colors.ink, fontWeight: '700' }]}>전체</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`항목 종류 선택, 현재 ${activeCategory ? activeCategory.label : '선택 안 함'}`}
+                accessibilityState={{ expanded: filterMenuOpen, selected: Boolean(activeCategory) }}
+                onPress={() => { setCreateMenuOpen(false); setFilterMenuOpen(open => !open); }}
+                style={styles.categoryTrigger}
+              >
+                <Text style={[styles.chipText, activeCategory && { color: colors.ink, fontWeight: '700' }]}>
+                  {activeCategory ? activeCategory.label : '종류'}
+                </Text>
+                <Icon name={filterMenuOpen ? 'chevronUp' : 'chevronDown'} size={14} color={activeCategory ? colors.ink : colors.muted} />
+              </Pressable>
+              {canLink && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={activeCategory ? `${activeCategory.label} 추가` : '항목 추가'}
+                  accessibilityState={activeCategory ? undefined : { expanded: createMenuOpen }}
+                  onPress={onQuickCreate}
+                  hitSlop={8}
+                  style={({ pressed }) => [styles.quickAddBtn, pressed && { opacity: 0.6 }]}
+                >
+                  <Icon name="plus" size={16} color={colors.muted} />
                 </Pressable>
-              ))}
-            </ScrollView>
+              )}
+            </View>
+            {filterMenuOpen && (
+              <View style={styles.categoryList}>
+                {CATEGORY_FILTERS.map((f, index) => {
+                  const selected = filter === f.id;
+                  return (
+                    <Pressable
+                      key={f.id}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected }}
+                      onPress={() => {
+                        setPicked(null);
+                        setFilter(f.id);
+                        setFilterMenuOpen(false);
+                      }}
+                      style={({ pressed }) => [
+                        styles.categoryRow,
+                        index > 0 && styles.categoryRowDivider,
+                        pressed && { opacity: 0.68 },
+                      ]}
+                    >
+                      <Icon name={LINK_ICONS[f.id]} size={15} color={selected ? colors.ink : colors.muted} />
+                      <Text style={[styles.categoryRowText, selected && styles.categoryRowTextOn]}>{f.label}</Text>
+                      {selected && <Icon name="check" size={15} color={colors.ink} />}
+                    </Pressable>
+                  );
+                })}
+              </View>
+            )}
+            {createMenuOpen && !activeCategory && (
+              <View style={styles.categoryList}>
+                {CATEGORY_FILTERS.map((f, index) => (
+                  <Pressable
+                    key={f.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${f.label} 추가`}
+                    onPress={() => createForCategory(f.id)}
+                    style={({ pressed }) => [
+                      styles.categoryRow,
+                      index > 0 && styles.categoryRowDivider,
+                      pressed && { opacity: 0.68 },
+                    ]}
+                  >
+                    <Icon name={LINK_ICONS[f.id]} size={15} color={colors.muted} />
+                    <Text style={styles.categoryRowText}>{f.label} 추가</Text>
+                    <Icon name="plus" size={14} color={colors.subtle} />
+                  </Pressable>
+                ))}
+              </View>
+            )}
             {candidates.length ? candidates.map(row => sourceRow(row)) : <Text style={styles.counter}>연결할 항목이 없어요</Text>}
           </View>
           </ScrollView>
@@ -609,7 +728,8 @@ const styles = StyleSheet.create({
   tabOn: {},
   tabText: { fontSize: 12, color: colors.muted },
   content: { paddingHorizontal: 20, paddingBottom: spacing.xxl, gap: spacing.sm },
-  memo: { minHeight: 120, paddingVertical: 8, paddingHorizontal: 2, fontSize: 16, color: colors.ink, lineHeight: 24 },
+  memoTitle: { paddingVertical: 8, paddingHorizontal: 2, fontSize: 18, fontWeight: '600', color: colors.ink, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
+  memo: { minHeight: 112, paddingVertical: 8, paddingHorizontal: 2, fontSize: 16, color: colors.ink, lineHeight: 24 },
   counter: { fontSize: font.caption, color: colors.muted, lineHeight: 18 },
   pick: { padding: spacing.xl, borderRadius: radius.card, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.actionBorder, backgroundColor: 'transparent', alignItems: 'center', gap: 4 },
   pickText: { fontSize: 15, fontWeight: '500', color: colors.ink },
@@ -624,10 +744,17 @@ const styles = StyleSheet.create({
   unlinkedArea: { marginTop: spacing.lg, gap: spacing.sm },
   unlinkedHeading: { minHeight: 44, justifyContent: 'center' },
   sectionTitle: { fontSize: 12, fontWeight: '400', color: colors.muted },
-  filters: { gap: 20 },
-  chip: { minHeight: 44, justifyContent: 'center' },
+  filterBar: { flexDirection: 'row', alignItems: 'center', gap: 18 },
+  chip: { minHeight: 40, justifyContent: 'center' },
   chipOn: {},
-  chipText: { fontSize: 12, color: colors.muted },
+  chipText: { fontSize: 13, color: colors.muted },
+  categoryTrigger: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 40, paddingHorizontal: 10, borderRadius: radius.sm, backgroundColor: colors.card },
+  quickAddBtn: { marginLeft: 'auto', width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  categoryList: { backgroundColor: colors.card, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, paddingHorizontal: 12, overflow: 'hidden' },
+  categoryRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 42 },
+  categoryRowDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  categoryRowText: { flex: 1, fontSize: 13, color: colors.muted },
+  categoryRowTextOn: { color: colors.ink, fontWeight: '600' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10, paddingVertical: 8, borderWidth: 1, borderColor: 'transparent', borderRadius: radius.sm, minHeight: 44 },
   rowOn: { borderColor: colors.actionBorder, backgroundColor: colors.mintSoft },
   rowCopy: { flex: 1, gap: 2 },

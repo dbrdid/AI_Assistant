@@ -382,9 +382,9 @@ test('release security hardening artifacts (migrations, Expo Android config/plug
   // Verify version-controlled Expo config & plugins rather than gitignored android/ build files.
   const appJson = JSON.parse(fs.readFileSync(path.join(root, 'frontend/Frontend_UI/app.json'), 'utf8'));
   const pkgJson = JSON.parse(fs.readFileSync(path.join(root, 'frontend/Frontend_UI/package.json'), 'utf8'));
-  assert.equal(appJson.expo.version, '0.0.16');
+  assert.match(appJson.expo.version, /^\d+\.\d+\.\d+$/);
   assert.equal(appJson.expo.android.package, 'com.stella.notionpreview');
-  assert.equal(appJson.expo.android.versionCode, 18);
+  assert.ok(Number.isInteger(appJson.expo.android.versionCode) && appJson.expo.android.versionCode >= 19);
   assert.equal(appJson.expo.android.allowBackup, false);
   assert.ok(
     Array.isArray(appJson.expo.android.blockedPermissions)

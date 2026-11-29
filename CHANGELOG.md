@@ -3,8 +3,15 @@
 ## 버전 체계 안내
 
 - **Atria 0.0.x (2026-11-25~)**: 구 Stella 테스트 배포(`v1.0.0-preview.1` ~ `v1.1.0-preview.1`)에서 **Atria**로 리브랜딩하면서 앱 버전을 `0.0.0-atria.1`부터 `0.0.x` 사전 출시 계열로 재시작했습니다.
-- **Android `versionCode`**: 기존 설치 앱 위에서 바로 업데이트할 수 있도록 버전 리셋과 무관하게 `2`부터 `18`까지 단조 증가합니다(`applicationId`: `com.stella.notionpreview` 유지).
+- **Android `versionCode`**: 기존 설치 앱 위에서 바로 업데이트할 수 있도록 버전 리셋과 무관하게 `2`부터 `19`까지 단조 증가합니다(`applicationId`: `com.stella.notionpreview` 유지).
 - **브리지(`bridge-v0.1.0`)**: 앱과 독립적으로 SemVer를 적용합니다.
+
+## [0.0.17] - 2026-11-29 (versionCode 19)
+
+- **안건 변경 감지, AI 요약 및 AI 채팅 연동**: 전 워크스페이스 프로젝트 안건 변경 감지 엔진(`AgendaNoticeEngine`, `agendaNoticeDiff`, `bridge.isSyncing`), 통합 알림함(`NoticeStore`, `NoticeScreen` 안건 필터), `AgendaCompareScreen` 항목별 체크박스 선택 및 AI 변경 요약(`summarizeAgendaChangesForDevice`), `AiChatScreen` 안건 변경 질문 분기(`askAgendaChangesFromDevice`) 및 출처 열기 시 워크스페이스 전환을 추가했습니다.
+- **Stella UI 정합 및 자연스러운 한국어 정리**: `안건 비교`와 `알림` 화면을 모노크롬 아이콘, 언더라인 탭, 헤어라인 행, 균일한 다크 요약 카드(`×` 닫기)로 통일하고 `·`/`/` 기호 표현을 자연스러운 한국어 문구로 정리했습니다.
+- **빠른 입력 개선**: 입력 내용이 있을 때만 초안 항목을 표시하도록 수정하고, 메모 제목 입력칸, `전체` 옆 항목 종류(`일정`, `할 일`, `메모`, `파일`) 리스트 선택기 및 우측 `+` 빠른 생성 버튼을 추가했습니다.
+- **심층 검수 후속 안정화 및 CI**: `accept_invite` 이메일 일치 검증 마이그레이션(`20261129000200_accept_invite_email_guard.sql`), `BriefingScreen`/`SpaceHomeScreen`/`CameraScreen`/`ProjectListScreen`/`WorkspaceStore`/`NotificationSettingsScreen` 안전성 보완 및 Android prebuild 하드닝 CI 검증을 반영했습니다.
 
 ## [0.0.16] - 2026-11-29 (versionCode 18)
 
