@@ -11,7 +11,7 @@ import { ROUTES } from '../../../navigation/routes';
 import { pendingOf, useProposals } from '../../../data/proposals/ProposalStore';
 import { WEEKDAYS_LONG, toKey } from '../../calendar/utils/DateUtils';
 import ScheduleRow from '../../calendar/components/ScheduleRow';
-import { classify, shortDate, tagText, useTasks } from '../../../data/tasks/TaskStore';
+import { classify, occursOn, shortDate, tagText, useTasks } from '../../../data/tasks/TaskStore';
 
 function Section({ title, count, open, onToggle, children }) {
   return (
@@ -32,7 +32,7 @@ export default function BriefingScreen({ navigation }) {
   const [soonOpen, setSoonOpen] = useState(true);
   const [overOpen, setOverOpen] = useState(true);
 
-  const today = tasks.filter((t) => t.date === todayKey);
+  const today = tasks.filter((t) => occursOn(t, todayKey));
   const soon = tasks.filter((t) => classify(t, todayKey) === 'soon');
   const overdue = tasks.filter((t) => classify(t, todayKey) === 'overdue');
   const proposals = pendingOf(useProposals());

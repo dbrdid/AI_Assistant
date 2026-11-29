@@ -108,7 +108,7 @@ export default function SpaceHomeScreen({ navigation, route }) {
   const weekEnd = shiftKey(today, 7);
   const tasks = useAllTasks().filter((t) => t.workspaceId === id);
   const upcoming = tasks
-    .filter((t) => t.status !== '완료' && t.date <= weekEnd)
+    .filter((t) => t.status !== '완료' && !!t.date && t.date <= weekEnd)
     .sort((a, b) => a.date.localeCompare(b.date) || (a.start || '').localeCompare(b.start || ''))
     .slice(0, 6);
   const memos = useAllMemos()
@@ -133,6 +133,7 @@ export default function SpaceHomeScreen({ navigation, route }) {
   }
 
   const owner = ws.roleCode === 'OWNER';
+  const readOnly = !ws.personal && ws.roleCode === 'VIEWER';
   const canInvite = !ws.personal && owner && !!ws.serverId;
   const go = (route, params) => navigation.navigate(route, params);
 
@@ -203,11 +204,12 @@ export default function SpaceHomeScreen({ navigation, route }) {
             <Text style={styles.empty}>일주일 안에 할 일이 없어요</Text>
           ) : (
             upcoming.map((t) => {
-              const late = lastDate(t) < today;
+              const end = lastDate(t);
+              const late = !!end && end < today;
               return (
                 <View key={t.id} style={styles.itemRow}>
                   {t.kind !== 'event' ? (
-                    <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: false }} accessibilityLabel={`${t.title} 완료 표시`} onPress={() => taskIn(t, 'toggleDone', t.id)} hitSlop={8}>
+                    <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: false, disabled: readOnly }} accessibilityLabel={`${t.title} 완료 표시`} disabled={readOnly} onPress={() => { try { taskIn(t, 'toggleDone', t.id); } catch { /* read-only or closed space */ } }} hitSlop={8} style={readOnly && { opacity: 0.4 }}>
                       <Icon name="square" size={20} color={colors.muted} />
                     </Pressable>
                   ) : (

@@ -64,14 +64,15 @@ export async function createWorkspace(fields) {
   const own = runtime();
   const id = await api.createWorkspace(fields.name, fields.desc);
   if (runtime() !== own) throw new Error('계정이 바뀌었습니다. 공간 목록을 새로 확인해 주세요');
-  own.store.upsertServerWorkspace({ id, name: fields.name, description: fields.desc, role: 'OWNER', members: 1 });
-  return id;
+  return own.store.upsertServerWorkspace({ id, name: fields.name, description: fields.desc, role: 'OWNER', members: 1 });
 }
 export async function joinWorkspace(value) {
   const own = runtime();
   const r = await api.acceptInvite(typeof value === 'string' ? value : value.code);
   if (runtime() !== own) throw new Error('계정이 바뀌었습니다');
-  await own.bridge.syncAll(); return r.workspace_id;
+  await own.bridge.syncAll();
+  const local = own.store.getWorkspaces().find(w => w.serverId === r.workspace_id || w.id === r.workspace_id);
+  return local?.id ?? r.workspace_id;
 }
 export async function deleteWorkspace(id) {
   const own = runtime();
@@ -83,8 +84,10 @@ export async function deleteWorkspace(id) {
     throw new Error('이 공간의 미전송 기록과 충돌을 해결한 뒤 다시 시도해 주세요');
   }
   if (runtime() !== own) throw new Error('계정이 바뀌었습니다');
-  if (ws.roleCode === 'OWNER') await api.deleteWorkspace(ws.serverId);
-  else await api.leaveWorkspace(ws.serverId);
+  if (ws.serverId) {
+    if (ws.roleCode === 'OWNER') await api.deleteWorkspace(ws.serverId);
+    else await api.leaveWorkspace(ws.serverId);
+  }
   if (runtime() !== own) throw new Error('계정이 바뀌었습니다');
   return own.store.deleteWorkspace(id);
 }

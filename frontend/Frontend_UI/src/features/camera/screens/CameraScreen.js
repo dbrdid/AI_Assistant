@@ -121,16 +121,24 @@ export default function CameraScreen({ navigation }) {
     setDone(msg);
   };
   const putIntoProject = (rec) => {
-    linkItems(rec.id, 'files', [shot.fileId]);
-    finish(`'${rec.title}' 프로젝트에 넣었어요`);
+    try {
+      linkItems(rec.id, 'files', [shot.fileId]);
+      finish(`'${rec.title}' 프로젝트에 넣었어요`);
+    } catch (e) {
+      updateShot(shot.fileId, { status: 'error', analysisError: e?.code === 'read_only' ? '보기 전용 공간이라 프로젝트에 넣을 수 없어요' : (e?.message || '프로젝트에 넣지 못했어요') });
+    }
   };
   const putIntoNewMemo = () => {
-    const body = shot.extractedText ? `사진에서 읽은 내용\n\n${shot.extractedText}` : '';
-    const m = addMemo({ title: '사진 메모', body, photos: [shot.fileId] });
-    analysisAbort.current?.abort();
-    analysisAbort.current = null;
-    setShot(null);
-    navigation.navigate(ROUTES.MemoEdit, { memoId: m.id });
+    try {
+      const body = shot.extractedText ? `사진에서 읽은 내용\n\n${shot.extractedText}` : '';
+      const m = addMemo({ title: '사진 메모', body, photos: [shot.fileId] });
+      analysisAbort.current?.abort();
+      analysisAbort.current = null;
+      setShot(null);
+      navigation.navigate(ROUTES.MemoEdit, { memoId: m.id });
+    } catch (e) {
+      updateShot(shot.fileId, { status: 'error', analysisError: e?.code === 'read_only' ? '보기 전용 공간이라 새 메모를 만들 수 없어요' : (e?.message || '새 메모를 만들지 못했어요') });
+    }
   };
   const applyMemoDraft = () => {
     if (!shot || shot.status !== 'ready' || saving) return;

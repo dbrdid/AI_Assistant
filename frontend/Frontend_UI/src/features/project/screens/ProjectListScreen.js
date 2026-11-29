@@ -171,7 +171,10 @@ export default function ProjectsScreen({ navigation }) {
           {ids.length > 0 && <InlineDeletePrompt
             question={`프로젝트 ${ids.length}개를 삭제할까요?`}
             hint="프로젝트 안의 메모, 할 일, 파일은 보존됩니다."
-            onDelete={() => { ids.forEach(deleteProject); exitSelect(); }}
+            onDelete={() => {
+              for (const id of ids) { try { deleteProject(id); } catch { /* read-only or already removed */ } }
+              exitSelect();
+            }}
           />}
         </View>
       )}

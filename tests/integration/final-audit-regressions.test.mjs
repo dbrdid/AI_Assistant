@@ -574,4 +574,16 @@ test('dateless tasks are never classified overdue or formatted as NaN and billin
   assert.match(taskListSrc, /const end = lastDate\(t\);\s*if \(!end\) return 'later';/);
   assert.match(taskListSrc, /if \(!Number\.isFinite\(n\) \|\| n < 1\) return '';/);
   assert.match(billingSrc, /BILLING_DISABLED:\s*'정식 결제 연동 준비 중/);
+
+  const briefingSrc = fs.readFileSync(path.join(root, 'frontend/Frontend_UI/src/features/tasks/screens/BriefingScreen.js'), 'utf8');
+  const spaceHomeSrc = fs.readFileSync(path.join(root, 'frontend/Frontend_UI/src/features/spaces/screens/SpaceHomeScreen.js'), 'utf8');
+  const cameraSrc = fs.readFileSync(path.join(root, 'frontend/Frontend_UI/src/features/camera/screens/CameraScreen.js'), 'utf8');
+  const wsStoreSrc = fs.readFileSync(path.join(root, 'frontend/Frontend_UI/src/data/workspaces/WorkspaceStore.js'), 'utf8');
+  const notifSrc = fs.readFileSync(path.join(root, 'frontend/Frontend_UI/src/features/settings/screens/NotificationSettingsScreen.js'), 'utf8');
+  assert.match(briefingSrc, /tasks\.filter\(\(t\) => occursOn\(t, todayKey\)\)/);
+  assert.match(spaceHomeSrc, /!!t\.date && t\.date <= weekEnd/);
+  assert.match(spaceHomeSrc, /disabled=\{readOnly\}/);
+  assert.match(cameraSrc, /보기 전용 공간이라 새 메모를 만들 수 없어요/);
+  assert.match(wsStoreSrc, /if \(ws\.serverId\)/);
+  assert.match(notifSrc, /const settings = useSettings\(\)/);
 });

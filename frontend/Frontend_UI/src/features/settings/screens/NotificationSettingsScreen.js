@@ -6,7 +6,7 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import ScreenHeader from '../../../shared/components/ScreenHeader';
 import { colors, font, spacing } from '../../../shared/theme/theme';
-import { getSettings, updateSettings } from '../../../data/settings/SettingsStore';
+import { updateSettings, useSettings } from '../../../data/settings/SettingsStore';
 import { TimePickerModal } from '../../../shared/components/DateTimePicker';
 import { Group, Row, SaveButton, SectionTitle, ToggleRow, same, useNotice } from '../../../shared/components/SettingsUi';
 import { onPushState, pushState, pushUnavailableReason, registerPush, serverNotify } from '../../../services/notify/PushRegister';
@@ -27,7 +27,7 @@ const SERVER_KINDS = [
 ];
 
 export default function NotificationSettingsScreen({ navigation }) {
-  const settings = getSettings();
+  const settings = useSettings();
   const saved = { ...settings.notify, server: serverNotify() };
   const [n, setN] = useState(saved);
   const [picker, setPicker] = useState(null); // 'dndStart' | 'dndEnd' | null
