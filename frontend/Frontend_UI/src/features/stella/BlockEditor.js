@@ -8,17 +8,6 @@ import { previewOrder } from './aiPending.mjs';
 import { blockBreaks, insertBlock, moveBlock, splitBlock, tableRows, MAX_BLOCKS } from '../../../../../backend/local/src/document-blocks.mjs';
 
 export const BLOCK_TYPES = [['paragraph','텍스트','file'],['heading','제목','type'],['bullet','목록','list'],['task','체크리스트','checkSquare'],['table','표','grid']];
-function InsertBoundary({label, open, drop}) {
-  const [hover, setHover] = useState(false);
-  const [focus, setFocus] = useState(false);
-  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={open}
-    hitSlop={{ top: 10, bottom: 10 }}
-    onHoverIn={() => setHover(true)} onHoverOut={() => setHover(false)}
-    onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} onPointerUp={drop}
-    style={{height:24,justifyContent:'center',marginLeft:20}}>
-    <View style={{height:2,backgroundColor:hover || focus ? c.accent : 'transparent'}}/>
-  </Pressable>;
-}
 // Block bodies by type. To add a type, add it to BLOCK_TYPES and register a marker, text style or body here.
 // Defined at module level so re-renders keep each TextInput mounted (and focused).
 function TableBody({block,index,ctx}) {
@@ -41,7 +30,7 @@ function TextBody({block,index,ctx}) {
 }
 const BODIES = { table: TableBody };
 const NO_PENDING = new Map();
-const BlockEditor = forwardRef(function BlockEditor({ blocks, onChange, disabled, onAskAI, pending = NO_PENDING, onDecide, showInlineControls = true, onCanEditBlock }, ref) {
+const BlockEditor = forwardRef(function BlockEditor({ blocks, onChange, disabled, onAskAI, pending = NO_PENDING, onDecide, showInlineControls = false, onCanEditBlock }, ref) {
   const [picker,setPicker] = useState(null), [active,setActive] = useState(null), [table,setTable] = useState(null), [error,setError] = useState(''), [drop,setDrop] = useState(null);
   const inputs=useRef(new Map()), dragging=useRef(null), skipSplit=useRef(false), selections=useRef(new Map()), lastEnter=useRef({id:null,at:0}), dragMoved=useRef(false), holdTimer=useRef(null);
   const askAI=disabled||!onAskAI?undefined:index=>{clearTimeout(holdTimer.current);dragging.current=null;setDrop(null);if(blocks[index]&&!pending.has(blocks[index].id))onAskAI(blocks[index],index);};
@@ -132,7 +121,6 @@ const BlockEditor = forwardRef(function BlockEditor({ blocks, onChange, disabled
   const action=(label,icon,onPress,inactive=false)=><Pressable key={label} accessibilityRole="button" accessibilityLabel={label} disabled={disabled||inactive} onPress={onPress} style={[s.menuRow,(disabled||inactive)&&{opacity:.35}]}><Icon name={icon} size={18} color={c.muted}/><Text style={s.menuLabel}>{label}</Text></Pressable>;
   return <View style={{paddingTop:4,minHeight:280,marginLeft:-20}} onPointerCancel={()=>{dragging.current=null;setDrop(null);}}>
     {error?<Text accessibilityRole="alert" style={s.error}>{error}</Text>:null}
-    {showInlineControls && !disabled && blocks.length < MAX_BLOCKS && <InsertBoundary label="첫 블록 앞에 삽입" open={()=>setPicker({new:true,first:true})} drop={()=>dropBlock(blocks[0]?.id)}/>}
     {orderedBlocks.map(block => {
       const index = blockIndexes.get(block.id);
       const proposal = pending.get(block.id);
@@ -146,7 +134,6 @@ const BlockEditor = forwardRef(function BlockEditor({ blocks, onChange, disabled
         </View>
       </View>
       {pending.has(block.id)&&<View style={{flexDirection:'row',alignItems:'center',justifyContent:'flex-end',gap:4}}>{(proposal.deletes?[['삭제',true],['유지',false]]:[['수용',true],['거절',false]]).map(([label,accept])=><Pressable key={label} accessibilityRole="button" accessibilityLabel={`블록 ${index+1} AI 제안 ${label}`} disabled={disabled} onPress={()=>onDecide?.([block.id],accept)} style={{minHeight:44,minWidth:44,justifyContent:'center',paddingHorizontal:8,opacity:disabled?.4:1}}><Text style={s.linkText}>{label}</Text></Pressable>)}</View>}
-      {showInlineControls && !disabled && blocks.length < MAX_BLOCKS && <InsertBoundary label={`블록 ${index+1} 뒤에 삽입`} open={()=>setPicker({new:true,after:block.id})} drop={()=>dropBlock(blocks[index+1]?.id??null)}/>}
       </View>;
     })}
     <SheetModal visible={!!picker} onClosed={focusPending} onClose={closePicker} label="블록 형식"><View style={s.handle}/><View style={s.titleRow}><Text style={s.sectionTitle}>{shown?.new?'블록 추가':'블록 설정'}</Text><Pressable accessibilityRole="button" accessibilityLabel="블록 형식 닫기" onPress={closePicker} style={s.iconButton}><Icon name="x" size={20} color={c.muted}/></Pressable></View><ScrollView keyboardShouldPersistTaps="handled"><View style={s.blockTypeGrid}>{BLOCK_TYPES.map(([type,label,icon])=><Pressable key={type} accessibilityRole="button" accessibilityLabel={`${label} 블록${shown?.new?' 추가':'으로 변경'}`} disabled={disabled} onPress={()=>choose(type)} style={s.blockTypeOption}><Icon name={icon} size={19} color={c.muted}/><Text style={s.rowTitle}>{label}</Text></Pressable>)}</View>{shown&&!shown.new&&<>{askAI&&action('AI에게 요청','sparkles',()=>{const id=picker?.id;if(!id)return;const index=blocks.findIndex(block=>block.id===id);closePicker();if(index>=0)askAI(index);})}{action('블록 위로 이동','chevronUp',()=>move(-1),blocks[0]?.id===shown.id)}{action('블록 아래로 이동','chevronDown',()=>move(1),blocks.at(-1)?.id===shown.id)}{action('블록 복제','copy',duplicate,blocks.length>=MAX_BLOCKS)}{action('블록 삭제','trash',deleteSelected,blocks.length===1)}</>}</ScrollView></SheetModal>
