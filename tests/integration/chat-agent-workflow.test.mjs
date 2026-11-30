@@ -15,6 +15,14 @@ test('chat routes a named or cited document to the same command with its current
   });
   assert.equal(planChatCommand('제목 블록 추가: 일정', { memos: [memo], recentSources: [{ type: 'memo', id: 'm1' }] }).memoId, 'm1');
   assert.equal(planChatCommand('“준비 회의록” 문서에서 1번 블록을 체크로 바꿔줘', { memos: [memo] }).command, '1번 블록 종류 변경: 체크');
+  // 자연스러운 문서 만들기 요청은 모델 없이 바로 만든다 (띄어쓰기 없음, '하나', '이라는', 제목 없음)
+  for (const [request, title] of [['Test문서 만들어줘', 'Test'], ['Test 문서 하나 만들어줘', 'Test'], ['회의록이라는 문서 만들어줘', '회의록'],
+    ['새 문서 만들어줘', '제목 없는 문서'], ['문서 하나 만들어줘', '제목 없는 문서']]) {
+    assert.equal(planChatCommand(request, { memos: [] }).command, '문서 만들기: ' + title, request);
+  }
+  const both = planChatCommand('Test1 문서와 Test2 문서를 만들어줘', { memos: [] });
+  assert.deepEqual([both.command, ...both.rest.map(step => step.command)], ['문서 만들기: Test1', '문서 만들기: Test2']);
+  assert.equal(planChatCommand('장미와 나비 문서 만들어줘', { memos: [] }).command, '문서 만들기: 장미와 나비');
   assert.match(planChatCommand('“준비 회의록” 문서에서 1번 블록 삭제', { memos: [memo, { ...memo, id: 'm2' }] }).message, /하나 지정/u);
   assert.equal(planChatCommand('무관한 문서를 검색해 줘', { memos: [memo] }), null);
   assert.equal(planChatCommand('새 회의록 문서를 만들어줘', { memos: [] }).command, '문서 만들기: 새 회의록');

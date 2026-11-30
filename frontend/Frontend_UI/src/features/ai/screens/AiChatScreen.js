@@ -249,6 +249,8 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
         if (brief || command) {
           Keyboard.dismiss();
           const commandDraft = command?.command ? buildCommandApprovalDraft({ ...command, scope }) : null;
+          const restDrafts = (command?.rest ?? []).map(step => buildCommandApprovalDraft({ ...step, scope })).map(draft => (
+            { id: nextId(), role: 'ai', done: true, toolResult: true, sources: [], text: draft.text, ...(draft.chatCommand && { chatCommand: draft.chatCommand }) }));
           dirty.current = true;
           if (!messages.length) setStartedAt(Date.now());
           setInput('');
@@ -256,7 +258,9 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
             { id: nextId(), role: 'ai', done: true, toolResult: true, sources: [],
               text: brief ? brief.text : commandDraft ? commandDraft.text : command.message ?? '실행할 작업을 확인해 주세요.',
               ...(brief?.sections && { documentDraft: { ...brief, request: text, scope } }),
-              ...(commandDraft?.chatCommand && { chatCommand: commandDraft.chatCommand }) }]);
+              ...(commandDraft?.chatCommand && { chatCommand: commandDraft.chatCommand }) },
+            // 여러 문서 만들기: 문서마다 따로 승인한다
+            ...restDrafts]);
           return;
         }
       }
