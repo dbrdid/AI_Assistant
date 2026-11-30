@@ -77,6 +77,11 @@ test('근거 구절을 프로그램이 읽을 수 있으면 AI의 뜻보다 우�
   // 시각 구절이 있으면 프로그램이 start를 채운다
   const timed = normalizeToolArgs(call('내일', d({ offsetDays: 1 }), null, { timeEvidence: '오후 6시 반' }), t);
   assert.deepEqual([timed.call.arguments.start, timed.fixes], ['18:30', ['TIME_FILLED']]);
+  // 오전·오후 없는 "3시": AI가 03:00을 골라도 오후로 고친다. 7시 이후의 두 가지 읽기는 AI의 선택을 따른다.
+  const three = normalizeToolArgs(call('다음 주 월요일', d({ offsetDays: 7 }), null, { timeEvidence: '3시', start: '03:00' }), t);
+  assert.deepEqual([three.call.arguments.start, three.fixes], ['15:00', ['TIME_MISMATCH']]);
+  assert.equal(normalizeToolArgs(call('내일', d({ offsetDays: 1 }), null, { timeEvidence: '9시', start: '21:00' }), t).call.arguments.start, '21:00');
+  assert.equal(normalizeToolArgs(call('내일', d({ offsetDays: 1 }), null, { timeEvidence: '새벽 3시', start: '03:00' }), t).call.arguments.start, '03:00');
   const v = (request, c) => validateToolCall(normalizeToolArgs(c, t).call, ctx(request));
   assert.equal(v('다음 달 초에 이사 일정 넣어줘', call('다음 달 초', d({ offsetDays: 0 }), null, { title: '이사' })).code, 'DATE_VAGUE');
   const missing = v('내일 오후 6시 반 영화 일정 추가', call('내일', d({ offsetDays: 1 }), null, { title: '영화' }));

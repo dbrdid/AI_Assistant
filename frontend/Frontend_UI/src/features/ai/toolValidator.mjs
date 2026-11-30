@@ -32,7 +32,9 @@ export function normalizeToolArgs(call, today) {
   }
   if (a.timeEvidence) {
     const { time, candidates } = readTimeEvidence(a.timeEvidence);
-    if (time && a.start !== time && !candidates.includes(a.start)) { if (a.start) fixes.push('TIME_MISMATCH'); else fixes.push('TIME_FILLED'); a.start = time; }
+    // 오전·오후 없는 1~7시는 오후로 읽는다("3시 회의" → 15:00). 그 밖의 두 가지 읽기는 AI의 선택을 따른다.
+    const afternoonDefault = candidates.length === 2 && time === candidates[1];
+    if (time && a.start !== time && (afternoonDefault || !candidates.includes(a.start))) { if (a.start) fixes.push('TIME_MISMATCH'); else fixes.push('TIME_FILLED'); a.start = time; }
   }
   return { call: { ...call, arguments: a }, fixes };
 }
