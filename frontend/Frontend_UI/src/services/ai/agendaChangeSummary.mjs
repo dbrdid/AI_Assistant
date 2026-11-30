@@ -105,8 +105,12 @@ function localResult(changes, sources, message = '') {
   };
 }
 
+// 안건·프로젝트에서 무엇이 바뀌었는지 묻는 질문만. "…일정 추가해줘" 같은 변경 요청은 AI 작업 경로로 간다.
+const CHANGE_WORD = /(?:달라졌|달라진|바뀌었|바뀐|변경|수정|추가|삭제|변동|차이)/u;
+const WRITE_REQUEST = /(?:추가|삭제|수정|변경)\s*(?:해|좀)?\s*(?:줘|주세요|줄래|해\s*줘)|(?:바꿔|지워|만들어|넣어|옮겨)\s*(?:줘|주세요)/u;
 export function isAgendaChangeQuestion(question) {
-  return /(?:달라졌|달라진|바뀌었|바뀐|변경|수정|추가|삭제|변동|차이)/u.test(String(question ?? ''));
+  const text = String(question ?? '');
+  return /안건|프로젝트/u.test(text) && CHANGE_WORD.test(text) && !WRITE_REQUEST.test(text);
 }
 
 export function selectAgendaChangesForQuestion(rows, question) {
