@@ -18,7 +18,7 @@ import {
   View,
 } from 'react-native';
 import { randomUUID } from 'expo-crypto';
-import { aiPolicy, askAgendaChangesFromDevice, askFromDevice, lookupChatDocument, lookupChatReadTool, titleForChat, runtime } from '../../../integration/runtime';
+import { aiPolicy, askAgendaChangesFromDevice, askAgentFromDevice, askFromDevice, lookupChatDocument, lookupChatReadTool, titleForChat, runtime } from '../../../integration/runtime';
 import { documentLookupTerms } from '../../../data/memos/memoSearch.mjs';
 import { readPreference } from '../../../data/hooks';
 import { nextField, parseProjectRequest, parseProjectStatusRequest, projectDraftValues } from '../projectTemplate.mjs';
@@ -226,7 +226,10 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
     async (raw) => {
       const text = raw.trim() || (ready.length ? ATTACH_ONLY_QUESTION : '');
       if (!text || status !== 'idle' || reading || requestRef.current) return;
-      const taskAction = !ready.length && parseTaskAction(text, todayIn(aiPolicy().timezone));
+      // 클라우드·자체 서버 AI를 쓰면 요청 해석을 AI 도구 호출(/agent)에 맡긴다. 기기 AI만 쓸 때는 기존 규칙 해석을 쓴다.
+      // 설정 ai.agent = false면 이전 방식으로 돌아간다.
+      const agentOn = !ready.length && ['external', 'self_hosted'].includes(aiPolicy().route) && readPreference('settings', {}).ai?.agent !== false;
+      const taskAction = !agentOn && !ready.length && parseTaskAction(text, todayIn(aiPolicy().timezone));
       if (taskAction) {
         const { form, text: replyText } = buildTaskApprovalDraft(taskAction);
         dirty.current = true;
@@ -236,7 +239,7 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
           { id: nextId(), role: 'ai', done: true, toolResult: true, sources: [], text: replyText, ...(form && { taskForm: form }) }]);
         return;
       }
-      if (!ready.length && !chatAttachmentsForTurn(text, [], chatFiles.current).length) {
+      if (!agentOn && !ready.length && !chatAttachmentsForTurn(text, [], chatFiles.current).length) {
         const own = runtime();
         const scope = taskScope();
         const isExcluded = id => readPreference(`ai-excluded:${id}`, false);
@@ -272,7 +275,7 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
           { ...waiting, projectForm: { ...waiting.projectForm, values: projectDraftValues(text.slice(0, 100)) } }]);
         return;
       }
-      const change = !ready.length && parseProjectStatusRequest(text);
+      const change = !agentOn && !ready.length && parseProjectStatusRequest(text);
       if (change) {
         const candidates = queryProjects({ title: change.title }).filter(project => !readPreference(`ai-excluded:${project.id}`, false));
         const target = candidates.length === 1 ? projectSnapshot(candidates[0]) : null;
@@ -332,6 +335,7 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
       try {
         answer = agendaQuestion
           ? await askAgendaChangesFromDevice(text, controller.signal)
+          : agentOn && !turnFiles.length ? await askAgentFromDevice(text, controller.signal, { getCatalog: getChatCatalog })
           : await askFromDevice(text, controller.signal, {
             history,
             attachments: turnFiles,
@@ -353,6 +357,26 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
             : file)),
         } : message)));
         setBanner(`AI 요청 자료 한도를 넘어 이번 답변에서 제외된 파일: ${answer.attachmentWarnings.map(file => file.name).join(', ')}`);
+      }
+      if (answer.proposals) {
+        // AI 도구 호출 결과: 변경은 작업마다 기존 확인 카드로, 답변·되묻기는 글로 보여 준다
+        const scope = taskScope();
+        const memos = runtime().store.getMemos();
+        const cards = answer.proposals.map(p => {
+          if (p.taskAction) {
+            const { form, text: cardText } = buildTaskApprovalDraft(p.taskAction);
+            return { text: cardText, ...(form && { taskForm: form }), warnings: p.warnings };
+          }
+          const memo = p.document ? memos.find(m => m.title === p.document && !m.deletedAt) : null;
+          const draft = buildCommandApprovalDraft({ command: p.command, originalRequest: p.command, memoId: memo?.id ?? null, revision: memo?.revision ?? null, scope });
+          return { text: draft.text, ...(draft.chatCommand && { chatCommand: draft.chatCommand }), warnings: p.warnings };
+        });
+        const reply = cards.length ? [] : [{ id: aiId, role: 'ai', done: true, sources: [], text: answer.reply.message || '요청을 처리하지 못했어요. 다시 말해 주세요.' }];
+        setMessages(prev => [...prev, ...reply, ...cards.map(({ warnings, ...card }, i) => ({
+          id: i ? nextId() : aiId, role: 'ai', done: true, toolResult: true, sources: [], ...card,
+          text: [card.text, ...(warnings ?? [])].join('\n') }))]);
+        setStatus('idle');
+        return;
       }
       if (answer.taskAction) {
         const { form, text: replyText } = buildTaskApprovalDraft(answer.taskAction);

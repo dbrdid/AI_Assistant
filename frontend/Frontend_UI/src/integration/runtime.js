@@ -20,6 +20,9 @@ import { selectAgendaChangesForQuestion, summarizeAgendaChanges } from '../servi
 import { pullUntilAgendaWorkspaceIsCurrent } from './agendaWorkspaceFreshness.mjs';
 import { chatCatalogRecords, selectChatSources } from './ChatSourceScope.mjs';
 import { executeChatReadTool, extractSemanticQuery, planChatReadTool } from './chatReadTools.mjs';
+import { runAgent } from '../features/ai/agentLoop.mjs';
+import { openAiTools } from '../features/ai/toolRegistry.mjs';
+import { agentInput } from '../../../../backend/supabase/functions/ai-gateway/agent.mjs';
 import { documentLookupTerms, findChatDocuments, memoTitle, rankSearchRows, searchTerms } from '../data/memos/memoSearch.mjs';
 import { ROUTES } from '../navigation/routes';
 import { retryPlan, transcribeErrorMessage, transcribeUploaded, uploadRecording } from '../lib/stella/transcribe';
@@ -651,6 +654,40 @@ export function lookupChatReadTool(question, history, { queryProjects, queryTask
     workspaceId, canRead, queryProjects, queryTasks, getFiles, getMemos: () => own.store.getMemos(),
     isExcluded: id => readPreference(`ai-excluded:${id}`, false),
   });
+}
+
+/**
+ * AI 채팅 도구 호출(/agent). 조회 도구는 기기에서 실행하고, 변경은 확인 카드 후보로만 돌려준다.
+ * 외부 전송 동의·AI 제외·닫힌 공간 처리는 askFromDevice와 같다. 사용량은 요청 1건에 1회(게이트웨이가 정산).
+ * 반환: runAgent 결과 { reply, proposals, clarify, codes, fixes, calls, usage }
+ */
+export async function askAgentFromDevice(question, signal, { getCatalog, openDocument = null } = {}) {
+  const own = runtime(); const generation = own.session.generation;
+  const ws = own.store.getCurrentWorkspace();
+  const policy = aiPolicy();
+  requireTransmission(policy.route, [policy], policy.consent);
+  const closed = own.closedSpaces.has(ws.id);
+  const allowed = row => !row.deletedAt && !aiPolicy(row).excluded;
+  const memos = closed ? [] : own.store.getMemos().filter(allowed);
+  const tasks = closed ? [] : own.store.getTasks().filter(allowed);
+  const projects = closed ? [] : (getCatalog?.()?.projects ?? []).filter(allowed);
+  const services = { workspaceId: ws.id, canRead: () => !closed && current === own && own.session.generation === generation,
+    isExcluded: id => Boolean(readPreference(`ai-excluded:${id}`, false)),
+    getMemos: () => memos, getTasks: () => tasks, getProjects: () => projects, getFiles: () => getCatalog?.()?.files ?? [] };
+  const now = new Date();
+  const today = todayIn(policy.timezone, now);
+  const time = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: policy.timezone }).format(now);
+  const clientRequestId = randomUUID();
+  let turn = 0;
+  const send = async (input, { last }) => {
+    if (signal?.aborted || current !== own || own.session.generation !== generation) throw new Error('요청이 취소됐습니다');
+    if (own.store.getCurrentWorkspace().id !== ws.id) throw new Error('작업 공간이 바뀌었습니다');
+    requireTransmission(policy.route, [aiPolicy()], aiPolicy().consent);
+    const r = await gateway('agent', { client_request_id: clientRequestId, turn: turn++, input, tools: openAiTools(), last }, { route: policy.route, signal });
+    return { output: r.output, usage: { input: r.usage?.input_tokens ?? 0, cached: r.usage?.cached_tokens ?? 0, output: r.usage?.output_tokens ?? 0 } };
+  };
+  return runAgent({ request: question, today, input: agentInput(question, today, { time, timezone: policy.timezone, document: openDocument }),
+    send, context: { memos, tasks, projects }, services });
 }
 
 export async function askFromDevice(question, signal, { history = [], attachments = [], fileVaultOnly = false, memoOnly = false, getCatalog } = {}) {
