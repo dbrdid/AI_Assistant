@@ -5,7 +5,7 @@ import { SheetModal } from '../../shared/components/Motion';
 import Icon from '../../shared/components/Icon';
 import { inputColors, palette as c, styles as s } from './theme';
 import { previewOrder } from './aiPending.mjs';
-import { blockBreaks, insertBlock, moveBlock, splitBlock, tableRows, MAX_BLOCKS } from '../../../../../backend/local/src/document-blocks.mjs';
+import { addSection, blockBreaks, insertBlock, moveBlock, moveInSections, splitBlock, tableRows, toggleSectionBreak, MAX_BLOCKS } from '../../../../../backend/local/src/document-blocks.mjs';
 
 export const BLOCK_TYPES = [['paragraph','텍스트','file'],['heading','제목','type'],['bullet','목록','list'],['task','체크리스트','checkSquare'],['table','표','grid']];
 // Block bodies by type. To add a type, add it to BLOCK_TYPES and register a marker, text style or body here.
@@ -52,12 +52,12 @@ const BlockEditor = forwardRef(function BlockEditor({ blocks, onChange, disabled
     format: () => { if (canEditBlock) openAfterKeyboard({ id: selected.id }); },
     applyType: (type, adding) => {
       if (adding ? !disabled && blocks.length < MAX_BLOCKS : canEditBlock) {
-        choose(type, adding ? { new: true, after: selected?.id } : { id: selected.id });
+        choose(type, adding ? { new: true, after: selected?.id, section: true } : { id: selected.id });
       }
     },
     askSelected: () => { if (canEditBlock) askAI?.(blocks.indexOf(selected)); },
     // 키보드 위 도구줄에서 선택한 블록을 바로 옮기고 복제하고 지운다(메뉴 시트 없이).
-    act: (name) => { if (!canEditBlock) return; const id = selected.id; if (name === 'up') move(-1, id); else if (name === 'down') move(1, id); else if (name === 'duplicate') duplicate(id); else if (name === 'delete') deleteSelected(id); },
+    act: (name) => { if (!canEditBlock) return; const id = selected.id; if (name === 'up') move(-1, id); else if (name === 'down') move(1, id); else if (name === 'duplicate') duplicate(id); else if (name === 'delete') deleteSelected(id); else if (name === 'section') { pendingFocus.current = id; commit(toggleSectionBreak(blocks, id, randomUUID())); } },
   }));
   function commit(next){if(disabled||JSON.stringify(next)===JSON.stringify(blocks))return;try{onChange(next);setError('');}catch(e){setError(e.message);}}
   function update(id,patch){commit(blocks.map(block=>block.id===id?{...block,...patch}:block));}
@@ -77,7 +77,7 @@ const BlockEditor = forwardRef(function BlockEditor({ blocks, onChange, disabled
     if(typedEnter&&lastEnter.current.id===block.id&&Date.now()-lastEnter.current.at<500)return;
     if(typedEnter)lastEnter.current={id:block.id,at:Date.now()};
     skipSplit.current=false;
-    try{if(parts){const next=splitBlock(blocks,block.id,text,randomUUID,parts);pendingFocus.current=next[blocks.findIndex(item=>item.id===block.id)+1]?.id;commit(next);}else update(block.id,{text});}catch(e){setError(e.message);}
+    try{if(parts){const at=blocks.findIndex(item=>item.id===block.id);const pasted=text.length-String(block.text).length>1,shared=block.groupId??randomUUID();const next=splitBlock(blocks,block.id,text,randomUUID,parts).map((item,i)=>i<at||i>=at+parts.length?item:{...item,groupId:pasted?(i===at?block.groupId:randomUUID()):shared});pendingFocus.current=next[at+1]?.id;commit(next);}else update(block.id,{text});}catch(e){setError(e.message);}
   }
   function splitAt(block,typed){
     if(disabled||(lastEnter.current.id===block.id&&Date.now()-lastEnter.current.at<500))return;
@@ -101,14 +101,13 @@ const BlockEditor = forwardRef(function BlockEditor({ blocks, onChange, disabled
     }
     if(existing?.type==='table')block.text=existing.rows.map(row=>row.join('\t')).join('\n');
     delete block.rows;
-    try{commit(target.new?insertBlock(blocks,target.after,block,target.first):blocks.map(item=>item.id===block.id?block:item));pendingFocus.current=block.id;setActive(block.id);closePicker();}catch(e){setError(e.message);}
+    try{commit(target.new?(target.section?addSection(blocks,target.after,block,randomUUID()):insertBlock(blocks,target.after,block,target.first)):blocks.map(item=>item.id===block.id?block:item));pendingFocus.current=block.id;setActive(block.id);closePicker();}catch(e){setError(e.message);}
   }
   function move(direction,id=picker?.id){
     const index=blocks.findIndex(block=>block.id===id), target=index+direction;
     if(disabled||index<0||target<0||target>=blocks.length)return;
-    const before=direction<0?blocks[target].id:blocks[target+1]?.id??null;
     pendingFocus.current=blocks[index].id; // 옮긴 블록에 입력 커서를 남긴다
-    commit(moveBlock(blocks,blocks[index].id,before));closePicker();
+    commit(moveInSections(blocks,blocks[index].id,direction));closePicker();
   }
   function duplicate(id=picker?.id){const block=blocks.find(item=>item.id===id);if(!block)return;try{commit(insertBlock(blocks,block.id,{...block,id:randomUUID(),...(block.rows?{rows:tableRows(block.rows)}:{})}));closePicker();}catch(e){setError(e.message);}}
   function deleteSelected(id=picker?.id){if(disabled||!id||blocks.length===1)return;commit(blocks.filter(block=>block.id!==id));closePicker();}
@@ -121,11 +120,14 @@ const BlockEditor = forwardRef(function BlockEditor({ blocks, onChange, disabled
   const action=(label,icon,onPress,inactive=false)=><Pressable key={label} accessibilityRole="button" accessibilityLabel={label} disabled={disabled||inactive} onPress={onPress} style={[s.menuRow,(disabled||inactive)&&{opacity:.35}]}><Icon name={icon} size={18} color={c.muted}/><Text style={s.menuLabel}>{label}</Text></Pressable>;
   return <View style={{paddingTop:4,minHeight:280,marginLeft:-20}} onPointerCancel={()=>{dragging.current=null;setDrop(null);}}>
     {error?<Text accessibilityRole="alert" style={s.error}>{error}</Text>:null}
-    {orderedBlocks.map(block => {
+    {orderedBlocks.map((block, order) => {
+      const prev = orderedBlocks[order - 1];
+      const sectionGap = Boolean(prev && (block.groupId || prev.groupId) && block.groupId !== prev.groupId);
       const index = blockIndexes.get(block.id);
       const proposal = pending.get(block.id);
       const previewContext = proposal ? { ...ctx, disabled: true, askAI: undefined, holdStart: undefined } : ctx;
       return <View key={block.id} onPointerEnter={()=>{if(dragging.current){dragMoved.current ||= dragging.current!==block.id;setDrop(block.id);}}} onPointerUp={()=>dropBlock(block.id)} style={proposal ? { marginLeft: 20, paddingHorizontal: 8, paddingVertical: 4, borderWidth: 1, borderColor: c.accent, backgroundColor: c.surface, borderRadius: 6 } : { borderTopWidth: drop === block.id ? 2 : 0, borderTopColor: c.accent }}>
+      {sectionGap&&<View style={{height:14}} />}
       <View style={{flexDirection:'row',alignItems:'center'}}>
         {!disabled&&!proposal&&(!showInlineControls||block.id!==active)&&<View style={{width:20}} />}
         {showInlineControls&&!disabled&&!proposal&&block.id===active&&<Pressable accessibilityRole="button" accessibilityLabel={`블록 ${index+1} 메뉴와 끌어서 옮기기`} accessibilityHint={askAI?'길게 누르면 이 블록으로 AI에게 요청합니다':undefined} hitSlop={{ left: 12, right: 12 }} onLongPress={askAI&&(()=>askAI(index))} delayLongPress={450} onPress={()=>{if(dragMoved.current){dragMoved.current=false;return;}setActive(block.id);openAfterKeyboard({id:block.id});}} onPointerDown={event=>{if(Platform.OS==='web'&&event.nativeEvent?.button!==2){dragMoved.current=false;dragging.current=block.id;setActive(block.id);}}} onKeyDown={event=>{if(event.altKey&&['ArrowUp','ArrowDown'].includes(event.key)){event.preventDefault();move(event.key==='ArrowUp'?-1:1,block.id);}}} style={{width:20,minHeight:44,alignItems:'center',justifyContent:'center'}}><Text style={{color:c.muted,fontSize:18}}>⠿</Text></Pressable>}

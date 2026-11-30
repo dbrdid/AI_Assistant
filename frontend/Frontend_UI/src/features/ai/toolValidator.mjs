@@ -62,7 +62,7 @@ export function validateToolCall(call, { request, memos = [], tasks = [], projec
   // 대상: 현재 공간에 이름 그대로 하나
   const items = kind => tasks.filter(t => !kind || t.kind === kind);
   const target = {
-    rename_document: () => one(memos, a.document, '문서'), add_block: () => one(memos, a.document, '문서'),
+    rename_document: () => one(memos, a.document, '문서'), add_block: () => one(memos, a.document, '문서'), add_section: () => one(memos, a.document, '문서'),
     set_favorite: () => one(memos, a.document, '문서'),
     move_document: () => one(memos, a.document, '문서') || (a.parent ? one(memos, a.parent, '문서') : null),
     set_item_status: () => one(items(a.kind), a.title, '항목'), rename_item: () => one(items(a.kind), a.title, '항목'),
@@ -76,6 +76,13 @@ export function validateToolCall(call, { request, memos = [], tasks = [], projec
   // 직접 입력 값: 원문에 있어야 함. 글을 AI에게 맡긴 요청이면 생성 허용(카드에 표시)
   const given = { create_document: a.title, rename_document: a.title, add_block: a.text, create_item: a.title,
     rename_item: a.newTitle, create_project: a.title }[call.name];
+  // 문단 추가: 문장마다 요청 근거가 있어야 한다(글을 맡긴 요청이면 AI가 만든 문장 허용)
+  if (call.name === 'add_section') {
+    if (!Array.isArray(a.items) || !a.items.length) return fail('INVALID_SCHEMA', '문단에 넣을 문장이 없어요.', true);
+    const invented = a.items.filter(item => !said(item?.text));
+    if (invented.length && !delegated) return fail('UNGROUNDED_VALUE', `요청에 없는 내용(${invented[0]?.text ?? ''})이에요. 정확한 값을 알려 주세요.`, true);
+    if (invented.length) warnings.push('AI가 만든 내용이에요. 확인하고 승인해 주세요.');
+  }
   if (given && !said(given)) {
     if (!delegated) return fail('UNGROUNDED_VALUE', `요청에 없는 이름이나 내용(${given})이에요. 정확한 값을 알려 주세요.`, true);
     warnings.push('AI가 만든 내용이에요. 확인하고 승인해 주세요.');

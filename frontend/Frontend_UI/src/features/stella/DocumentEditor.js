@@ -611,10 +611,11 @@ export default function DocumentEditor({
           style={s.blockToolScroll} contentContainerStyle={s.blockToolItems}>
           {[
             { label: '선택한 블록으로 AI에게 요청', icon: 'sparkles', disabled: !canEditBlock, run: () => blockEditorRef.current?.askSelected() },
-            { label: '아래에 텍스트 블록 추가', icon: 'plus', disabled: blocks.length >= MAX_BLOCKS, run: () => blockEditorRef.current?.applyType('paragraph', true) },
+            { label: '새 문단 추가', icon: 'plus', disabled: blocks.length >= MAX_BLOCKS, run: () => blockEditorRef.current?.applyType('paragraph', true) },
             ...BLOCK_TYPES.map(([type, label, icon]) => ({ label: label + ' 블록으로 변경', icon, disabled: !canEditBlock, run: () => blockEditorRef.current?.applyType(type, false) })),
             { label: '블록 편집 되돌리기', icon: 'undo', disabled: !history.current.undo.length, run: () => stepHistory('undo') },
             { label: '블록 편집 다시 실행', icon: 'redo', disabled: !history.current.redo.length, run: () => stepHistory('redo') },
+            { label: '문단 나누기 또는 앞 문단과 합치기', icon: 'minus', disabled: !canEditBlock, run: () => blockEditorRef.current?.act('section') },
             { label: '블록 위로 이동', icon: 'chevronUp', disabled: !canEditBlock, run: () => blockEditorRef.current?.act('up') },
             { label: '블록 아래로 이동', icon: 'chevronDown', disabled: !canEditBlock, run: () => blockEditorRef.current?.act('down') },
             { label: '블록 복제', icon: 'copy', disabled: !canEditBlock || blocks.length >= MAX_BLOCKS, run: () => blockEditorRef.current?.act('duplicate') },
