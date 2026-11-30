@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { computeWhen, normalizeToolArgs, validateToolCall } from '../../frontend/Frontend_UI/src/features/ai/toolValidator.mjs';
+import { normalizeToolArgs, validateToolCall } from '../../frontend/Frontend_UI/src/features/ai/toolValidator.mjs';
+import { computeWhen, readDateEvidence, readTimeEvidence } from '../../frontend/Frontend_UI/src/features/ai/temporal.mjs';
 
 const ctx = request => ({
   request, today: '2026-11-30',
@@ -57,4 +58,28 @@ test('날짜는 AI가 고른 뜻(when)으로 프로그램이 계산한다', () =
   assert.equal(w(d({ offsetDays: 3 }), d({ offsetDays: 1 })).bad, true);
   // 모델이 근거로 든 구절이 요청에 없으면 막는다
   assert.equal(check('팀 회의 일정 잡아줘', 'create_item', { kind: 'event', title: '팀 회의', when: { evidence: '내일', start: d({ offsetDays: 1 }), end: null, durationDays: null }, start: null }).ok, false);
+});
+
+test('근거 구절을 프로그램이 읽을 수 있으면 AI의 뜻보다 우선하고(자동 복구), 애매한 표현과 누락은 잡는다', () => {
+  const t = '2026-11-30';
+  const d = (o = {}) => ({ offsetDays: null, week: null, weekday: null, month: null, day: null, year: null, ...o });
+  const call = (evidence, start, end = null, extra = {}) => ({ name: 'create_item', arguments: { kind: 'event', title: '출장', when: { evidence, start, end, durationDays: null }, timeEvidence: null, start: null, ...extra } });
+  // AI가 "이번 주 내내"를 다음 주로 잘못 옮겨도 구절을 읽어 바로잡는다
+  const n = normalizeToolArgs(call('이번 주 내내', d({ week: 1, weekday: '월' }), d({ week: 1, weekday: '일' })), t);
+  assert.deepEqual([n.call.arguments.date, n.call.arguments.endDate, n.fixes], ['2026-11-30', '2026-12-06', ['DATE_MISMATCH']]);
+  // 프로그램이 못 읽는 표현은 AI의 뜻을 쓴다
+  assert.equal(normalizeToolArgs(call('크리스마스 이브', d({ month: 12, day: 24 })), t).call.arguments.date, '2026-12-24');
+  for (const [e, date, end] of [['다음주 전부', '2026-12-07', '2026-12-13'], ['이번 주 금요일', '2026-12-04', null], ['다음 주말', '2026-12-12', '2026-12-13'],
+    ['12월 21일부터 24일까지', '2026-12-21', '2026-12-24'], ['내일부터 3일간', '2026-12-01', '2026-12-03'], ['내일 하루 종일', '2026-12-01', null]]) {
+    assert.deepEqual(readDateEvidence(e, t), { date, endDate: end }, e);
+  }
+  assert.deepEqual([readTimeEvidence('오후 6시 반').time, readTimeEvidence('10시 반').time, readTimeEvidence('3시').time], ['18:30', '10:30', '15:00']);
+  // 시각 구절이 있으면 프로그램이 start를 채운다
+  const timed = normalizeToolArgs(call('내일', d({ offsetDays: 1 }), null, { timeEvidence: '오후 6시 반' }), t);
+  assert.deepEqual([timed.call.arguments.start, timed.fixes], ['18:30', ['TIME_FILLED']]);
+  const v = (request, c) => validateToolCall(normalizeToolArgs(c, t).call, ctx(request));
+  assert.equal(v('다음 달 초에 이사 일정 넣어줘', call('다음 달 초', d({ offsetDays: 0 }), null, { title: '이사' })).code, 'DATE_VAGUE');
+  const missing = v('내일 오후 6시 반 영화 일정 추가', call('내일', d({ offsetDays: 1 }), null, { title: '영화' }));
+  assert.deepEqual([missing.code, missing.recoverable], ['TIME_MISSING', true]);
+  assert.equal(v('내일 오후 6시 반 영화 일정 추가', call('내일', d({ offsetDays: 1 }), null, { title: '영화', timeEvidence: '오후 6시 반' })).ok, true);
 });

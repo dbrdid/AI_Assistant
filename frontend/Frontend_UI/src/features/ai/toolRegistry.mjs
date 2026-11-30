@@ -57,7 +57,8 @@ export const TOOLS = [
   tool('move_document', 'write', '문서를 다른 문서 아래로 옮기거나 최상위로 옮긴다', { document: DOC, parent: maybe('string', '새 상위 문서 제목, 최상위면 null') },
     a => ({ document: a.document, command: a.parent ? '상위 문서 변경: ' + a.parent : '최상위로 이동' })),
   tool('create_item', 'write', '할 일 또는 일정을 만든다. 날짜는 직접 계산하지 말고 when에 뜻만 넣는다(앱이 계산)', {
-    kind: KIND, title: text('제목 (날짜·시각·"일정" 같은 말은 빼고)'), when: WHEN, start: maybe('string', '시작 시각 HH:MM 24시간, 없으면 null') },
+    kind: KIND, title: text('제목 (날짜·시각·"일정" 같은 말은 빼고)'), when: WHEN,
+    timeEvidence: maybe('string', '요청에 쓰인 이 작업의 시각 구절 그대로 (예: "오후 6시 반"). 없으면 null'), start: maybe('string', '시작 시각 HH:MM 24시간, 없으면 null') },
     a => ({ taskAction: { action: 'create', kind: a.kind,
       fields: { kind: a.kind, title: a.title, date: a.date ?? null, ...(a.endDate && { endDate: a.endDate }), ...(a.start && { start: a.start }) } } })),
   tool('set_item_status', 'write', '할 일 또는 일정을 완료하거나 완료를 취소한다', { kind: maybe('string', 'task, event 또는 모르면 null'), title: text('항목 제목'), done: { type: 'boolean', description: 'true = 완료' } },
@@ -65,7 +66,7 @@ export const TOOLS = [
   tool('rename_item', 'write', '할 일 또는 일정 제목을 바꾼다', { kind: KIND, title: text('지금 제목'), newTitle: text('새 제목') },
     a => ({ command: `${ITEM[a.kind]} 이름 변경: ${a.title} / ${a.newTitle}` })),
   tool('reschedule_item', 'write', '할 일 또는 일정의 날짜·시각을 바꾼다. 새 날짜는 when에 뜻만 넣는다', { kind: KIND, title: text('항목 제목'),
-    when: WHEN, start: maybe('string', '새 시각 HH:MM, 없으면 null') },
+    when: WHEN, timeEvidence: maybe('string', '요청에 쓰인 새 시각 구절 그대로, 없으면 null'), start: maybe('string', '새 시각 HH:MM, 없으면 null') },
     a => ({ command: `${ITEM[a.kind]} 날짜 변경: ${a.title} / ${a.date}${a.start ? ' ' + a.start : ''}` })),
   tool('delete_item', 'write', '할 일 또는 일정을 삭제한다', { kind: KIND, title: text('항목 제목') },
     a => ({ command: `${ITEM[a.kind]} 삭제: ${a.title}` })),
@@ -78,6 +79,10 @@ export const TOOLS = [
     a => ({ command: `프로젝트 상태 변경: ${a.project} / ${a.status}` })),
   tool('assign_project', 'write', '할 일을 프로젝트에 연결한다', { task: text('할 일 제목'), project: text('프로젝트 제목') },
     a => ({ command: `할 일 프로젝트 연결: ${a.task} / ${a.project}` })),
+  // 도구 없이 끝낼 때의 응답 유형: 답변 / 필요한 정보 되묻기 / 지원하지 않는 요청
+  tool('respond', 'final', '앱 작업 없이 사용자에게 답한다. 작업에 필요한 정보가 없으면 clarification으로 되묻는다', {
+    type: oneOf(['answer', 'clarification', 'unsupported'], 'answer = 답변, clarification = 작업에 필요한 정보 질문, unsupported = 앱이 할 수 없는 요청'),
+    message: text('사용자에게 보여 줄 짧은 한국어 문장') }, a => ({ reply: { type: a.type, message: a.message } })),
   tool('open_screen', 'write', '앱 화면을 연다', { screen: oneOf(Object.keys(screens), '화면') }, a => ({ command: a.screen + ' 열어줘' })),
 ];
 
@@ -104,6 +109,7 @@ export function runTool(call, services) {
   }
   call = { ...call, arguments: args };
   const out = t.run(args);
+  if (t.kind === 'final') return out;
   if (t.kind === 'write') return { proposal: out };
   const result = executeChatReadTool(out, services);
   return result ? { read: result } : { error: '조회할 수 없는 조건입니다.' };

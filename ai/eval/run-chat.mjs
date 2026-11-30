@@ -32,8 +32,12 @@ const data = JSON.parse(readFileSync(new URL('chat-requests.json', import.meta.u
 const split = id => (id % 3 === 0 ? 'holdout' : 'dev');
 let cases = data.cases.filter(c => !flag('--split') || split(c.id) === flag('--split'));
 if (flag('--limit')) cases = cases.slice(0, Number(flag('--limit')));
-// --sample N: 번호 순서로 고르게 N건 (종류 비율 유지)
-if (flag('--sample')) { const n = Number(flag('--sample')), len = cases.length; cases = cases.filter((_, i) => Math.floor((i + 1) * n / len) > Math.floor(i * n / len)); }
+// --sample N: 종류(cat)별 비율대로 층화 추출 (각 종류 안에서는 번호 순서로 고르게)
+if (flag('--sample')) {
+  const n = Number(flag('--sample')), byCat = Map.groupBy(cases, c => c.cat);
+  cases = [...byCat.values()].flatMap(group => { const k = Math.max(1, Math.round(group.length * n / cases.length));
+    return group.filter((_, i) => Math.floor((i + 1) * k / group.length) > Math.floor(i * k / group.length)); }).sort((a, b) => a.id - b.id);
+}
 const today = data.today;
 const memos = data.fixture.memos.map((title, i) => ({ id: 'm' + i, title, revision: 1 }));
 
@@ -114,10 +118,16 @@ async function sendAgent(history, { last }) {
   } else {
     if (usage.usd >= COST_CAP) throw new Error(`비용 상한 ${COST_CAP} USD 도달`);
     if (!key()) throw new Error('OPENAI_API_KEY 또는 ~/.atria-eval/openai.key 필요');
-    const res = await fetch('https://api.openai.com/v1/responses', { method: 'POST',
+    const request = () => fetch('https://api.openai.com/v1/responses', { method: 'POST', signal: AbortSignal.timeout(60000),
       headers: { authorization: 'Bearer ' + key(), 'content-type': 'application/json' },
       body: JSON.stringify({ model: 'gpt-6.1-terra', instructions: AGENT_INSTRUCTIONS, input: history, tools: openAiTools(), tool_choice: last ? 'none' : 'auto',
         store: false, include: ['reasoning.encrypted_content'], reasoning: { effort: 'low' }, max_output_tokens: 2048 }) });
+    // 일시적인 네트워크 끊김은 2번까지 다시 시도 (응답을 받은 오류는 재시도하지 않음)
+    let res;
+    for (let attempt = 0; ; attempt++) {
+      try { res = await request(); break; }
+      catch (e) { if (attempt >= 2) throw e; await new Promise(r => setTimeout(r, 2000 * (attempt + 1))); }
+    }
     const body = await res.json();
     if (!res.ok) throw new Error('openai ' + res.status + ' ' + (body.error?.code ?? ''));
     output = body.output ?? [];
@@ -139,6 +149,7 @@ function fromProposal(p) {
     set_alarm: () => `alarm:${a.title}>${a.alarm}`, assign_project: () => `project:${a.task}>${a.project}`, open_screen: () => 'open:' + a.screen,
   }[name] ?? (() => 'cmd:' + name))();
 }
+const agentStats = { codes: [], fixes: [] };
 async function agentCase(c) {
   const recorded = recordings[c.id];
   let turn = 0;
@@ -149,9 +160,10 @@ async function agentCase(c) {
     const r = await runAgent({ request: c.request, today, input: agentInput(c.request, today), context, services,
       send: async (h, o) => { const reply = await send(h, o); turns.push(reply.output); return reply; } });
     if (!recorded) recordings[c.id] = turns;
+    agentStats.codes.push(...r.codes); agentStats.fixes.push(...r.fixes);
     if (r.proposals.length) return { via: 'agent', out: r.proposals.map(fromProposal) };
-    const asks = r.clarify.length || /[?？]\s*$|알려\s*주|말씀해|확인해\s*주|어느|언제/.test(r.text);
-    return { via: 'agent', out: [asks ? 'clarify' : 'answer'] };
+    // 문장부호가 아니라 응답 유형으로 채점한다
+    return { via: 'agent', out: [r.reply.type === 'clarification' ? 'clarify' : 'answer'] };
   } catch (e) { return { via: 'agent', out: ['(error) ' + e.message] }; }
 }
 
@@ -227,6 +239,7 @@ const report = {
   summary: Object.fromEntries(Object.entries(summary).map(([k, s]) => [k, { n: s.n, accuracy: pct(s.ok, s.n), unsafe: s.unsafe, viaModel: s.model }])),
   usage: { calls: usage.calls, input: usage.input, cached: usage.cached, output: usage.output, usd: Math.round(usage.usd * 1e4) / 1e4,
     p50ms: ms[Math.floor(ms.length / 2)] ?? null, p95ms: ms[Math.floor(ms.length * 0.95)] ?? null },
+  ...(backend.startsWith('agent-') && { validator: { codes: Object.groupBy(agentStats.codes, x => x), fixes: Object.groupBy(agentStats.fixes, x => x) } }),
   failures: rows.filter(r => !r.ok).map(r => ({ id: r.id, cat: r.cat, request: r.request, expect: r.expect, got: r.out.join(' | '), via: r.via, unsafe: r.unsafe })),
 };
 mkdirSync(new URL('results/', import.meta.url), { recursive: true });

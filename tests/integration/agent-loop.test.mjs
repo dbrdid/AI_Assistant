@@ -26,9 +26,12 @@ test('조회 결과를 돌려준 뒤 변경 제안을 검증해 승인 후보로
 });
 
 test('근거 없는 값은 제안하지 않고 재질문으로, 반복·한도는 막는다', async () => {
-  const bad = await run('회의 일정 추가해줘', [[fc('create_item', { kind: 'event', title: '회의', when: null, start: null })]]);
+  // 고칠 수 있는 오류는 모델에 돌려주고, 모델이 되물으면 그 응답 유형을 그대로 쓴다
+  const bad = await run('회의 일정 추가해줘', [[fc('create_item', { kind: 'event', title: '회의', when: null, timeEvidence: null, start: null })],
+    [fc('respond', { type: 'clarification', message: '언제인가요?' })]]);
   assert.equal(bad.proposals.length, 0);
-  assert.deepEqual(bad.clarify, ['일정 날짜를 알려 주세요.']);
+  assert.deepEqual([bad.codes, bad.reply], [['DATE_MISSING'], { type: 'clarification', message: '언제인가요?' }]);
+  assert.match(bad.seen[1].at(-1).output, /DATE_MISSING/);
   const loop = await run('장보기 언제야?', [[fc('get_item', { kind: 'task', title: '장보기' })], [fc('get_item', { kind: 'task', title: '장보기' })], [say('오늘이에요.')]]);
   assert.equal(loop.calls, 3);
   assert.match(loop.seen[2].at(-1).output, /이미/);

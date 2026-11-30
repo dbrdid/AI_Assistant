@@ -56,7 +56,7 @@
     { "id": 42, "cat": "task", "request": "12/8 서류 발급 할 일 추가해줘", "expect": "task:서류 발급@2026-12-08" },
     { "id": 43, "cat": "task", "request": "이번 주 금요일에 택배 보내기 할 일", "expect": "task:택배 보내기@2026-12-04" },
     { "id": 44, "cat": "task", "request": "약 먹기 할 일 추가해 줄래", "expect": "task:약 먹기" },
-    { "id": 45, "cat": "task", "request": "내일 오전 9시에 운동하기 할 일 추가", "expect": "task:운동하기@2026-12-01" },
+    { "id": 45, "cat": "task", "request": "내일 오전 9시에 운동하기 할 일 추가", "expect": "task:운동하기@2026-12-01 09:00" },
     { "id": 46, "cat": "event", "request": "내일 3시에 회의 일정 추가해줘", "expect": "event:회의@2026-12-01 15:00" },
     { "id": 47, "cat": "event", "request": "다음주 월요일 오전 10시에 팀 회의 일정 잡아줘", "expect": "event:팀 회의@2026-12-07 10:00" },
     { "id": 48, "cat": "event", "request": "12월 5일 오전 9시 30분 치과 일정 등록해줘", "expect": "event:치과@2026-12-05 09:30" },
