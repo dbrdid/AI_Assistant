@@ -61,3 +61,27 @@ test('internal and public endpoints share the same model capacity and release it
   assert.equal((await running).statusCode, 200);
   assert.equal((await sendInternal()).statusCode, 200);
 });
+
+test('internal agent endpoint converts Responses items to Ollama tool calls and back', async () => {
+  let sent;
+  const app = host(async (url, options) => {
+    sent = JSON.parse(options.body);
+    return Response.json({ done: true, done_reason: 'stop', prompt_eval_count: 50, eval_count: 5,
+      message: { content: '', tool_calls: [{ function: { name: 'create_document', arguments: { title: '회의록' } } }] } });
+  });
+  const send = (payload, auth = `Bearer ${secret}`) => app.inject({ method: 'POST', url: '/internal/agent', headers: { authorization: auth }, payload });
+  const agent = { instructions: '지침', input: [{ role: 'user', content: '회의록 문서 만들어줘' }],
+    tools: [{ type: 'function', name: 'create_document', description: 'd', parameters: { type: 'object' } }], maxOutputTokens: 500, timeoutMs: 5000 };
+  assert.equal((await send(agent, 'Bearer wrong')).statusCode, 401);
+  assert.equal((await send({ ...agent, tools: [{ type: 'function', name: 'Bad Name' }] })).statusCode, 400);
+  assert.equal((await send({ ...agent, model: 'forged' })).statusCode, 400);
+  const r = await send(agent);
+  assert.equal(r.statusCode, 200);
+  assert.deepEqual(sent.messages.map(m => m.role), ['system', 'user']);
+  assert.equal(sent.tools[0].function.name, 'create_document');
+  assert.equal(sent.format, undefined);
+  assert.equal(r.json().output[0].type, 'function_call');
+  assert.equal(JSON.parse(r.json().output[0].arguments).title, '회의록');
+  assert.deepEqual(r.json().usage, { input: 50, output: 5 });
+  await app.close();
+});

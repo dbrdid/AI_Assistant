@@ -23,3 +23,58 @@ export function agentInput(request, today, { time = null, timezone = 'Asia/Seoul
   return [{ role: 'user', content: `<today>${today} (${WEEKDAYS[base.getUTCDay()]}요일)${time ? ' ' + time : ''} ${safe(timezone)}</today>\n`
     + `${document ? `<open_document>${safe(document)}</open_document>\n` : ''}<request>${safe(request)}</request>` }];
 }
+
+// ---- /agent 엔드포인트 공통 로직 (게이트웨이·자체 서버·테스트가 같이 쓴다) ----
+// 사용자 요청 1건 = 사용량 1회. 같은 요청의 후속 호출(turn 1·2)은 0회로 정산하되,
+// 첫 호출이 성공한 지 2분 안에만, 최대 2번까지만 받는다(무료 호출 남용 방지).
+export const AGENT_LIMITS = Object.freeze({ maxTurns: 3, followUpWindowMs: 120000, maxInputChars: 60000, maxTools: 30, maxToolsChars: 24000, maxItems: 60 });
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const ITEM_TYPES = new Set(['message', 'function_call', 'function_call_output', 'reasoning']);
+export class AgentInputError extends Error {}
+const bad = message => { throw new AgentInputError(message); };
+
+/** 요청 본문 검사 → { clientRequestId, turn, input, tools, last } */
+export function parseAgentRequest(body) {
+  if (!body || typeof body !== 'object') bad('본문이 필요합니다');
+  const { client_request_id: id, turn = 0, input, tools, last = false } = body;
+  if (typeof id !== 'string' || !UUID.test(id)) bad('client_request_id는 UUID여야 합니다');
+  if (!Number.isInteger(turn) || turn < 0 || turn >= AGENT_LIMITS.maxTurns) bad('turn은 0~2여야 합니다');
+  if (typeof last !== 'boolean') bad('last는 참 또는 거짓이어야 합니다');
+  if (!Array.isArray(input) || !input.length || input.length > AGENT_LIMITS.maxItems) bad('input은 1~60개 항목이어야 합니다');
+  if (JSON.stringify(input).length > AGENT_LIMITS.maxInputChars) bad('input이 너무 깁니다');
+  const first = input[0];
+  if (first?.role !== 'user' || typeof first.content !== 'string') bad('첫 항목은 사용자 메시지여야 합니다');
+  for (const item of input) {
+    const kind = item?.type ?? (item?.role ? 'message' : null);
+    if (!ITEM_TYPES.has(kind)) bad('지원하지 않는 input 항목입니다');
+    if (kind === 'message' && !['user', 'assistant'].includes(item.role)) bad('메시지 역할은 user 또는 assistant만 됩니다');
+  }
+  if (turn === 0 && input.length !== 1) bad('첫 호출은 사용자 메시지 하나여야 합니다');
+  if (!Array.isArray(tools) || tools.length > AGENT_LIMITS.maxTools || JSON.stringify(tools).length > AGENT_LIMITS.maxToolsChars) bad('tools가 올바르지 않습니다');
+  for (const t of tools) {
+    if (t?.type !== 'function' || !/^[a-z_]{1,40}$/.test(t.name ?? '') || typeof t.parameters !== 'object') bad('도구 정의가 올바르지 않습니다');
+  }
+  return { clientRequestId: id.toLowerCase(), turn, input, tools, last };
+}
+
+/** 후속 호출의 요청 ID: 첫 요청 ID와 차례로 정해진다(같은 차례를 두 번 쓸 수 없음) */
+export async function followUpRequestId(parentId, turn) {
+  const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${parentId}:agent:${turn}`))).slice(0, 16);
+  bytes[6] = (bytes[6] & 0x0f) | 0x40; bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+/** OpenAI Responses API 요청 본문 (저장하지 않음, 추론 항목은 암호화해 돌려받아 앱이 다음 차례에 다시 보냄) */
+export function openAiAgentBody({ model, input, tools, last, maxOutputTokens, effort }) {
+  return { model, instructions: AGENT_INSTRUCTIONS, input, tools, tool_choice: last ? 'none' : 'auto', parallel_tool_calls: true,
+    store: false, include: ['reasoning.encrypted_content'], reasoning: { effort }, max_output_tokens: maxOutputTokens };
+}
+
+/** 모델 출력에서 앱에 돌려줄 항목만 남긴다 */
+export function agentOutput(output) {
+  return (Array.isArray(output) ? output : []).filter(item => ['message', 'function_call', 'reasoning'].includes(item?.type))
+    .map(item => item.type === 'function_call' ? { type: item.type, call_id: item.call_id, name: item.name, arguments: item.arguments }
+      : item.type === 'message' ? { type: item.type, role: 'assistant', content: (item.content ?? []).filter(p => p?.type === 'output_text').map(p => ({ type: 'output_text', text: String(p.text ?? '') })) }
+      : { type: 'reasoning', id: item.id, summary: [], encrypted_content: item.encrypted_content });
+}
