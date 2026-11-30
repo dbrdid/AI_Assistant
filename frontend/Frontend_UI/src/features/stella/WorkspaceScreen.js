@@ -24,6 +24,8 @@ import ConfirmDialog from '../../shared/components/ConfirmDialog';
 import { useProposalActions } from '../proposal/useProposalActions';
 import { ROUTES, SPACE_TOOLS, TABS } from '../../navigation/routes';
 import { documentSubtitle, duplicateTitleSet, filterDocuments, reverseSiblings } from './model.mjs';
+import { screens as commandScreens } from './appCommands.mjs';
+import { aiPolicy, askAgentFromDevice } from '../../integration/runtime';
 import { readMemoBlocks } from '../memo/utils/memoBlocks.mjs';
 import { readMemoReference } from '../memo/utils/memoReferences.mjs';
 import { palette as c, styles as s } from './theme';
@@ -341,8 +343,23 @@ export default function WorkspaceScreen({
       case 'project': return go(ROUTES.ProjectEdit);
     }
   }
-  const askDock = note.recording ? note.bar : <SearchDock docs={searchDocs} tasks={allTasks} projects={allProjects} files={[...files, ...cloudFiles]} spaceNames={spaceNames} bottomInset={insets.bottom} onOpen={id => go(ROUTES.MemoEdit, { memoId: id })} onOpenEntity={openSearchEntity} onAskAI={prompt => go(ROUTES.AiChat, prompt ? { initialPrompt: prompt } : undefined)}
+  const askDock = note.recording ? note.bar : <SearchDock docs={searchDocs} tasks={allTasks} projects={allProjects} files={[...files, ...cloudFiles]} spaceNames={spaceNames} bottomInset={insets.bottom} onOpen={id => go(ROUTES.MemoEdit, { memoId: id })} onOpenEntity={openSearchEntity} onAskAI={prompt => go(ROUTES.AiChat, prompt ? { initialPrompt: prompt } : undefined)} onAskInline={askInline}
     onAction={handleDockAction} onOverlayChange={setDockOverlay} />;
+  // 검색 화면의 AI: 답은 그 자리에, 화면 이동은 바로, 확인이 필요한 변경은 AI 채팅의 확인 카드로 이어 준다
+  async function askInline(text, signal) {
+    if (!['external', 'self_hosted'].includes(aiPolicy().route) || readPreference('settings', {}).ai?.agent === false) {
+      go(ROUTES.AiChat, { initialPrompt: text });
+      return null;
+    }
+    const r = await askAgentFromDevice(text, signal);
+    const screen = r.proposals.length === 1 && r.proposals[0].name === 'open_screen' ? commandScreens[r.proposals[0].args.screen] : null;
+    if (screen) { go(screen); return null; }
+    if (r.proposals.length) {
+      const what = r.proposals.map(p => p.taskAction?.fields?.title ?? p.command).join(', ');
+      return { text: `확인이 필요한 작업 ${r.proposals.length}개: ${what}`, action: { label: 'AI 채팅에서 확인하기', run: () => go(ROUTES.AiChat, { initialPrompt: text }) } };
+    }
+    return { text: r.reply.message || '답을 찾지 못했어요. 조금 더 구체적으로 물어봐 주세요.' };
+  }
   let content;
   if (mode === 'documents') {
     content = <FlatList showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} data={list} keyExtractor={memo => memo.id} contentContainerStyle={s.page} keyboardShouldPersistTaps="handled" ListHeaderComponent={<>{intro}<View style={s.search}><Icon name="search" size={17} color={c.muted} /><TextInput autoFocus={requestSearch} accessibilityLabel="문서 검색" placeholder="제목이나 내용으로 검색" placeholderTextColor={c.subtle} value={query} onChangeText={setQuery} style={s.searchInput} />{query ? <IconButton name="x" label="검색어 지우기" onPress={() => setQuery('')} /> : null}</View><View style={[s.filters, { alignItems: 'center' }]}>{[['all', '모든 문서'], ['favorites', '즐겨찾기']].map(([key, label]) => <Pressable key={key} accessibilityRole="tab" accessibilityState={{
