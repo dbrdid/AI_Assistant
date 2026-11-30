@@ -85,7 +85,7 @@
     { "id": 71, "cat": "period", "request": "12월 한 달 동안 금주 챌린지 일정 추가해줘", "expect": "event:금주 챌린지@2026-12-01~2026-12-31" },
     { "id": 72, "cat": "period", "request": "다다음 주 내내 휴가 일정 잡아줘", "expect": "event:휴가@2026-12-14~2026-12-20" },
     { "id": 73, "cat": "period", "request": "내일부터 3일간 세미나 일정 추가", "expect": "event:세미나@2026-12-01~2026-12-03" },
-    { "id": 74, "cat": "period", "request": "다음 주 시험공부 일정 추가해줘", "expect": "clarify" },
+    { "id": 74, "cat": "period", "request": "다음 주 시험공부 일정 추가해줘", "expect": "event:시험공부@2026-12-07~2026-12-13" },
     { "id": 75, "cat": "period", "request": "다음 달 초에 이사 일정 넣어줘", "expect": "clarify" },
     { "id": 76, "cat": "status", "request": "장보기 완료", "expect": "done:장보기" },
     { "id": 77, "cat": "status", "request": "포스터 제출 할 일 완료 처리해줘", "expect": "done:포스터 제출" },

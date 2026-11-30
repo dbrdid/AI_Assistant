@@ -11,6 +11,8 @@ import { planDocumentCommand, planItemCommand } from '../../stella/itemCommands.
 import { nextField } from '../projectTemplate.mjs';
 import { addProject, getProjects, itemAccessOf, projectScope, queryProjects, saveProject, setItemProject, updateProject } from '../../../data/projects/ProjectStore';
 import { findOverlap, queryTasks, saveTask, taskScope } from '../../../data/tasks/TaskStore';
+import { findDuplicate } from '../../../data/proposals/ProposalStore';
+import { reviewReason } from '../../proposal/proposalRules';
 import { taskSnapshot } from '../../../data/tasks/taskOperations.mjs';
 import { planProjectBrief } from '../chatWorkflows.mjs';
 import { ROUTES } from '../../../navigation/routes';
@@ -87,7 +89,8 @@ export function buildTaskApprovalDraft(taskAction) {
     target: candidates.length === 1 ? candidates[0] : null,
     ...(taskAction.action === 'create' && {
       creationId: randomUUID(),
-      overlap: Boolean(findOverlap({ ...taskAction.fields, start: taskAction.fields.start ?? '', end: '' })),
+      // 검토 화면과 같은 규칙: 같은 날 같은 제목이면 중복, 아니면 겹치는 항목 이름을 알려 준다(승인은 사용자가 정함)
+      note: taskAction.fields.date ? reviewReason({ ...taskAction.fields, kind: taskAction.kind ?? taskAction.fields.kind, start: taskAction.fields.start ?? '', end: '' }, { findDuplicate, findOverlap }) : null,
     }),
   } : null;
   const text = taskAction.error || (form ? '저장할 내용을 확인해 주세요.' : '현재 공간에서 해당 항목을 찾지 못했어요.');

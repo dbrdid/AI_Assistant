@@ -30,6 +30,11 @@ export function normalizeToolArgs(call, today) {
     a.endDate = call.name === 'create_item' ? chosen?.endDate ?? null : undefined;
     a.dateError = !chosen || !!meant?.bad && !read;
   }
+  // 시각을 timeEvidence 대신 날짜 구절(또는 when 안)에만 넣은 경우: 그 구절의 시각이 하나면 그것을 근거로 쓴다
+  if (!a.timeEvidence && !a.start) {
+    const inWhen = typeof a.when?.timeEvidence === 'string' ? a.when.timeEvidence : a.when?.evidence;
+    if (typeof inWhen === 'string' && statedTimes(inWhen).length === 1) a.timeEvidence = inWhen;
+  }
   if (a.timeEvidence) {
     const { time, candidates } = readTimeEvidence(a.timeEvidence);
     // 오전·오후 없는 1~7시는 오후로 읽는다("3시 회의" → 15:00). 그 밖의 두 가지 읽기는 AI의 선택을 따른다.

@@ -11,8 +11,10 @@ const weekdayIndex = today => (new Date(today + 'T00:00:00Z').getUTCDay() + 6) %
 const mondayOf = (today, weeks) => dayOffset(today, 7 * weeks - weekdayIndex(today));
 
 /** 원래 하루로 정할 수 없는 표현: 프로그램도 AI도 정하지 않고 되묻는다 */
-// 그냥 "다음 주", "다음 달"도 어느 날인지 정할 수 없다 ("다음 주 월요일", "다음 주 전부"는 정할 수 있음)
-export const VAGUE_DATE = /쯤|무렵|초순|중순|하순|(?:달|월)\s*(?:초|말)|언젠가|나중에|조만간|^\s*(?:이번|다음|다다음)\s*(?:주|달)\s*(?:에|중에?)?\s*$/;
+// 그냥 "다음 달", "다음 주 중"은 어느 날인지 정할 수 없다. 그냥 "다음 주(에)"는 그 주 전체(월~일)로 읽는다(readDateEvidence)
+export const VAGUE_DATE = /쯤|무렵|초순|중순|하순|(?:달|월)\s*(?:초|말)|언젠가|나중에|조만간|^\s*(?:이번|다음|다다음)\s*(?:주\s*중에?|달\s*(?:에|중에?)?)\s*$/;
+// 날짜 구절에 붙은 시각("12월 7일 오후 3시"): 날짜만 읽으려고 떼어 낸다. 시각은 readTimeEvidence가 따로 읽는다
+const TIME_PART = /\s*(?:오전|새벽|아침|오후|낮|저녁|밤)?\s*(?:\d{1,2}\s*시(?:\s*반|\s*\d{1,2}\s*분)?|\d{1,2}:\d{2})\s*(?:에)?\s*$/u;
 
 // ---- AI가 고른 뜻(when) 계산: 언어와 무관한 산술 ----
 export function computeDate(spec, today) {
@@ -51,10 +53,10 @@ function oneDate(text, today, monthHint) {
 }
 /** 날짜 구절 → { date, endDate } | null(읽지 못함) */
 export function readDateEvidence(expression, today) {
-  const e = String(expression ?? '').normalize('NFC').trim().replace(/\s*(?:에|에는|로|으로)$/u, '').replace(/\s*하루\s*종일$/u, '');
+  const e = String(expression ?? '').normalize('NFC').trim().replace(/\s*(?:에|에는|로|으로)$/u, '').replace(TIME_PART, '').replace(/\s*하루\s*종일$/u, '');
   if (!e) return null;
   let m;
-  if ((m = /^(이번|다음|다다음)\s*주\s*(?:전부|내내|동안|전체|매일|통째로|월요일부터\s*일요일까지)$/.exec(e))) {
+  if ((m = /^(이번|다음|다다음)\s*주\s*(?:전부|내내|동안|전체|매일|통째로|월요일부터\s*일요일까지)?$/.exec(e))) {
     const monday = mondayOf(today, WEEKS[m[1]]), date = m[1] === '이번' ? today : monday, endDate = dayOffset(monday, 6);
     return { date, endDate: endDate > date ? endDate : null };
   }

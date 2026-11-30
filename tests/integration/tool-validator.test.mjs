@@ -100,3 +100,34 @@ test('한국어가 아닌 요청은 AI의 도구 선택을 따르되 질문·부
   assert.equal(check('Create a document named REA Test', 'create_document', { title: 'Secret plan' }).code, 'UNGROUNDED_VALUE');
   assert.equal(event('Add an event called REA meeting tomorrow', { timeEvidence: null, start: '10:00' }).code, 'UNGROUNDED_TIME');
 });
+
+test('날짜 구절에 섞인 시각과 기간 표현을 프로그램이 정규화한다', () => {
+  const t = '2026-11-30';
+  const d = (o = {}) => ({ offsetDays: null, week: null, weekday: null, month: null, day: null, year: null, ...o });
+  // 날짜 구절에 시각이 붙어 있어도 날짜를 읽는다
+  for (const [e, date] of [['12월 7일 오후 3시', '2026-12-07'], ['다음 주 월요일 3시', '2026-12-07'], ['내일 오전 10시 반', '2026-12-01']]) {
+    assert.deepEqual(readDateEvidence(e, t), { date, endDate: null }, e);
+  }
+  // 그냥 "다음 주(에)"는 그 주 전체(월~일), "이번 주"는 오늘~일요일
+  assert.deepEqual(readDateEvidence('다음 주에', t), { date: '2026-12-07', endDate: '2026-12-13' });
+  assert.deepEqual(readDateEvidence('이번 주', '2026-12-02'), { date: '2026-12-02', endDate: '2026-12-06' });
+  // AI가 시각을 timeEvidence 대신 날짜 구절에만 넣고 뜻(when)을 잘못 채워도 날짜·시각을 확정한다
+  const request = '12월 7일 오후 3시에 리허설 일정 만들어줘';
+  const call = { name: 'create_item', arguments: { kind: 'event', title: '리허설', when: { evidence: '12월 7일 오후 3시', start: { 'HH:MM': '15:00' } } } };
+  const n = normalizeToolArgs(call, t);
+  assert.deepEqual([n.call.arguments.date, n.call.arguments.start], ['2026-12-07', '15:00']);
+  assert.equal(validateToolCall(n.call, ctx(request)).ok, true);
+  // 같은 근거라도 요청에 없는 시각은 여전히 막는다
+  const forged = normalizeToolArgs({ name: 'create_item', arguments: { kind: 'event', title: '리허설', when: { evidence: '12월 7일', start: d({ month: 12, day: 7 }) }, start: '09:00' } }, t);
+  assert.equal(validateToolCall(forged.call, ctx('12월 7일에 리허설 일정 만들어줘')).code, 'UNGROUNDED_TIME');
+  // 다음 주에 → 주 전체 일정으로 제안(되묻지 않음). "다음 달 초"처럼 하루·기간이 모두 정해지지 않으면 여전히 되묻는다
+  const week = normalizeToolArgs({ name: 'create_item', arguments: { kind: 'event', title: '시험공부', when: { evidence: '다음 주에', start: d({ week: 1, weekday: '월' }), end: d({ week: 1, weekday: '일' }) } } }, t);
+  assert.deepEqual([week.call.arguments.date, week.call.arguments.endDate], ['2026-12-07', '2026-12-13']);
+  assert.equal(validateToolCall(week.call, ctx('다음 주에 시험공부 일정 추가해줘')).ok, true);
+});
+
+test('"다음 주 중"처럼 하루를 고를 수 없는 표현은 여전히 되묻는다', () => {
+  const d = (o = {}) => ({ offsetDays: null, week: null, weekday: null, month: null, day: null, year: null, ...o });
+  const c = normalizeToolArgs({ name: 'create_item', arguments: { kind: 'event', title: '면담', when: { evidence: '다음 주 중에', start: d({ week: 1, weekday: '수' }) } } }, '2026-11-30');
+  assert.equal(validateToolCall(c.call, ctx('다음 주 중에 면담 일정 잡아줘')).code, 'DATE_VAGUE');
+});
