@@ -5,7 +5,7 @@ import { SheetModal } from '../../shared/components/Motion';
 import Icon from '../../shared/components/Icon';
 import { inputColors, palette as c, styles as s } from './theme';
 import { previewOrder } from './aiPending.mjs';
-import { addSection, blockBreaks, insertBlock, moveBlock, moveInSections, splitBlock, tableRows, toggleSectionBreak, MAX_BLOCKS } from '../../../../../backend/local/src/document-blocks.mjs';
+import { addSection, blockBreaks, deleteSection, duplicateSection, insertBlock, moveBlock, moveInSections, moveSection, splitBlock, tableRows, toggleSectionBreak, MAX_BLOCKS } from '../../../../../backend/local/src/document-blocks.mjs';
 
 export const BLOCK_TYPES = [['paragraph','텍스트','file'],['heading','제목','type'],['bullet','목록','list'],['task','체크리스트','checkSquare'],['table','표','grid']];
 // Block bodies by type. To add a type, add it to BLOCK_TYPES and register a marker, text style or body here.
@@ -45,19 +45,39 @@ const BlockEditor = forwardRef(function BlockEditor({ blocks, onChange, disabled
   // Android는 블록 순서가 바뀌는 동안 포커스를 첫 입력란(문서 제목)으로 넘기므로, 배치가 끝난 다음 프레임에 다시 맞춘다.
   useEffect(()=>{if(picker||table)return;const frame=requestAnimationFrame(focusPending);return()=>cancelAnimationFrame(frame);},[blocks]);
   const selected=blocks.find(block=>block.id===active) ?? blocks[0];
-  const canEditBlock = !disabled && Boolean(selected) && !pending.has(selected.id);
+  const [sectionSel, setSectionSel] = useState(null);
+  const sectionBlocks = sectionSel ? blocks.filter(block => block.groupId === sectionSel) : [];
+  useEffect(() => { if (sectionSel && !sectionBlocks.length) setSectionSel(null); }, [sectionSel, sectionBlocks.length]);   // 고른 문단이 사라지면 선택을 푼다
+  const canEditBlock = !disabled && (sectionBlocks.length > 0 ? !sectionBlocks.some(block => pending.has(block.id)) : Boolean(selected) && !pending.has(selected.id));
   useEffect(() => { onCanEditBlock?.(canEditBlock); }, [canEditBlock, onCanEditBlock]);
   useImperativeHandle(ref, () => ({
     add: () => { if (!disabled && blocks.length < MAX_BLOCKS) openAfterKeyboard({ new: true, after: selected?.id }); },
     format: () => { if (canEditBlock) openAfterKeyboard({ id: selected.id }); },
     applyType: (type, adding) => {
+      if (!adding && sectionBlocks.length && canEditBlock) {
+        // 문단 전체: 모든 문장에 적용, 이미 모두 그 종류면 일반 문장으로
+        const next = sectionBlocks.every(block => block.type === type) ? 'paragraph' : type;
+        if (type !== 'table') commit(blocks.map(block => block.groupId === sectionSel && block.type !== 'table' ? { ...block, type: next, checked: next === 'task' && block.checked } : block));
+        return;
+      }
       if (adding ? !disabled && blocks.length < MAX_BLOCKS : canEditBlock) {
-        choose(type, adding ? { new: true, after: selected?.id, section: true } : { id: selected.id });
+        choose(type, adding ? { new: true, after: (sectionBlocks.at(-1) ?? selected)?.id, section: true } : { id: selected.id });
       }
     },
     askSelected: () => { if (canEditBlock) askAI?.(blocks.indexOf(selected)); },
     // 키보드 위 도구줄에서 선택한 블록을 바로 옮기고 복제하고 지운다(메뉴 시트 없이).
-    act: (name) => { if (!canEditBlock) return; const id = selected.id; if (name === 'up') move(-1, id); else if (name === 'down') move(1, id); else if (name === 'duplicate') duplicate(id); else if (name === 'delete') deleteSelected(id); else if (name === 'section') { pendingFocus.current = id; commit(toggleSectionBreak(blocks, id, randomUUID())); } },
+    act: (name) => { if (!canEditBlock) return;
+      if (sectionBlocks.length) {
+        const first = sectionBlocks[0].id;
+        try {
+          if (name === 'up' || name === 'down') commit(moveSection(blocks, first, name === 'up' ? -1 : 1));
+          else if (name === 'duplicate') commit(duplicateSection(blocks, first, randomUUID, randomUUID()));
+          else if (name === 'delete') { commit(deleteSection(blocks, first)); setSectionSel(null); }
+          else if (name === 'section') commit(toggleSectionBreak(blocks, first, randomUUID()));
+        } catch (e) { setError(e.message); }
+        return;
+      }
+      const id = selected.id; if (name === 'up') move(-1, id); else if (name === 'down') move(1, id); else if (name === 'duplicate') duplicate(id); else if (name === 'delete') deleteSelected(id); else if (name === 'section') { pendingFocus.current = id; commit(toggleSectionBreak(blocks, id, randomUUID())); } },
   }));
   function commit(next){if(disabled||JSON.stringify(next)===JSON.stringify(blocks))return;try{onChange(next);setError('');}catch(e){setError(e.message);}}
   function update(id,patch){commit(blocks.map(block=>block.id===id?{...block,...patch}:block));}
@@ -90,8 +110,9 @@ const BlockEditor = forwardRef(function BlockEditor({ blocks, onChange, disabled
     const existing=blocks.find(block=>block.id===target.id);
     if (target.new ? blocks.length >= MAX_BLOCKS : !existing || pending.has(existing.id)) return;
     if (!target.new && type === existing.type && type !== 'table' && existing.text !== '/') {
-      closePicker();
-      return;
+      // 이미 그 종류인 블록에서 다시 누르면 일반 문장으로 되돌린다
+      if (type === 'paragraph') { closePicker(); return; }
+      type = 'paragraph';
     }
     const block=existing?{...existing,type,text:existing.text==='/'?'':existing.text}:{id:randomUUID(),type,text:'',checked:false};
     if(type==='table'){
@@ -114,7 +135,8 @@ const BlockEditor = forwardRef(function BlockEditor({ blocks, onChange, disabled
   function dropBlock(before){if(disabled||!dragging.current)return;const id=dragging.current;dragging.current=null;setDrop(null);commit(moveBlock(blocks,id,before));}
   function resizeTable(rows){try{setTable({...table,block:{...table.block,rows:tableRows(rows)}});setError('');}catch(e){setError(e.message);}}
   function saveTable(){try{const block={...table.block,rows:tableRows(table.block.rows)};commit(table.new?insertBlock(blocks,table.after,block,table.first):blocks.map(item=>item.id===block.id?block:item));setActive(block.id);setTable(null);}catch(e){setError(e.message);}}
-  const ctx={active,disabled,askAI,setActive,setTable,update,inputs,holdStart,holdEnd,changeText,skipSplit,closePicker,selections,splitAt};
+  const focusBlock = id => { setSectionSel(null); setActive(id); };
+  const ctx={active,disabled,askAI,setActive:focusBlock,setTable,update,inputs,holdStart,holdEnd,changeText,skipSplit,closePicker,selections,splitAt};
   const orderedBlocks = previewOrder(blocks, [...pending.values()]);
   const blockIndexes = new Map(blocks.map((block, index) => [block.id, index]));
   const action=(label,icon,onPress,inactive=false)=><Pressable key={label} accessibilityRole="button" accessibilityLabel={label} disabled={disabled||inactive} onPress={onPress} style={[s.menuRow,(disabled||inactive)&&{opacity:.35}]}><Icon name={icon} size={18} color={c.muted}/><Text style={s.menuLabel}>{label}</Text></Pressable>;
@@ -129,9 +151,9 @@ const BlockEditor = forwardRef(function BlockEditor({ blocks, onChange, disabled
       return <View key={block.id} onPointerEnter={()=>{if(dragging.current){dragMoved.current ||= dragging.current!==block.id;setDrop(block.id);}}} onPointerUp={()=>dropBlock(block.id)} style={proposal ? { marginLeft: 20, paddingHorizontal: 8, paddingVertical: 4, borderWidth: 1, borderColor: c.accent, backgroundColor: c.surface, borderRadius: 6 } : { borderTopWidth: drop === block.id ? 2 : 0, borderTopColor: c.accent }}>
       {sectionGap&&<View style={{height:14}} />}
       <View style={{flexDirection:'row',alignItems:'center'}}>
-        {!disabled&&!proposal&&(!showInlineControls||block.id!==active)&&<View style={{width:20}} />}
+        {!disabled&&!proposal&&(!showInlineControls||block.id!==active)&&(block.groupId?<Pressable accessibilityRole="button" accessibilityLabel="문단 선택" accessibilityState={{selected:sectionSel===block.groupId}} hitSlop={{left:12,right:6}} onPress={()=>{Keyboard.dismiss();setSectionSel(sectionSel===block.groupId?null:block.groupId);}} style={{width:20,alignSelf:'stretch',alignItems:'center'}}>{/* 문단 블록 표시: 같은 문단 문장들 왼쪽의 연한 회색 줄 (누르면 문단 선택) */}<View style={{width:2,flex:1,borderRadius:1,backgroundColor:c.subtle,opacity:sectionSel===block.groupId?1:.35}} /></Pressable>:<View style={{width:20}} />)}
         {showInlineControls&&!disabled&&!proposal&&block.id===active&&<Pressable accessibilityRole="button" accessibilityLabel={`블록 ${index+1} 메뉴와 끌어서 옮기기`} accessibilityHint={askAI?'길게 누르면 이 블록으로 AI에게 요청합니다':undefined} hitSlop={{ left: 12, right: 12 }} onLongPress={askAI&&(()=>askAI(index))} delayLongPress={450} onPress={()=>{if(dragMoved.current){dragMoved.current=false;return;}setActive(block.id);openAfterKeyboard({id:block.id});}} onPointerDown={event=>{if(Platform.OS==='web'&&event.nativeEvent?.button!==2){dragMoved.current=false;dragging.current=block.id;setActive(block.id);}}} onKeyDown={event=>{if(event.altKey&&['ArrowUp','ArrowDown'].includes(event.key)){event.preventDefault();move(event.key==='ArrowUp'?-1:1,block.id);}}} style={{width:20,minHeight:44,alignItems:'center',justifyContent:'center'}}><Text style={{color:c.muted,fontSize:18}}>⠿</Text></Pressable>}
-        <View style={{flex:1,minWidth:0}}>
+        <View style={[{flex:1,minWidth:0},block.groupId&&{paddingLeft:6},sectionSel&&sectionSel===block.groupId&&{backgroundColor:c.surface}]}>
           {(proposal?.preview ?? [block]).map(item => React.createElement(BODIES[item.type] ?? TextBody, { key: item.id, block: item, index, ctx: previewContext }))}
         </View>
       </View>

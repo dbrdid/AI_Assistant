@@ -68,3 +68,16 @@ test('AI 문단 추가: 확인 카드 승인 후 문서 끝에 새 문단으로 
   assert.deepEqual(blocks.map(b => b.type), ['paragraph', 'heading', 'task']);
   assert.equal(blocks[1].groupId, blocks[2].groupId);
 });
+
+test('문단 단위 이동·복제·삭제', async () => {
+  const { moveSection, duplicateSection, deleteSection } = await import('../../backend/local/src/document-blocks.mjs');
+  const blocks = [p('a', 'A', 'g1'), p('b', 'B', 'g1'), p('c', 'C'), p('d', 'D', 'g2'), p('e', 'E', 'g2')];
+  assert.deepEqual(moveSection(blocks, 'd', -1).map(b => b.id), ['a', 'b', 'd', 'e', 'c']);
+  assert.deepEqual(moveSection(blocks, 'a', 1).map(b => b.id), ['c', 'a', 'b', 'd', 'e']);
+  assert.equal(moveSection(blocks, 'a', -1), blocks);
+  let n = 0;
+  const dup = duplicateSection(blocks, 'b', () => 'x' + ++n, 'g9');
+  assert.deepEqual(dup.map(b => [b.id, b.groupId ?? '-']), [['a', 'g1'], ['b', 'g1'], ['x1', 'g9'], ['x2', 'g9'], ['c', '-'], ['d', 'g2'], ['e', 'g2']]);
+  assert.deepEqual(deleteSection(blocks, 'e').map(b => b.id), ['a', 'b', 'c']);
+  assert.throws(() => deleteSection([p('a', 'A', 'g1'), p('b', 'B', 'g1')], 'a'), /마지막 문단/);
+});

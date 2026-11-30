@@ -100,3 +100,26 @@ export function moveInSections(blocks, id, direction) {
   }
   return moveBlock(blocks, id, direction < 0 ? neighbor.id : blocks[index + 2]?.id ?? null);
 }
+/** 문단 통째로 위·아래 이웃 문단(또는 문단 없는 블록)과 자리를 바꾼다 */
+export function moveSection(blocks, id, direction) {
+  const [start, end] = sectionRange(blocks, id);
+  if (direction < 0 ? start === 0 : end >= blocks.length) return blocks;
+  const [nStart, nEnd] = sectionRange(blocks, blocks[direction < 0 ? start - 1 : end].id);
+  const section = blocks.slice(start, end), neighbor = blocks.slice(nStart, nEnd);
+  return direction < 0 ? [...blocks.slice(0, nStart), ...section, ...neighbor, ...blocks.slice(end)]
+    : [...blocks.slice(0, start), ...neighbor, ...section, ...blocks.slice(nEnd)];
+}
+/** 문단 복제: 바로 뒤에 새 문단 ID·새 블록 ID로 */
+export function duplicateSection(blocks, id, newId, newGroupId) {
+  const [start, end] = sectionRange(blocks, id);
+  if (blocks.length + end - start > MAX_BLOCKS) throw new Error('블록은 1,000개까지 추가할 수 있습니다.');
+  const groupId = blocks[start].groupId ? newGroupId : undefined;
+  const copy = blocks.slice(start, end).map(item => ({ ...item, id: newId(), ...(groupId && { groupId }), ...(item.rows && { rows: item.rows.map(row => [...row]) }) }));
+  return [...blocks.slice(0, end), ...copy, ...blocks.slice(end)];
+}
+/** 문단 삭제: 문서에 블록이 하나는 남아야 한다 */
+export function deleteSection(blocks, id) {
+  const [start, end] = sectionRange(blocks, id);
+  if (end - start >= blocks.length) throw new Error('마지막 문단은 지울 수 없습니다.');
+  return [...blocks.slice(0, start), ...blocks.slice(end)];
+}
