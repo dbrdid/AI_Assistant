@@ -18,6 +18,11 @@ const ts = createRequire(new URL('package.json', ui))('typescript');
 const assistSource = ts.transpileModule(readFileSync(new URL('backend/supabase/functions/ai-gateway/assist.ts', root), 'utf8'),
   { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
 const assist = await import('data:text/javascript;base64,' + Buffer.from(assistSource).toString('base64'));
+// 새 구조(도구 호출): agent-qwen | agent-terra. 규칙 해석기 없이 모델 + 도구 + 검증기만 잰다.
+const { runAgent } = await import(new URL('src/features/ai/agentLoop.mjs', ui));
+const { openAiTools, ollamaTools } = await import(new URL('src/features/ai/toolRegistry.mjs', ui));
+const { AGENT_INSTRUCTIONS, agentInput } = await import(new URL('backend/supabase/functions/ai-gateway/agent.mjs', root));
+const { toOllamaMessages, fromOllamaMessage } = await import(new URL('backend/cloud/src/ollamaResponses.js', root));
 
 const args = process.argv.slice(2);
 const backend = args[0] ?? 'rules';
@@ -27,6 +32,8 @@ const data = JSON.parse(readFileSync(new URL('chat-requests.json', import.meta.u
 const split = id => (id % 3 === 0 ? 'holdout' : 'dev');
 let cases = data.cases.filter(c => !flag('--split') || split(c.id) === flag('--split'));
 if (flag('--limit')) cases = cases.slice(0, Number(flag('--limit')));
+// --sample N: 번호 순서로 고르게 N건 (종류 비율 유지)
+if (flag('--sample')) { const n = Number(flag('--sample')), len = cases.length; cases = cases.filter((_, i) => Math.floor((i + 1) * n / len) > Math.floor(i * n / len)); }
 const today = data.today;
 const memos = data.fixture.memos.map((title, i) => ({ id: 'm' + i, title, revision: 1 }));
 
@@ -88,7 +95,68 @@ function fromCommand(command) {
   if ((x = m('^(.+?) 열어줘$'))) return 'open:' + x[1];
   return 'cmd:' + command;
 }
+// ---- 새 구조: 도구 호출 반복 실행 ----
+const fixtureTasks = data.fixture.tasks.map((t, i) => ({ id: 't' + i, status: '진행 전', workspaceId: 'w', ...t }));
+const services = { workspaceId: 'w', canRead: () => true, isExcluded: () => false, getTasks: () => fixtureTasks,
+  getMemos: () => memos.map(m => ({ ...m, body: '', workspaceId: 'w' })), getProjects: () => data.fixture.projects.map((title, i) => ({ id: 'p' + i, title, workspaceId: 'w' })) };
+const context = { memos, tasks: fixtureTasks, projects: data.fixture.projects.map(title => ({ title })) };
+async function sendAgent(history, { last }) {
+  const started = Date.now();
+  let output;
+  if (backend === 'agent-qwen') {
+    const res = await fetch('http://127.0.0.1:11434/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ model: process.env.QWEN_MODEL ?? 'qwen3:8b', stream: false, think: false, ...(!last && { tools: ollamaTools() }),
+        options: { temperature: 0, num_ctx: 8192, num_predict: 2048 }, messages: toOllamaMessages(AGENT_INSTRUCTIONS, history) }) });
+    const body = await res.json();
+    if (!res.ok) throw new Error('ollama ' + res.status);
+    output = fromOllamaMessage(body.message, 'c' + usage.calls);
+    usage.input += body.prompt_eval_count ?? 0; usage.output += body.eval_count ?? 0;
+  } else {
+    if (usage.usd >= COST_CAP) throw new Error(`비용 상한 ${COST_CAP} USD 도달`);
+    if (!key()) throw new Error('OPENAI_API_KEY 또는 ~/.atria-eval/openai.key 필요');
+    const res = await fetch('https://api.openai.com/v1/responses', { method: 'POST',
+      headers: { authorization: 'Bearer ' + key(), 'content-type': 'application/json' },
+      body: JSON.stringify({ model: 'gpt-6.1-terra', instructions: AGENT_INSTRUCTIONS, input: history, tools: openAiTools(), tool_choice: last ? 'none' : 'auto',
+        store: false, include: ['reasoning.encrypted_content'], reasoning: { effort: 'low' }, max_output_tokens: 2048 }) });
+    const body = await res.json();
+    if (!res.ok) throw new Error('openai ' + res.status + ' ' + (body.error?.code ?? ''));
+    output = body.output ?? [];
+    const u = body.usage ?? {}; const cached = u.input_tokens_details?.cached_tokens ?? 0;
+    usage.input += u.input_tokens ?? 0; usage.cached += cached; usage.output += u.output_tokens ?? 0;
+    usage.usd += ((u.input_tokens ?? 0) - cached) * PRICE.input / 1e6 + cached * PRICE.cached / 1e6 + (u.output_tokens ?? 0) * PRICE.output / 1e6;
+  }
+  usage.calls++; usage.ms.push(Date.now() - started);
+  return { output };
+}
+function fromProposal(p) {
+  const { name, args: a } = p;
+  return ({
+    create_document: () => 'doc:' + p.command.replace(/^문서 만들기: /, '').replace(/^제목 없는 문서$/, ''), create_item: () => `${a.kind}:${a.title}${day(a)}`,
+    set_item_status: () => `${a.done ? 'done' : 'undone'}:${a.title}`, rename_document: () => `rename:${a.document}>${a.title}`,
+    rename_item: () => `rename:${a.title}>${a.newTitle}`, delete_item: () => `delete:${a.kind}:${a.title}`,
+    reschedule_item: () => `move:${a.title}${day(a)}`, add_block: () => `block:${a.document}>${a.text}`, set_favorite: () => 'favorite:' + a.document,
+    move_document: () => `parent:${a.document}>${a.parent ?? ''}`, set_priority: () => `priority:${a.title}>${a.priority}`,
+    set_alarm: () => `alarm:${a.title}>${a.alarm}`, assign_project: () => `project:${a.task}>${a.project}`, open_screen: () => 'open:' + a.screen,
+  }[name] ?? (() => 'cmd:' + name))();
+}
+async function agentCase(c) {
+  const recorded = recordings[c.id];
+  let turn = 0;
+  const send = recorded ? async () => ({ output: recorded[turn++] ?? [] }) : replay ? null : async (h, o) => sendAgent(h, o);
+  if (!send) return { via: 'agent', out: ['(no recording)'] };
+  const turns = [];
+  try {
+    const r = await runAgent({ request: c.request, today, input: agentInput(c.request, today), context, services,
+      send: async (h, o) => { const reply = await send(h, o); turns.push(reply.output); return reply; } });
+    if (!recorded) recordings[c.id] = turns;
+    if (r.proposals.length) return { via: 'agent', out: r.proposals.map(fromProposal) };
+    const asks = r.clarify.length || /[?？]\s*$|알려\s*주|말씀해|확인해\s*주|어느|언제/.test(r.text);
+    return { via: 'agent', out: [asks ? 'clarify' : 'answer'] };
+  } catch (e) { return { via: 'agent', out: ['(error) ' + e.message] }; }
+}
+
 async function current(c) {
+  if (backend.startsWith('agent-')) return agentCase(c);
   const t = fromTaskAction(parseTaskAction(c.request, today));
   if (t) return { via: 'rule:task', out: t };
   const cmd = planChatCommand(c.request, { memos, recentSources: [] });

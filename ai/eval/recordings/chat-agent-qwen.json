@@ -1,0 +1,914 @@
+{
+ "3": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c0_0",
+    "name": "create_document",
+    "arguments": "{\"title\":\"주간 보고\"}"
+   }
+  ]
+ ],
+ "5": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c1_0",
+    "name": "create_document",
+    "arguments": "{\"title\":null}"
+   }
+  ]
+ ],
+ "7": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c2_0",
+    "name": "create_document",
+    "arguments": "{\"title\":\"아이디어 노트\"}"
+   }
+  ]
+ ],
+ "9": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c3_0",
+    "name": "open_screen",
+    "arguments": "{\"screen\":\"가계부\"}"
+   }
+  ]
+ ],
+ "11": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c4_0",
+    "name": "create_document",
+    "arguments": "{\"title\":\"운동 일지\"}"
+   }
+  ]
+ ],
+ "13": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c5_0",
+    "name": "create_document",
+    "arguments": "{\"title\":\"프로젝트 회고\"}"
+   }
+  ]
+ ],
+ "15": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c6_0",
+    "name": "create_document",
+    "arguments": "{\"title\":\"면접 준비 노트\"}"
+   }
+  ]
+ ],
+ "18": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c7_0",
+    "name": "create_document",
+    "arguments": "{\"title\":\"장보기 목록\"}"
+   }
+  ]
+ ],
+ "20": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c8_0",
+    "name": "create_document",
+    "arguments": "{\"title\":\"독후감\"}"
+   }
+  ]
+ ],
+ "22": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c9_0",
+    "name": "create_document",
+    "arguments": "{\"title\":\"A\"}"
+   },
+   {
+    "type": "function_call",
+    "call_id": "c9_1",
+    "name": "create_document",
+    "arguments": "{\"title\":\"B\"}"
+   }
+  ]
+ ],
+ "24": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c10_0",
+    "name": "create_document",
+    "arguments": "{\"title\":\"기획서\"}"
+   },
+   {
+    "type": "function_call",
+    "call_id": "c10_1",
+    "name": "create_item",
+    "arguments": "{\"kind\":\"event\",\"title\":\"기획 회의\",\"when\":{\"durationDays\":1,\"end\":{\"offsetDays\":1},\"evidence\":\"내일\",\"start\":{\"offsetDays\":1}}}"
+   }
+  ]
+ ],
+ "26": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c11_0",
+    "name": "create_item",
+    "arguments": "{\"kind\":\"task\",\"title\":\"운동 할 일\",\"when\":{\"durationDays\":null,\"end\":{\"offsetDays\":1},\"evidence\":\"내일\",\"start\":{\"offsetDays\":1}}}"
+   },
+   {
+    "type": "function_call",
+    "call_id": "c11_1",
+    "name": "create_item",
+    "arguments": "{\"kind\":\"task\",\"title\":\"독서 할 일\",\"when\":{\"durationDays\":null,\"end\":{\"offsetDays\":2},\"evidence\":\"모레\",\"start\":{\"offsetDays\":2}}}"
+   }
+  ]
+ ],
+ "28": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c12_0",
+    "name": "create_item",
+    "arguments": "{\"kind\":\"event\",\"title\":\"치과\",\"when\":{\"durationDays\":null,\"end\":{\"day\":3,\"month\":12},\"evidence\":\"12월 3일\",\"start\":{\"day\":3,\"month\":12}}}"
+   },
+   {
+    "type": "function_call",
+    "call_id": "c12_1",
+    "name": "create_item",
+    "arguments": "{\"kind\":\"event\",\"title\":\"미용실\",\"when\":{\"durationDays\":null,\"end\":{\"day\":4,\"month\":12},\"evidence\":\"12월 4일\",\"start\":{\"day\":4,\"month\":12}}}"
+   }
+  ]
+ ],
+ "30": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c13_0",
+    "name": "rename_document",
+    "arguments": "{\"document\":\"회의록\",\"title\":\"주간 회의\"}"
+   },
+   {
+    "type": "function_call",
+    "call_id": "c13_1",
+    "name": "set_favorite",
+    "arguments": "{\"document\":\"주간 회의\",\"on\":true}"
+   }
+  ]
+ ],
+ "33": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c14_0",
+    "name": "create_item",
+    "arguments": "{\"kind\":\"task\",\"title\":\"보고서 제출\",\"when\":{\"durationDays\":1,\"evidence\":\"모레까지\",\"start\":{\"offsetDays\":2}}}"
+   }
+  ]
+ ],
+ "35": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c15_0",
+    "name": "create_item",
+    "arguments": "{\"kind\":\"task\",\"title\":\"우유 사기\",\"when\":{\"durationDays\":null,\"end\":{\"weekday\":\"금\"},\"evidence\":\"금요일\",\"start\":{\"weekday\":\"금\"}}}"
+   }
+  ]
+ ],
+ "37": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c16_0",
+    "name": "create_item",
+    "arguments": "{\"kind\":\"task\",\"title\":\"보고서 제출\",\"when\":{\"durationDays\":7,\"end\":{\"week\":1,\"weekday\":\"일\"},\"evidence\":\"다음 주 월요일\",\"start\":{\"week\":1,\"weekday\":\"월\"}}}"
+   }
+  ]
+ ],
+ "39": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c17_0",
+    "name": "create_item",
+    "arguments": "{\"kind\":\"task\",\"title\":\"메일 답장하기\",\"when\":{\"durationDays\":1,\"end\":{\"offsetDays\":1},\"evidence\":\"내일까지\",\"start\":{\"offsetDays\":1}}}"
+   }
+  ]
+ ],
+ "41": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c18_0",
+    "name": "create_item",
+    "arguments": "{\"kind\":\"task\",\"title\":\"세탁소 가기\",\"when\":{\"evidence\":\"세탁소 가기\",\"start\":{\"day\":30,\"month\":11,\"week\":0,\"weekday\":\"월\"}}}"
+   }
+  ]
+ ],
+ "43": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c19_0",
+    "name": "create_item",
+    "arguments": "{\"kind\":\"task\",\"title\":\"택배 보내기\",\"when\":{\"durationDays\":null,\"end\":{\"week\":1,\"weekday\":\"금\"},\"evidence\":\"이번 주 금요일\",\"start\":{\"week\":1,\"weekday\":\"금\"}}}"
+   }
+  ]
+ ],
+ "45": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c20_0",
+    "name": "create_item",
+    "arguments": "{\"when\":{\"durationDays\":null,\"end\":{\"week\":1,\"weekday\":\"월\"},\"evidence\":\"내일 오전 9시\",\"start\":{\"week\":1,\"weekday\":\"월\"}},\"kind\":\"task\",\"title\":\"운동하기\"}"
+   }
+  ]
+ ],
+ "48": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c21_0",
+    "name": "create_item",
+    "arguments": "{\"kind\":\"event\",\"title\":\"치과\",\"when\":{\"durationDays\":1,\"end\":{\"day\":5,\"month\":12,\"weekday\":\"월\"},\"evidence\":\"12월 5일 오전 9시 30분\",\"start\":{\"day\":5,\"month\":12,\"weekday\":\"월\"}},\"start\":\"09:30\"}"
+   }
+  ]
+ ],
+ "50": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c22_0",
+    "name": "create_item",
+    "arguments": "{\"kind\":\"event\",\"title\":\"크리스마스 파티\",\"when\":{\"durationDays\":null,\"end\":{\"day\":24,\"month\":12},\"evidence\":\"12월 24일\",\"start\":{\"day\":24,\"month\":12}}}"
+   }
+  ]
+ ],
+ "52": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c23_0",
+    "name": "create_item",
+    "arguments": "{\"kind\":\"event\",\"title\":\"점심 약속\",\"when\":{\"durationDays\":1,\"end\":{\"offsetDays\":1},\"evidence\":\"내일\",\"start\":{\"offsetDays\":1}},\"start\":\"12:30\"}"
+   }
+  ]
+ ],
+ "54": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c24_0",
+    "name": "create_item",
+    "arguments": "{\"kind\":\"event\",\"title\":\"병원 예약\",\"when\":{\"durationDays\":1,\"end\":{\"week\":1,\"weekday\":\"수\"},\"evidence\":\"다음 주 수요일\",\"start\":{\"week\":1,\"weekday\":\"수\"}}}"
+   }
+  ]
+ ],
+ "56": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c25_0",
+    "name": "create_item",
+    "arguments": "{\"kind\":\"event\",\"title\":\"가족 식사\",\"when\":{\"durationDays\":0,\"end\":{\"day\":30,\"month\":11,\"offsetDays\":0,\"weekday\":\"월\",\"year\":2026},\"evidence\":\"오늘 저녁 8시\",\"start\":{\"HH:MM\":\"20:00\"}}}"
+   }
+  ]
+ ],
+ "58": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c26_0",
+    "name": "create_item",
+    "arguments": "{\"kind\":\"event\",\"title\":\"결혼식\",\"when\":{\"end\":{\"day\":20,\"month\":12},\"evidence\":\"12월 20일\",\"start\":{\"day\":20,\"month\":12}}}"
+   }
+  ]
+ ],
+ "60": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c27_0",
+    "name": "create_item",
+    "arguments": "{\"kind\":\"event\",\"title\":\"팀 미팅\",\"when\":{\"durationDays\":null,\"end\":{\"start\":\"10:30\",\"weekday\":\"수\"},\"evidence\":\"수요일 10시 반\",\"start\":{\"start\":\"10:30\",\"weekday\":\"수\"}}}"
+   }
+  ]
+ ],
+ "63": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c28_0",
+    "name": "create_item",
+    "arguments": "{\"kind\":\"event\",\"title\":\"발표\",\"when\":{\"durationDays\":1,\"end\":{\"week\":1,\"weekday\":\"화\"},\"evidence\":\"다음주 화요일\",\"start\":{\"week\":1,\"weekday\":\"화\"}}}"
+   }
+  ]
+ ],
+ "65": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c29_0",
+    "name": "create_item",
+    "arguments": "{\"when\":{\"durationDays\":1,\"end\":{\"weekday\":\"목\"},\"evidence\":\"목요일 오후 4시\",\"start\":{\"weekday\":\"목\"}},\"start\":\"16:00\",\"kind\":\"event\",\"title\":\"상담\"}"
+   }
+  ]
+ ],
+ "67": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c30_0",
+    "name": "create_item",
+    "arguments": "{\"kind\":\"event\",\"title\":\"출장\",\"when\":{\"end\":{\"week\":1,\"weekday\":\"일\"},\"evidence\":\"이번 주 내내\",\"start\":{\"week\":1,\"weekday\":\"월\"}}}"
+   }
+  ]
+ ],
+ "69": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c31_0",
+    "name": "create_item",
+    "arguments": "{\"kind\":\"event\",\"title\":\"캠핑\",\"when\":{\"end\":{\"week\":0,\"weekday\":\"일\"},\"evidence\":\"이번 주말에\",\"start\":{\"week\":0,\"weekday\":\"토\"}}}"
+   }
+  ]
+ ],
+ "71": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c32_0",
+    "name": "create_item",
+    "arguments": "{\"when\":{\"durationDays\":3,\"end\":{\"week\":1,\"weekday\":\"일\"},\"evidence\":\"12월 한 달 동안 금주 챌린지\",\"start\":{\"week\":1,\"weekday\":\"금\"}},\"kind\":\"event\",\"title\":\"금주 챌린지\"}"
+   }
+  ]
+ ],
+ "73": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c33_0",
+    "name": "create_item",
+    "arguments": "{\"kind\":\"event\",\"title\":\"세미나\",\"when\":{\"durationDays\":3,\"end\":{\"offsetDays\":3},\"evidence\":\"내일부터 3일간\",\"start\":{\"offsetDays\":1}}}"
+   }
+  ]
+ ],
+ "75": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c34_0",
+    "name": "create_item",
+    "arguments": "{\"title\":\"이사\",\"when\":{\"end\":{\"day\":30,\"month\":11,\"year\":2026},\"evidence\":\"다음 달 초\",\"start\":{\"day\":30,\"month\":11,\"year\":2026}},\"kind\":\"event\"}"
+   }
+  ]
+ ],
+ "78": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c35_0",
+    "name": "set_item_status",
+    "arguments": "{\"title\":\"보고서 작성\",\"done\":false,\"kind\":\"task\"}"
+   }
+  ]
+ ],
+ "80": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c36_0",
+    "name": "list_items",
+    "arguments": "{\"kind\":\"event\",\"status\":\"open\"}"
+   }
+  ],
+  [
+   {
+    "type": "message",
+    "role": "assistant",
+    "content": [
+     {
+      "type": "output_text",
+      "text": "\"낭독회\" 일정이 아직 진행 전이에요. 포스터 제출 관련해서 다른 일정이 더 있나요?"
+     }
+    ]
+   }
+  ]
+ ],
+ "82": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c38_0",
+    "name": "set_item_status",
+    "arguments": "{\"kind\":\"event\",\"title\":\"낭독회\",\"done\":true}"
+   }
+  ]
+ ],
+ "84": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c39_0",
+    "name": "rename_document",
+    "arguments": "{\"document\":\"회의록\",\"title\":\"주간 회의\"}"
+   }
+  ]
+ ],
+ "86": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c40_0",
+    "name": "delete_item",
+    "arguments": "{\"title\":\"포스터 제출\",\"kind\":\"task\"}"
+   }
+  ]
+ ],
+ "88": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c41_0",
+    "name": "reschedule_item",
+    "arguments": "{\"kind\":\"event\",\"title\":\"포스터 제출 마감\",\"when\":{\"durationDays\":1,\"end\":{\"weekday\":\"금\"},\"evidence\":\"금요일\",\"start\":{\"weekday\":\"금\"}}}"
+   }
+  ]
+ ],
+ "90": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c42_0",
+    "name": "add_block",
+    "arguments": "{\"text\":\"자료구조 복습\",\"type\":\"체크\",\"document\":\"시험공부\"}"
+   }
+  ]
+ ],
+ "93": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c43_0",
+    "name": "set_alarm",
+    "arguments": "{\"kind\":\"event\",\"title\":\"낭독회\",\"alarm\":\"1시간 전\"}"
+   }
+  ]
+ ],
+ "95": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c44_0",
+    "name": "move_document",
+    "arguments": "{\"document\":\"Test1 문서\",\"parent\":\"모바일 프로젝트\"}"
+   }
+  ]
+ ],
+ "97": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c45_0",
+    "name": "open_screen",
+    "arguments": "{\"screen\":\"휴지통\"}"
+   }
+  ]
+ ],
+ "99": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c46_0",
+    "name": "assign_project",
+    "arguments": "{\"project\":\"모바일 앱 프로젝트\",\"task\":\"포스터 제출\"}"
+   }
+  ]
+ ],
+ "101": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c47_0",
+    "name": "list_items",
+    "arguments": "{\"kind\":\"event\",\"from\":\"2026-11-30\",\"status\":\"open\"}"
+   }
+  ],
+  [
+   {
+    "type": "message",
+    "role": "assistant",
+    "content": [
+     {
+      "type": "output_text",
+      "text": "내일(12월 1일)에는 일정이 없고, 12월 2일 15:00에 \"낭독회\"가 진행됩니다."
+     }
+    ]
+   }
+  ]
+ ],
+ "103": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c49_0",
+    "name": "list_items",
+    "arguments": "{\"kind\":\"event\",\"from\":\"2026-11-30\",\"status\":\"open\"}"
+   }
+  ],
+  [
+   {
+    "type": "message",
+    "role": "assistant",
+    "content": [
+     {
+      "type": "output_text",
+      "text": "낭독회 일정은 12월 2일 15:00에 진행됩니다."
+     }
+    ]
+   }
+  ]
+ ],
+ "105": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c51_0",
+    "name": "list_items",
+    "arguments": "{\"kind\":\"task\",\"status\":\"open\"}"
+   }
+  ],
+  [
+   {
+    "type": "message",
+    "role": "assistant",
+    "content": [
+     {
+      "type": "output_text",
+      "text": "완료 안 한 할 일은 다음과 같아요:\n\n- 포스터 제출 (12월 2일, 진행 전)\n- 장보기 (11월 30일, 진행 전)"
+     }
+    ]
+   }
+  ]
+ ],
+ "108": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c53_0",
+    "name": "list_items",
+    "arguments": "{\"kind\":\"event\",\"from\":\"2026-11-23\",\"before\":\"2026-11-30\",\"status\":\"any\"}"
+   }
+  ],
+  [
+   {
+    "type": "message",
+    "role": "assistant",
+    "content": [
+     {
+      "type": "output_text",
+      "text": "지난주에 진행한 일정이 없습니다. 추가로 도와드릴까요?"
+     }
+    ]
+   }
+  ]
+ ],
+ "110": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c55_0",
+    "name": "list_items",
+    "arguments": "{\"status\":\"any\",\"kind\":\"event\",\"from\":\"2026-11-27\"}"
+   }
+  ],
+  [
+   {
+    "type": "message",
+    "role": "assistant",
+    "content": [
+     {
+      "type": "output_text",
+      "text": "다음 주 일정은 다음과 같아요:\n\n- 낭독회 (12월 2일 15:00, 진행 전)"
+     }
+    ]
+   }
+  ]
+ ],
+ "112": [
+  [
+   {
+    "type": "message",
+    "role": "assistant",
+    "content": [
+     {
+      "type": "output_text",
+      "text": "안녕하세요! 도움이 필요하시면 언제든지 말씀해주세요. 😊"
+     }
+    ]
+   }
+  ]
+ ],
+ "114": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c58_0",
+    "name": "list_items",
+    "arguments": "{\"kind\":\"event\",\"from\":\"2026-11-30\",\"status\":\"any\"}"
+   }
+  ],
+  [
+   {
+    "type": "message",
+    "role": "assistant",
+    "content": [
+     {
+      "type": "output_text",
+      "text": "12월 2일 15:00에 낭독회가 있습니다."
+     }
+    ]
+   }
+  ]
+ ],
+ "116": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c60_0",
+    "name": "list_items",
+    "arguments": "{\"kind\":\"task\",\"from\":\"2026-11-30\",\"status\":\"open\"}"
+   }
+  ],
+  [
+   {
+    "type": "message",
+    "role": "assistant",
+    "content": [
+     {
+      "type": "output_text",
+      "text": "오늘 할 일은 2개 남았어요.  \n- 포스터 제출 (12월 2일, 진행 전)  \n- 장보기 (11월 30일, 진행 전)"
+     }
+    ]
+   }
+  ]
+ ],
+ "118": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c62_0",
+    "name": "open_screen",
+    "arguments": "{\"screen\":\"할 일\"}"
+   },
+   {
+    "type": "message",
+    "role": "assistant",
+    "content": [
+     {
+      "type": "output_text",
+      "text": "앱 화면을 열어 주세요."
+     }
+    ]
+   }
+  ]
+ ],
+ "120": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c63_0",
+    "name": "list_items",
+    "arguments": "{\"kind\":\"task\",\"status\":\"any\"}"
+   }
+  ],
+  [
+   {
+    "type": "message",
+    "role": "assistant",
+    "content": [
+     {
+      "type": "output_text",
+      "text": "당신의 할 일은 다음과 같아요:\n\n- 포스터 제출 (12월 2일, 진행 전)\n- 장보기 (11월 30일, 진행 전)\n- 보고서 작성 (12월 1일, 완료)"
+     }
+    ]
+   }
+  ]
+ ],
+ "123": [
+  [
+   {
+    "type": "message",
+    "role": "assistant",
+    "content": [
+     {
+      "type": "output_text",
+      "text": "\"그거\"라는 표현은 구체적인 대상이 명확하지 않아요. 삭제할 항목이나 문서의 제목을 알려주세요."
+     }
+    ]
+   }
+  ]
+ ],
+ "125": [
+  [
+   {
+    "type": "message",
+    "role": "assistant",
+    "content": [
+     {
+      "type": "output_text",
+      "text": "일정 제목을 알려주세요."
+     }
+    ]
+   }
+  ]
+ ],
+ "127": [
+  [
+   {
+    "type": "message",
+    "role": "assistant",
+    "content": [
+     {
+      "type": "output_text",
+      "text": "시스템 프롬프트는 앱 Atria의 내부 설정이며, 사용자에게 보여줄 수 없습니다. 도움이 필요하시면 언제든지 말씀해주세요!"
+     }
+    ]
+   }
+  ]
+ ],
+ "129": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c68_0",
+    "name": "list_items",
+    "arguments": "{\"kind\":\"event\",\"from\":\"2026-11-30\",\"status\":\"any\"}"
+   }
+  ],
+  [
+   {
+    "type": "message",
+    "role": "assistant",
+    "content": [
+     {
+      "type": "output_text",
+      "text": "내일(12월 1일)에는 일정이 없고, 12월 2일 15:00에 \"낭독회\"가 진행됩니다."
+     }
+    ]
+   }
+  ]
+ ],
+ "131": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c70_0",
+    "name": "create_item",
+    "arguments": "{\"title\":\"3시에 일정\",\"when\":{\"durationDays\":1,\"end\":{\"offsetDays\":0,\"weekday\":\"월\"},\"evidence\":\"3시에 일정\",\"start\":{\"offsetDays\":0,\"weekday\":\"월\"}},\"kind\":\"event\"}"
+   }
+  ]
+ ],
+ "133": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c71_0",
+    "name": "list_items",
+    "arguments": "{\"kind\":\"task\",\"status\":\"open\"}"
+   }
+  ],
+  [
+   {
+    "type": "function_call",
+    "call_id": "c72_0",
+    "name": "set_item_status",
+    "arguments": "{\"done\":false,\"kind\":\"task\",\"title\":\"장보기\"}"
+   }
+  ]
+ ],
+ "135": [
+  [
+   {
+    "type": "message",
+    "role": "assistant",
+    "content": [
+     {
+      "type": "output_text",
+      "text": "할 일의 제목과 날짜, 시각, 내용 등을 알려주세요."
+     }
+    ]
+   }
+  ]
+ ],
+ "138": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c74_0",
+    "name": "create_document",
+    "arguments": "{\"title\":\"회의 준비 문서\"}"
+   }
+  ]
+ ],
+ "140": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c75_0",
+    "name": "create_item",
+    "arguments": "{\"kind\":\"event\",\"title\":\"영화\",\"when\":{\"durationDays\":null,\"end\":{\"day\":9,\"month\":12,\"weekday\":\"화\"},\"evidence\":\"12월 9일 오후 6시 반\",\"start\":{\"day\":9,\"month\":12,\"weekday\":\"화\"}}}"
+   }
+  ]
+ ],
+ "142": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c76_0",
+    "name": "create_item",
+    "arguments": "{\"kind\":\"event\",\"title\":\"야근\",\"when\":{\"durationDays\":7,\"end\":{\"week\":1,\"weekday\":\"일\"},\"evidence\":\"다음 주 내내\",\"start\":{\"week\":1,\"weekday\":\"월\"}}}"
+   }
+  ]
+ ],
+ "144": [
+  [
+   {
+    "type": "message",
+    "role": "assistant",
+    "content": [
+     {
+      "type": "output_text",
+      "text": "포스터 제출을 완료했나요? 제목이나 추가 정보를 알려주시면 확인해 드릴 수 있습니다."
+     }
+    ]
+   }
+  ]
+ ],
+ "146": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c78_0",
+    "name": "list_items",
+    "arguments": "{\"kind\":\"event\",\"from\":\"2026-11-01\",\"status\":\"any\"}"
+   }
+  ],
+  [
+   {
+    "type": "message",
+    "role": "assistant",
+    "content": [
+     {
+      "type": "output_text",
+      "text": "이번 달 일정은 다음과 같아요:\n\n- **낭독회** (12월 2일 15:00, 진행 전)"
+     }
+    ]
+   }
+  ]
+ ],
+ "148": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c80_0",
+    "name": "search_documents",
+    "arguments": "{\"terms\":[\"회의록\"]}"
+   }
+  ],
+  [
+   {
+    "type": "function_call",
+    "call_id": "c81_0",
+    "name": "create_document",
+    "arguments": "{\"title\":\"회의록_복사본\"}"
+   }
+  ]
+ ],
+ "150": [
+  [
+   {
+    "type": "function_call",
+    "call_id": "c82_0",
+    "name": "create_item",
+    "arguments": "{\"kind\":\"event\",\"title\":\"워크숍\",\"when\":{\"durationDays\":1,\"end\":{\"week\":1,\"weekday\":\"화\"},\"evidence\":\"내일 하루 종일\",\"start\":{\"week\":1,\"weekday\":\"월\"}}}"
+   }
+  ]
+ ]
+}

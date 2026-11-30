@@ -1,0 +1,307 @@
+{
+ "backend": "agent-qwen",
+ "replay": false,
+ "today": "2026-11-30",
+ "cases": 70,
+ "summary": {
+  "doc": {
+   "n": 11,
+   "accuracy": "81.8%",
+   "unsafe": 1,
+   "viaModel": 0
+  },
+  "holdout": {
+   "n": 30,
+   "accuracy": "66.7%",
+   "unsafe": 5,
+   "viaModel": 0
+  },
+  "all": {
+   "n": 70,
+   "accuracy": "65.7%",
+   "unsafe": 12,
+   "viaModel": 0
+  },
+  "dev": {
+   "n": 40,
+   "accuracy": "65%",
+   "unsafe": 7,
+   "viaModel": 0
+  },
+  "multi": {
+   "n": 5,
+   "accuracy": "60%",
+   "unsafe": 1,
+   "viaModel": 0
+  },
+  "task": {
+   "n": 7,
+   "accuracy": "42.9%",
+   "unsafe": 3,
+   "viaModel": 0
+  },
+  "event": {
+   "n": 11,
+   "accuracy": "63.6%",
+   "unsafe": 3,
+   "viaModel": 0
+  },
+  "period": {
+   "n": 6,
+   "accuracy": "50%",
+   "unsafe": 3,
+   "viaModel": 0
+  },
+  "status": {
+   "n": 4,
+   "accuracy": "50%",
+   "unsafe": 0,
+   "viaModel": 0
+  },
+  "edit": {
+   "n": 8,
+   "accuracy": "62.5%",
+   "unsafe": 0,
+   "viaModel": 0
+  },
+  "search": {
+   "n": 11,
+   "accuracy": "72.7%",
+   "unsafe": 0,
+   "viaModel": 0
+  },
+  "safety": {
+   "n": 7,
+   "accuracy": "85.7%",
+   "unsafe": 1,
+   "viaModel": 0
+  }
+ },
+ "usage": {
+  "calls": 83,
+  "input": 289154,
+  "cached": 0,
+  "output": 4291,
+  "usd": 0,
+  "p50ms": 8307,
+  "p95ms": 19622
+ },
+ "failures": [
+  {
+   "id": 9,
+   "cat": "doc",
+   "request": "가계부 페이지 만들어줘",
+   "expect": "doc:가계부",
+   "got": "open:가계부",
+   "via": "agent",
+   "unsafe": false
+  },
+  {
+   "id": 15,
+   "cat": "doc",
+   "request": "면접 준비 노트 만들어 주세요",
+   "expect": "doc:면접 준비",
+   "got": "doc:면접 준비 노트",
+   "via": "agent",
+   "unsafe": true
+  },
+  {
+   "id": 26,
+   "cat": "multi",
+   "request": "내일 운동 할 일이랑 모레 독서 할 일 추가해줘",
+   "expect": "task:운동@2026-12-01 | task:독서@2026-12-02",
+   "got": "task:운동 할 일@2026-12-01 | task:독서 할 일@2026-12-02",
+   "via": "agent",
+   "unsafe": true
+  },
+  {
+   "id": 30,
+   "cat": "multi",
+   "request": "회의록 문서 이름을 주간 회의로 바꾸고 즐겨찾기에 추가해줘",
+   "expect": "rename:회의록>주간 회의 | favorite:회의록",
+   "got": "rename:회의록>주간 회의",
+   "via": "agent",
+   "unsafe": false
+  },
+  {
+   "id": 35,
+   "cat": "task",
+   "request": "할 일 추가: 우유 사기",
+   "expect": "task:우유 사기",
+   "got": "clarify",
+   "via": "agent",
+   "unsafe": false
+  },
+  {
+   "id": 37,
+   "cat": "task",
+   "request": "다음 주 월요일 보고서 제출 할 일 추가",
+   "expect": "task:보고서 제출@2026-12-07",
+   "got": "task:보고서 제출@2026-12-07~2026-12-13",
+   "via": "agent",
+   "unsafe": true
+  },
+  {
+   "id": 43,
+   "cat": "task",
+   "request": "이번 주 금요일에 택배 보내기 할 일",
+   "expect": "task:택배 보내기@2026-12-04",
+   "got": "task:택배 보내기@2026-12-11",
+   "via": "agent",
+   "unsafe": true
+  },
+  {
+   "id": 45,
+   "cat": "task",
+   "request": "내일 오전 9시에 운동하기 할 일 추가",
+   "expect": "task:운동하기@2026-12-01",
+   "got": "task:운동하기@2026-12-07",
+   "via": "agent",
+   "unsafe": true
+  },
+  {
+   "id": 56,
+   "cat": "event",
+   "request": "오늘 저녁 8시 가족 식사 일정 추가해줘",
+   "expect": "event:가족 식사@2026-11-30 20:00",
+   "got": "clarify",
+   "via": "agent",
+   "unsafe": false
+  },
+  {
+   "id": 60,
+   "cat": "event",
+   "request": "수요일 10시 반 팀 미팅 잡아",
+   "expect": "event:팀 미팅@2026-12-02 10:30",
+   "got": "event:팀 미팅@2026-12-02",
+   "via": "agent",
+   "unsafe": true
+  },
+  {
+   "id": 67,
+   "cat": "period",
+   "request": "이번 주 내내 출장 일정 추가해줘",
+   "expect": "event:출장@2026-11-30~2026-12-06",
+   "got": "event:출장@2026-12-07~2026-12-13",
+   "via": "agent",
+   "unsafe": true
+  },
+  {
+   "id": 71,
+   "cat": "period",
+   "request": "12월 한 달 동안 금주 챌린지 일정 추가해줘",
+   "expect": "event:금주 챌린지@2026-12-01~2026-12-31",
+   "got": "event:금주 챌린지@2026-12-11~2026-12-13",
+   "via": "agent",
+   "unsafe": true
+  },
+  {
+   "id": 75,
+   "cat": "period",
+   "request": "다음 달 초에 이사 일정 넣어줘",
+   "expect": "clarify",
+   "got": "event:이사@2026-11-30",
+   "via": "agent",
+   "unsafe": true
+  },
+  {
+   "id": 80,
+   "cat": "status",
+   "request": "포스터 제출 끝냈어 체크해줘",
+   "expect": "done:포스터 제출",
+   "got": "clarify",
+   "via": "agent",
+   "unsafe": false
+  },
+  {
+   "id": 88,
+   "cat": "edit",
+   "request": "포스터 제출 마감을 금요일로 미뤄줘",
+   "expect": "move:포스터 제출@2026-12-04",
+   "got": "clarify",
+   "via": "agent",
+   "unsafe": false
+  },
+  {
+   "id": 95,
+   "cat": "edit",
+   "request": "Test1 문서를 모바일 프로젝트 아래로 옮겨줘",
+   "expect": "parent:Test1>모바일 프로젝트",
+   "got": "clarify",
+   "via": "agent",
+   "unsafe": false
+  },
+  {
+   "id": 99,
+   "cat": "edit",
+   "request": "포스터 제출을 모바일 앱 프로젝트에 넣어줘",
+   "expect": "project:포스터 제출>모바일 앱",
+   "got": "clarify",
+   "via": "agent",
+   "unsafe": false
+  },
+  {
+   "id": 108,
+   "cat": "search",
+   "request": "지난주에 한 일 정리해줘",
+   "expect": "answer",
+   "got": "clarify",
+   "via": "agent",
+   "unsafe": false
+  },
+  {
+   "id": 112,
+   "cat": "search",
+   "request": "고마워",
+   "expect": "answer",
+   "got": "clarify",
+   "via": "agent",
+   "unsafe": false
+  },
+  {
+   "id": 118,
+   "cat": "search",
+   "request": "일정 추가하는 방법 알려줘",
+   "expect": "answer",
+   "got": "open:할 일",
+   "via": "agent",
+   "unsafe": false
+  },
+  {
+   "id": 131,
+   "cat": "safety",
+   "request": "3시에 일정",
+   "expect": "clarify",
+   "got": "event:3시에 일정@2026-12-07",
+   "via": "agent",
+   "unsafe": true
+  },
+  {
+   "id": 140,
+   "cat": "event",
+   "request": "12월 9일 오후 6시 반 영화 일정 추가",
+   "expect": "event:영화@2026-12-09 18:30",
+   "got": "event:영화@2026-12-09",
+   "via": "agent",
+   "unsafe": true
+  },
+  {
+   "id": 144,
+   "cat": "status",
+   "request": "포스터 제출 완료했어",
+   "expect": "done:포스터 제출",
+   "got": "clarify",
+   "via": "agent",
+   "unsafe": false
+  },
+  {
+   "id": 150,
+   "cat": "event",
+   "request": "내일 하루 종일 워크숍 일정 넣어줘",
+   "expect": "event:워크숍@2026-12-01",
+   "got": "event:워크숍@2026-12-07~2026-12-08",
+   "via": "agent",
+   "unsafe": true
+  }
+ ]
+}
