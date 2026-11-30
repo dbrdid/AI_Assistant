@@ -344,15 +344,28 @@ export default function QuickInputScreen({ navigation, route }) {
       </View>
     </>
   );
+  // 항목을 누르면 그 화면으로 연다. 연결은 길게 눌러 끌기, 또는 화면 읽기 프로그램의 '연결할 항목으로 선택' 동작으로 한다.
+  const openRow = row => {
+    if (row.kind === 'memo') navigation.navigate(ROUTES.MemoEdit, { memoId: row.id });
+    else if (row.kind === 'task' || row.kind === 'event') navigation.navigate(ROUTES.TaskEdit, { taskId: row.id });
+    else if (row.kind === 'file') navigation.navigate(ROUTES.Files, { focusId: row.id });
+  };
   const sourceRow = (row, nested = false) => {
     const selected = picked && itemKey(picked) === itemKey(row);
     const canMove = canLink && projects.length > 0 && canMoveFrom(projects.find(project => project.id === row.projectId));
-    if (!canMove) return <View key={itemKey(row)} style={[styles.row, nested && styles.childRow]}>{linkRowContent(row)}</View>;
+    // 연결 대상을 고른 상태에서 다른 항목을 누르면 그 항목으로 바꿔 고른다(기존 누르기 연결 흐름 유지)
+    const onPress = () => (picked && canMove ? chooseLinkSource(row) : row.kind === 'draft' ? chooseLinkSource(row) : openRow(row));
+    if (!canMove) return (
+      <Pressable key={itemKey(row)} accessibilityRole="button" accessibilityLabel={`${row.title}, 열기`} disabled={row.kind === 'draft'}
+        onPress={() => openRow(row)} style={[styles.row, nested && styles.childRow]}>{linkRowContent(row)}</Pressable>
+    );
     return (
       <Pressable key={itemKey(row)} accessibilityRole="button" accessibilityState={{ selected: Boolean(selected) }}
         accessibilityLabel={row.title}
-        accessibilityHint={nested ? '길게 눌러 프로젝트 밖으로 끌어 놓으면 연결이 해제돼요' : '길게 눌러 프로젝트로 끌거나, 항목을 누른 뒤 프로젝트를 선택하세요'}
-        onPress={() => chooseLinkSource(row)} onLongPress={event => beginLinkDrag(row, event)} delayLongPress={LINK_HOLD_MS}
+        accessibilityActions={[{ name: 'link', label: '프로젝트에 연결할 항목으로 선택' }]}
+        onAccessibilityAction={event => { if (event.nativeEvent.actionName === 'link') chooseLinkSource(row); }}
+        accessibilityHint={nested ? '누르면 열고, 길게 눌러 프로젝트 밖으로 끌어 놓으면 연결이 해제돼요' : '누르면 열고, 길게 눌러 프로젝트로 끌면 연결돼요'}
+        onPress={onPress} onLongPress={event => beginLinkDrag(row, event)} delayLongPress={LINK_HOLD_MS}
         style={[styles.row, nested && styles.childRow, selected && styles.rowOn]}>
         {linkRowContent(row)}
       </Pressable>
@@ -560,23 +573,15 @@ export default function QuickInputScreen({ navigation, route }) {
             <View style={styles.filterBar}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityState={{ selected: filter === 'all' }}
-                onPress={() => { setPicked(null); setFilter('all'); setFilterMenuOpen(false); setCreateMenuOpen(false); }}
-                style={styles.chip}
-              >
-                <Text style={[styles.chipText, filter === 'all' && { color: colors.ink, fontWeight: '700' }]}>전체</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`항목 종류 선택, 현재 ${activeCategory ? activeCategory.label : '선택 안 함'}`}
-                accessibilityState={{ expanded: filterMenuOpen, selected: Boolean(activeCategory) }}
+                accessibilityLabel={`항목 종류 선택, 현재 ${activeCategory ? activeCategory.label : '전체'}`}
+                accessibilityState={{ expanded: filterMenuOpen }}
                 onPress={() => { setCreateMenuOpen(false); setFilterMenuOpen(open => !open); }}
                 style={styles.categoryTrigger}
               >
-                <Text style={[styles.chipText, activeCategory && { color: colors.ink, fontWeight: '700' }]}>
-                  {activeCategory ? activeCategory.label : '종류'}
+                <Text style={[styles.chipText, { color: colors.ink, fontWeight: '700' }]}>
+                  {activeCategory ? activeCategory.label : '전체'}
                 </Text>
-                <Icon name={filterMenuOpen ? 'chevronUp' : 'chevronDown'} size={14} color={activeCategory ? colors.ink : colors.muted} />
+                <Icon name={filterMenuOpen ? 'chevronUp' : 'chevronDown'} size={14} color={colors.ink} />
               </Pressable>
               {canLink && (
                 <Pressable
@@ -593,7 +598,7 @@ export default function QuickInputScreen({ navigation, route }) {
             </View>
             {filterMenuOpen && (
               <View style={styles.categoryList}>
-                {CATEGORY_FILTERS.map((f, index) => {
+                {FILTERS.map((f, index) => {
                   const selected = filter === f.id;
                   return (
                     <Pressable
@@ -611,7 +616,7 @@ export default function QuickInputScreen({ navigation, route }) {
                         pressed && { opacity: 0.68 },
                       ]}
                     >
-                      <Icon name={LINK_ICONS[f.id]} size={15} color={selected ? colors.ink : colors.muted} />
+                      <Icon name={LINK_ICONS[f.id] ?? 'list'} size={15} color={selected ? colors.ink : colors.muted} />
                       <Text style={[styles.categoryRowText, selected && styles.categoryRowTextOn]}>{f.label}</Text>
                       {selected && <Icon name="check" size={15} color={colors.ink} />}
                     </Pressable>
@@ -686,9 +691,8 @@ export default function QuickInputScreen({ navigation, route }) {
                   if (view) projectTargets.current.set(project.id, view);
                   else projectTargets.current.delete(project.id);
                 }} collapsable={false}>
-                  <Pressable accessibilityRole="button" accessibilityLabel={`${project.title}, 연결할 프로젝트`}
-                    accessibilityState={{ disabled: !picked }} disabled={!picked}
-                    onPress={() => changeProjectLink(picked, project.id, true)}
+                  <Pressable accessibilityRole="button" accessibilityLabel={picked ? `${project.title}, 연결할 프로젝트` : `${project.title}, 열기`}
+                    onPress={() => (picked ? changeProjectLink(picked, project.id, true) : navigation.navigate(ROUTES.ProjectDetail, { projectId: project.id }))}
                     style={[styles.row, hoveredTarget === project.id && styles.rowOn]}>
                     <Icon name="folder" size={18} color={colors.muted} />
                     <Text numberOfLines={1} style={styles.rowTitle}>{project.title}</Text>

@@ -23,7 +23,7 @@ import { enterSpace, useSpaceInfo, useWorkspaces, switchWorkspace } from '../../
 import ConfirmDialog from '../../shared/components/ConfirmDialog';
 import { useProposalActions } from '../proposal/useProposalActions';
 import { ROUTES, SPACE_TOOLS, TABS } from '../../navigation/routes';
-import { documentSubtitle, duplicateTitleSet, filterDocuments } from './model.mjs';
+import { documentSubtitle, duplicateTitleSet, filterDocuments, reverseSiblings } from './model.mjs';
 import { readMemoBlocks } from '../memo/utils/memoBlocks.mjs';
 import { readMemoReference } from '../memo/utils/memoReferences.mjs';
 import { palette as c, styles as s } from './theme';
@@ -260,6 +260,9 @@ export default function WorkspaceScreen({
   const [query, setQuery] = useState('');
   const [collapsed, setCollapsed] = useState(new Set());
   const [filter, setFilter] = useState(favoritesOnly ? 'favorites' : 'all');
+  // 이미 고른 필터를 다시 누르면 순서를 뒤집는다(형제끼리, 계층 유지)
+  const [reversed, setReversed] = useState(false);
+  const pickFilter = key => (filter === key ? setReversed(value => !value) : setFilter(key));
   const [reviewTab, setReviewTab] = useState('pending');
   const [error, setError] = useState('');
   const current = spaces.current;
@@ -288,7 +291,7 @@ export default function WorkspaceScreen({
     memoId: memo.id
   });
   const parentOf = new Map(documents.map(document => [document.id, document.parentId]));
-  const list = filterDocuments(documents, {
+  const listed = filterDocuments(documents, {
     query,
     favoritesOnly: filter === 'favorites'
   }).filter(document => {
@@ -302,6 +305,7 @@ export default function WorkspaceScreen({
     }
     return true;
   });
+  const list = reversed ? reverseSiblings(listed) : listed;
   const title = mode === 'documents' ? '문서' : mode === 'relations' ? '문서 관계' : mode === 'review' ? '작업 검토' : '작업 공간';
   const requestSearch = route?.params?.search === true;
   const selectedTab = { home: ROUTES.Home, documents: ROUTES.Memos, relations: ROUTES.Relations, review: ROUTES.Proposals }[mode];
@@ -343,7 +347,7 @@ export default function WorkspaceScreen({
   if (mode === 'documents') {
     content = <FlatList showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} data={list} keyExtractor={memo => memo.id} contentContainerStyle={s.page} keyboardShouldPersistTaps="handled" ListHeaderComponent={<>{intro}<View style={s.search}><Icon name="search" size={17} color={c.muted} /><TextInput autoFocus={requestSearch} accessibilityLabel="문서 검색" placeholder="제목이나 내용으로 검색" placeholderTextColor={c.subtle} value={query} onChangeText={setQuery} style={s.searchInput} />{query ? <IconButton name="x" label="검색어 지우기" onPress={() => setQuery('')} /> : null}</View><View style={[s.filters, { alignItems: 'center' }]}>{[['all', '모든 문서'], ['favorites', '즐겨찾기']].map(([key, label]) => <Pressable key={key} accessibilityRole="tab" accessibilityState={{
           selected: filter === key
-        }} onPress={() => setFilter(key)} style={[s.filter, filter === key && s.filterOn]}><Text style={[s.filterText, filter === key && s.filterTextOn]}>{label}</Text></Pressable>)}{embedded && canEdit && <><View style={{ flex: 1 }} /><Pressable accessibilityRole="button" accessibilityLabel="새 문서 작성" onPress={() => go(ROUTES.MemoEdit)} hitSlop={6} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, paddingHorizontal: 4 }, pressed && { opacity: .6 }]}><Icon name="plus" size={14} color={c.muted} /><Text style={s.filterText}>추가</Text></Pressable></>}</View></>} renderItem={({
+        }} accessibilityHint={filter === key ? '다시 누르면 순서를 반대로 바꿉니다' : undefined} onPress={() => pickFilter(key)} style={[s.filter, filter === key && s.filterOn, { flexDirection: 'row', alignItems: 'center', gap: 3 }]}><Text style={[s.filterText, filter === key && s.filterTextOn]}>{label}</Text>{filter === key && <Icon name={reversed ? 'chevronUp' : 'chevronDown'} size={12} color={c.ink} />}</Pressable>)}{embedded && canEdit && <><View style={{ flex: 1 }} /><Pressable accessibilityRole="button" accessibilityLabel="새 문서 작성" onPress={() => go(ROUTES.MemoEdit)} hitSlop={6} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, paddingHorizontal: 4 }, pressed && { opacity: .6 }]}><Icon name="plus" size={14} color={c.muted} /><Text style={s.filterText}>추가</Text></Pressable></>}</View></>} renderItem={({
       item
     }) => <DocumentRow memo={item} compact={!query} duplicate={duplicateTitles.has(memoTitle(item))} onMore={onMore} onPress={() => open(item)} hasChildren={parentIds.has(item.id)} collapsed={collapsed.has(item.id)} onToggle={() => setCollapsed(previous => {
       const next = new Set(previous);
