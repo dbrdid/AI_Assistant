@@ -61,7 +61,8 @@ function measureDragArea(view, measured) {
   view?.measure((_, __, width, height, x, y) => measured({ x, y, width, height }));
 }
 
-export default function QuickInputScreen({ navigation, route }) {
+// linkOnly: 홈 개요에서 입력 칸 없이 항목 목록과 아래 프로젝트 패널(위로 밀어 올리기, 끌어 놓아 연결)만 쓴다. header는 목록 위에 그린다.
+export default function QuickInputScreen({ navigation, route, linkOnly = false, header = null }) {
   const tasks = useTasks();
   const projects = useProjects();
   const memos = useMemos();
@@ -206,9 +207,9 @@ export default function QuickInputScreen({ navigation, route }) {
     sub: file.kind || '',
     available: true,
   }));
-  const hasDraft = tab === 'memo'
+  const hasDraft = !linkOnly && tab === 'memo'
     ? (title.trim().length > 0 || body.trim().length > 0)
-    : staged.some(s => s.status === 'ready');
+    : !linkOnly && staged.some(s => s.status === 'ready');
   const draft = tab === 'memo'
     ? { id: 'draft', kind: 'draft', category: 'memo', title: title.trim() || body.trim().split('\n')[0].slice(0, 60) || '작성 중인 메모' }
     : { id: 'draft', kind: 'draft', category: 'file', title: '선택한 파일' };
@@ -487,8 +488,8 @@ export default function QuickInputScreen({ navigation, route }) {
       onTouchMove={Platform.OS !== 'web' ? moveLinkDrag : undefined}
       onTouchEnd={Platform.OS !== 'web' ? endLinkDrag : undefined}
       onTouchCancel={() => endLinkDrag()}>
-      {!embedded && <ScreenHeader title="빠른 입력" onBack={navigation.goBack} />}
-      <View style={styles.tabs}>
+      {!embedded && !linkOnly && <ScreenHeader title="빠른 입력" onBack={navigation.goBack} />}
+      {!linkOnly && <View style={styles.tabs}>
         {[{ id: 'memo', label: '메모' }, { id: 'file', label: '사진과 문서' }].map((t) => (
           <Pressable key={t.id} accessibilityRole="tab" accessibilityState={{ selected: tab === t.id }} onPress={() => changeTab(t.id)} style={[styles.tab, tab === t.id && styles.tabOn]}>
             <Text style={[styles.tabText, tab === t.id && { color: colors.ink, fontWeight: '700' }]}>{t.label}</Text>
@@ -499,13 +500,13 @@ export default function QuickInputScreen({ navigation, route }) {
             <BarAction label="저장" onPress={onSave} style={!canSave ? { opacity: 0.45 } : undefined} />
           </View>
         )}
-      </View>
+      </View>}
 
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}
         onLayout={event => setAvailableHeight(Math.floor(event.nativeEvent.layout.height))}>
         <View ref={sourceViewport} collapsable={false} style={styles.sourceViewport}>
           <ScrollView scrollEnabled={!dragging} showsVerticalScrollIndicator={false} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          {tab === 'memo' ? (
+          {linkOnly ? header : tab === 'memo' ? (
             <>
               <TextInput
                 accessibilityLabel="메모 제목"
@@ -578,10 +579,10 @@ export default function QuickInputScreen({ navigation, route }) {
                 onPress={() => { setCreateMenuOpen(false); setFilterMenuOpen(open => !open); }}
                 style={styles.categoryTrigger}
               >
-                <Text style={[styles.chipText, { color: colors.ink, fontWeight: '700' }]}>
+                <Text style={styles.categoryLabel}>
                   {activeCategory ? activeCategory.label : '전체'}
                 </Text>
-                <Icon name={filterMenuOpen ? 'chevronUp' : 'chevronDown'} size={14} color={colors.ink} />
+                <Icon name={filterMenuOpen ? 'chevronUp' : 'chevronDown'} size={12} color={colors.subtle} />
               </Pressable>
               {canLink && (
                 <Pressable
@@ -704,7 +705,7 @@ export default function QuickInputScreen({ navigation, route }) {
           </ScrollView>
         </View>
         {/* 하단 줄: 홈 개요 도크와 같은 자리. 왼쪽 상태, 오른쪽 저장 */}
-        {!embedded && <BottomBar style={{ justifyContent: 'space-between' }}>
+        {!embedded && !linkOnly && <BottomBar style={{ justifyContent: 'space-between' }}>
           <Text style={[styles.counter, tab === 'memo' && body.length >= MAX_LEN && { color: colors.coral }]}>
             {tab === 'memo' ? (body.length >= MAX_LEN * 0.9 ? `${body.length}/${MAX_LEN}` : '') : readyCount > 0 ? `${readyCount}개 선택` : ''}
           </Text>
@@ -752,7 +753,9 @@ const styles = StyleSheet.create({
   chip: { minHeight: 40, justifyContent: 'center' },
   chipOn: {},
   chipText: { fontSize: 13, color: colors.muted },
-  categoryTrigger: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 40, paddingHorizontal: 10, borderRadius: radius.sm, backgroundColor: colors.card },
+  // 홈 개요의 섹션 제목(개인 문서 ⌄)과 같은 모양: 배경 없는 작은 글자 + 꺾쇠
+  categoryTrigger: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44 },
+  categoryLabel: { fontSize: 12, color: colors.muted },
   quickAddBtn: { marginLeft: 'auto', width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   categoryList: { backgroundColor: colors.card, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, paddingHorizontal: 12, overflow: 'hidden' },
   categoryRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 42 },
