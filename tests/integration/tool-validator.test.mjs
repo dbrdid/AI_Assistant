@@ -83,3 +83,15 @@ test('근거 구절을 프로그램이 읽을 수 있으면 AI의 뜻보다 우�
   assert.deepEqual([missing.code, missing.recoverable], ['TIME_MISSING', true]);
   assert.equal(v('내일 오후 6시 반 영화 일정 추가', call('내일', d({ offsetDays: 1 }), null, { title: '영화', timeEvidence: '오후 6시 반' })).ok, true);
 });
+
+test('한국어가 아닌 요청은 AI의 도구 선택을 따르되 질문·부정·근거 없는 값은 막는다', () => {
+  const d = (o = {}) => ({ offsetDays: null, week: null, weekday: null, month: null, day: null, year: null, ...o });
+  const event = (request, extra = {}) => check(request, 'create_item', { kind: 'event', title: 'REA meeting',
+    when: { evidence: 'tomorrow', start: d({ offsetDays: 1 }), end: null, durationDays: null }, timeEvidence: '3pm', start: '15:00', ...extra });
+  assert.equal(check('Create a document named REA Test', 'create_document', { title: 'REA Test' }).ok, true);
+  assert.equal(event('Add an event called REA meeting tomorrow at 3pm').ok, true);
+  assert.equal(check('Do I have a document named REA Test?', 'create_document', { title: 'REA Test' }).code, 'NO_WRITE_INTENT');
+  assert.equal(check("Don't create a document named REA Test", 'create_document', { title: 'REA Test' }).code, 'NO_WRITE_INTENT');
+  assert.equal(check('Create a document named REA Test', 'create_document', { title: 'Secret plan' }).code, 'UNGROUNDED_VALUE');
+  assert.equal(event('Add an event called REA meeting tomorrow', { timeEvidence: null, start: '10:00' }).code, 'UNGROUNDED_TIME');
+});

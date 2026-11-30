@@ -9,7 +9,9 @@ import { VAGUE_DATE, computeWhen, readDateEvidence, readTimeEvidence } from './t
 const WRITE_INTENT = /만들|추가|생성|등록|넣|잡|적어|써|작성|기록|바꿔|바꾸|변경|수정|고쳐|삭제|지워|지우|없애|빼|완료|끝냈|끝났|했어|다\s*했|체크|취소|미완료|옮겨|옮기|미뤄|당겨|열어|보여|설정|연결|즐겨찾기|이름/;
 const NEGATED = /(?:하지|말고|지우지|추가하지|처리하지|만들지|삭제하지)\s*(?:마|말|않)|말고\s|그대로\s*둬/;
 const DELEGATED = /정리해|요약해|작성해|만들어\s*서|써\s*서|자연스럽게|알아서|추천|채워|초안|계획\s*세워/;
-const REFERS_BACK = /(?:^|\s)(?:그|이|저)(?:거|것|걸)|아까|방금/;
+const EN_NEGATED = /\b(?:don'?t|do not|never|stop|cancel that)\b/i;
+const EN_QUESTION = /^\s*(?:what|when|where|which|who|why|how|is|are|was|were|do|does|did|have|has)\b/i;
+const REFERS_BACK =/(?:^|\s)(?:그|이|저)(?:거|것|걸)|아까|방금/;
 const DATED = ['create_item', 'reschedule_item'];
 
 /**
@@ -51,8 +53,11 @@ export function validateToolCall(call, { request, memos = [], tasks = [], projec
   };
 
   // 의도: 변경은 사용자가 변경을 요청했을 때만 (질문·부정·문서 본문 지시로는 안 됨). "…할 일", "…일정"으로 끝나는 짧은 요청은 만들기.
-  const intent = WRITE_INTENT.test(request) || /(?:할\s*일|일정|문서)\s*[.!]?\s*$/.test(request);
-  if (!intent || NEGATED.test(request)) return fail('NO_WRITE_INTENT', '변경을 요청한 것인지 확인해 주세요.');
+  // 한국어가 아닌 요청은 AI가 변경 도구를 고른 판단을 따르고, 질문·부정만 막는다(대상·값은 아래 근거 검사가 막는다).
+  const intent = /[가-힣]/.test(request)
+    ? (WRITE_INTENT.test(request) || /(?:할\s*일|일정|문서)\s*[.!]?\s*$/.test(request)) && !NEGATED.test(request)
+    : !EN_NEGATED.test(request) && !EN_QUESTION.test(request);
+  if (!intent) return fail('NO_WRITE_INTENT', '변경을 요청한 것인지 확인해 주세요.');
 
   // 대상: 현재 공간에 이름 그대로 하나
   const items = kind => tasks.filter(t => !kind || t.kind === kind);
