@@ -489,9 +489,10 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
       <View style={styles.flex}>
         <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]} onLayout={(e) => setHeaderBottom(e.nativeEvent.layout.y + e.nativeEvent.layout.height)}>
           <View pointerEvents="none" style={[styles.headerTitleWrap, { top: insets.top + spacing.sm }]}>
-            <Text style={styles.headerTitle} numberOfLines={1} accessibilityRole="header">
-              {(messages.length > 0 && chats.find((c) => c.id === chatId)?.title) || 'AI 채팅'}
-            </Text>
+            {/* 제목이 없는 새 대화는 글자 대신 Atria AI 책 아이콘을 머리글에 둔다(화면 읽기 프로그램에는 'AI 채팅') */}
+            {(messages.length > 0 && chats.find((c) => c.id === chatId)?.title)
+              ? <Text style={styles.headerTitle} numberOfLines={1} accessibilityRole="header">{chats.find((c) => c.id === chatId).title}</Text>
+              : <View accessible accessibilityRole="header" accessibilityLabel="AI 채팅"><AtriaBook size={24} busy={status !== 'idle'} label="AI 채팅" /></View>}
           </View>
           {lead.hidden ? <View style={{ width: 40 }} /> : <CircleButton icon="chevronLeft" label="뒤로 가기" onPress={lead.onPress} />}
           <View style={styles.headerRight}>
@@ -531,8 +532,6 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
 
         {messages.length === 0 ? (
           <View style={styles.empty}>
-            <AtriaBook size={40} busy={status !== 'idle'} />
-            <Text style={styles.emptyTitle}>Atria AI</Text>
             <OnceTip style={{ marginTop: 16, marginHorizontal: 24 }} tips={[{ id: 'ai-chat', text: '앱 안의 문서, 일정, 할 일에서 찾아 답해요. 무언가를 만들거나 바꾸는 작업은 확인하고 승인한 뒤에만 적용돼요.' }]} />
           </View>
         ) : (
@@ -691,7 +690,6 @@ const styles = StyleSheet.create({
   banner: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginHorizontal: spacing.lg, marginBottom: spacing.sm, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.md, backgroundColor: colors.mintSoft },
   bannerText: { flex: 1, fontSize: font.caption + 1, color: colors.ink },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl, gap: spacing.sm },
-  emptyTitle: { fontSize: 15, color: colors.muted, marginTop: spacing.sm },
   list: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.lg, gap: spacing.lg },
   dayDivider: { alignSelf: 'center', fontSize: font.caption, color: colors.muted },
   pendingBar: { flexGrow: 0, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.cream },
