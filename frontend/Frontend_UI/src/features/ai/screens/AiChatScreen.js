@@ -113,6 +113,14 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
   const dirty = useRef(false);
   const extractAbort = useRef(null);
   const requestRef = useRef(null);
+  // 하단 가운데 AI에서 들어오면 커지는 애니메이션 덮개가 걷힌 뒤 입력창에 포커스를 줘 키보드를 연다
+  const inputRef = useRef(null);
+  const fromDock = Boolean(navRoute?.params?.fromDock);
+  useEffect(() => {
+    if (!fromDock) return undefined;
+    const timer = setTimeout(() => inputRef.current?.focus(), 200);
+    return () => clearTimeout(timer);
+  }, [fromDock]);
   const actionSaves = useRef(new Set());
   const titled = useRef(new Set());
   const nextId = useCallback(() => randomUUID(), []);
@@ -584,6 +592,7 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
       <View style={[styles.inputArea, { paddingBottom: keyboardUp ? spacing.xs : insets.bottom + spacing.xs }]}>
         <View style={styles.inputBox}>
           <TextInput
+            ref={inputRef}
             style={styles.input}
             value={input}
             onChangeText={setInput}

@@ -343,7 +343,7 @@ export default function WorkspaceScreen({
       case 'project': return go(ROUTES.ProjectEdit);
     }
   }
-  const askDock = note.recording ? note.bar : <SearchDock docs={searchDocs} tasks={allTasks} projects={allProjects} files={[...files, ...cloudFiles]} spaceNames={spaceNames} bottomInset={insets.bottom} onOpen={id => go(ROUTES.MemoEdit, { memoId: id })} onOpenEntity={openSearchEntity} onAskAI={prompt => go(ROUTES.AiChat, prompt ? { initialPrompt: prompt } : undefined)} onAskInline={askInline}
+  const askDock = note.recording ? note.bar : <SearchDock docs={searchDocs} tasks={allTasks} projects={allProjects} files={[...files, ...cloudFiles]} spaceNames={spaceNames} bottomInset={insets.bottom} onOpen={id => go(ROUTES.MemoEdit, { memoId: id })} onOpenEntity={openSearchEntity} onAskAI={(prompt, extra) => go(ROUTES.AiChat, prompt || extra ? { ...(prompt && { initialPrompt: prompt }), ...extra } : undefined)} onAskInline={askInline}
     onAction={handleDockAction} onOverlayChange={setDockOverlay} />;
   // 검색 화면의 AI: 답은 그 자리에, 화면 이동은 바로, 확인이 필요한 변경은 AI 채팅의 확인 카드로 이어 준다
   async function askInline(text, signal) {
