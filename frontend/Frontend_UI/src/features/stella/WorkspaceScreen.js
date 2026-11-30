@@ -107,6 +107,17 @@ function documentIcon(memo) {
   return memo.photos?.length ? 'paperclip' : 'pencil';
 }
 
+// 개요의 프로젝트·항목 줄: 문서 줄과 같은 모양, 누르면 그 화면으로
+function ItemRow({ icon, title, sub, onPress, depth = 0 }) {
+  return <Pressable accessibilityRole="button" accessibilityLabel={sub ? `${title}, ${sub}` : title} onPress={onPress}
+    style={({ pressed }) => [s.row, { alignItems: 'center', paddingVertical: 0, gap: 8, minHeight: 44, paddingLeft: depth * 12, opacity: pressed ? .6 : 1 }]}>
+    <Icon name={icon} size={18} color={c.muted} />
+    <Text style={[s.rowTitle, { flex: 1 }]} numberOfLines={1}>{title}</Text>
+    {!!sub && <Text style={s.meta} numberOfLines={1}>{sub}</Text>}
+  </Pressable>;
+}
+const shortDay = date => date ? `${Number(date.slice(5, 7))}월 ${Number(date.slice(8, 10))}일` : '';
+
 function DocumentRow({ memo, onPress, hasChildren, collapsed, onToggle, onMore, compact = false, duplicate = false }) {
   const title = memoTitle(memo);
   const [showEmpty, setShowEmpty] = useState(false);
@@ -391,6 +402,28 @@ export default function WorkspaceScreen({
         {memos.some(memo => memo.favorite) && <HomeSection title="즐겨찾기">
           {memos.filter(memo => memo.favorite).slice(0, 5).map(memo => <DocumentRow key={memo.id} memo={memo} compact duplicate={duplicateTitles.has(memoTitle(memo))} onMore={onMore} onPress={() => open(memo)} />)}
           {memos.filter(memo => memo.favorite).length > 5 && <Pressable accessibilityRole="button" style={s.link} onPress={() => go(ROUTES.Favorites)}><Text style={s.linkText}>모두 보기</Text></Pressable>}
+        </HomeSection>}
+        {(allProjects.length > 0 || allTasks.length > 0) && <HomeSection title="프로젝트와 항목">
+          {allProjects.slice(0, 10).map(project => {
+            const linkedTasks = project.links.tasks.map(id => allTasks.find(task => task.id === id)).filter(Boolean);
+            const linkedMemos = project.links.memos.map(id => documents.find(memo => memo.id === id)).filter(Boolean);
+            const linkedFiles = (project.links.files ?? []).map(id => files.find(file => file.id === id)).filter(Boolean);
+            return <View key={project.id}>
+              <ItemRow icon="folder" title={project.title || '제목 없는 프로젝트'} sub={project.status || ''} onPress={() => go(ROUTES.ProjectDetail, { projectId: project.id })} />
+              {linkedMemos.slice(0, 5).map(memo => <ItemRow key={memo.id} depth={1} icon="file" title={memoTitle(memo)} onPress={() => open(memo)} />)}
+              {linkedTasks.slice(0, 5).map(task => <ItemRow key={task.id} depth={1} icon={task.kind === 'event' ? 'calendar' : 'checkSquare'} title={task.title} sub={shortDay(task.date)} onPress={() => go(ROUTES.TaskEdit, { taskId: task.id })} />)}
+              {linkedFiles.slice(0, 5).map(file => <ItemRow key={file.id} depth={1} icon="paperclip" title={file.title || file.name || '파일'} onPress={() => go(ROUTES.Files, { focusId: file.id })} />)}
+            </View>;
+          })}
+          {(() => {
+            const linked = new Set(allProjects.flatMap(project => project.links.tasks));
+            const loose = allTasks.filter(task => !linked.has(task.id) && task.status !== '완료').slice(0, 8);
+            return loose.length > 0 && <>
+              <Text style={[s.meta, { marginTop: 10, marginBottom: 2 }]}>프로젝트에 연결되지 않은 항목</Text>
+              {loose.map(task => <ItemRow key={task.id} icon={task.kind === 'event' ? 'calendar' : 'checkSquare'} title={task.title} sub={shortDay(task.date)} onPress={() => go(ROUTES.TaskEdit, { taskId: task.id })} />)}
+            </>;
+          })()}
+          {allProjects.length > 10 && <Pressable accessibilityRole="button" style={s.link} onPress={() => go(ROUTES.Projects)}><Text style={s.linkText}>모든 프로젝트 보기</Text></Pressable>}
         </HomeSection>}
         <HomeSection title={current?.personal ? '개인 문서' : '공간 문서'}>
           {list.slice(0, 20).map(memo => <DocumentRow key={memo.id} memo={memo} compact duplicate={duplicateTitles.has(memoTitle(memo))} onMore={onMore} onPress={() => open(memo)} hasChildren={parentIds.has(memo.id)} collapsed={collapsed.has(memo.id)} onToggle={() => setCollapsed(previous => { const next = new Set(previous); if (next.has(memo.id)) next.delete(memo.id); else next.add(memo.id); return next; })} />)}

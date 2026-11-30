@@ -61,7 +61,6 @@ export const TABS = [
   { route: ROUTES.Home, label: '홈', icon: 'home', pages: [
     // 홈을 열면 첫 번째 쪽이 보임: 오늘(일정, 할 일, 메모와 녹음 입력줄)을 먼저, 문서 개요는 그다음
     { route: ROUTES.Today, label: '오늘' }, { route: ROUTES.Home, label: '개요' },
-    { route: ROUTES.QuickInput, label: '빠른 입력' },
   ] },
   // 업무를 문서보다 앞에 둔다. 업무 탭을 누르면 캘린더가 먼저 보임 (할 일 목록은 두 번째 쪽)
   { route: ROUTES.Tasks, label: '업무', icon: 'checkSquare', pages: [
