@@ -344,10 +344,12 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
           });
       } catch (error) {
         if (!controller.signal.aborted) setMessages((prev) => [...prev, { id: aiId, role: 'ai', text: errorText(error), done: true, sources: [], error: true }]);
-        if (requestRef.current === controller) setStatus('idle');
+        if (requestRef.current === controller) { requestRef.current = null; setStatus('idle'); }
         return;
       }
       if (controller.signal.aborted || requestRef.current !== controller) return;
+      // 응답을 받았으면 요청은 끝났다: 남겨 두면 다음 전송이 막힌다(표시 중에는 status가 전송을 막음)
+      requestRef.current = null;
       if (answer.attachmentWarnings?.length) {
         const omittedIds = new Set(answer.attachmentWarnings.map((file) => file.id));
         setMessages((prev) => prev.map((message) => (message.id === userId ? {

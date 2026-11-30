@@ -77,3 +77,13 @@ test('unlink is bound to the reviewed association and does not overwrite an inte
   planProjectCommand(tools, request, request).approve();
   assert.equal(task.projectId, null);
 });
+
+test('AI 채팅은 응답을 받거나 실패하면 진행 중 요청 표시를 지워 다음 전송을 막지 않는다', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../../frontend/Frontend_UI/src/features/ai/screens/AiChatScreen.js', import.meta.url), 'utf8');
+  // 전송은 requestRef가 남아 있으면 막힌다
+  assert.match(src, /status !== 'idle' \|\| reading \|\| requestRef\.current\) return;/);
+  // 응답 직후와 실패 경로 모두에서 지운다
+  assert.match(src, /requestRef\.current !== controller\) return;\s*\n(?:\s*\/\/.*\n)*\s*requestRef\.current = null;/);
+  assert.match(src, /if \(requestRef\.current === controller\) \{ requestRef\.current = null; setStatus\('idle'\); \}/);
+});
