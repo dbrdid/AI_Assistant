@@ -104,12 +104,17 @@ test('approval follows the edited kind: a memo proposal becomes a memo; bad edit
   assert.deepEqual(t.store.getTasks(), []);
 });
 
-test('auto mode approves with no edits; a task proposal without a date cannot be saved until a date is chosen', () => {
+test('auto mode approves with no edits; an undated to-do is saved without a date, an undated event is not', () => {
   const { t, memo } = world();
-  const [dated, undated] = t.store.addProposals([found(memo), found(memo, { kind: 'task', title: '자료 준비', date: '', start: '' })]);
+  const [dated, undated, undatedEvent] = t.store.addProposals([
+    found(memo), found(memo, { kind: 'task', title: '자료 준비', date: '', start: '' }), found(memo, { kind: 'event', title: '발표', date: '', start: '' }),
+  ]);
   assert.equal(t.store.approveProposal(dated.id, {}).title, '팀 회의');
-  rejectsUnchanged(t, () => t.store.approveProposal(undated.id, {}), 'invalid_input', 'date');
-  assert.equal(t.store.approveProposal(undated.id, { date: '2026-11-18' }).date, '2026-11-18');
+  const todo = t.store.approveProposal(undated.id, {});
+  assert.deepEqual([todo.kind, todo.taskKind, todo.date], ['task', 'task', '']);
+  assert.deepEqual(t.store.getMemo(memo.id).taskIds.includes(todo.id), true, 'still linked to its source memo');
+  rejectsUnchanged(t, () => t.store.approveProposal(undatedEvent.id, {}), 'invalid_input', 'date');
+  assert.equal(t.store.approveProposal(undatedEvent.id, { date: '2026-11-18' }).date, '2026-11-18');
 });
 
 test('hold and reject: held proposals stay listed, rejected ones close for good', () => {

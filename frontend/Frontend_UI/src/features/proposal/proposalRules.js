@@ -3,7 +3,8 @@ const withWa = title => { const code = String(title).trim().slice(-1).charCodeAt
 
 export function reviewReason(p, { findDuplicate, findOverlap }) {
   if (p.kind === 'memo') return null;
-  if (!p.date) return '날짜를 정해 주세요';
+  // 할 일은 날짜 없이 저장할 수 있음. 일정이거나 시각이 있으면 날짜가 필요
+  if (!p.date && (p.kind === 'event' || p.start)) return '날짜를 정해 주세요';
   try {
     const duplicate = findDuplicate(p);
     if (duplicate) return `이미 있는 ${withWa(duplicate.title)} 같아요`;

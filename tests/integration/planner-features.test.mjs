@@ -119,7 +119,7 @@ test('photo memo integration never routes through local AI or bypasses external 
 });
 
 // 원본과 다른 점: 여기서는 요약(메모 제안)을 자동 저장하지 않고 작업 검토에 남긴다 (일정과 할 일만 자동 저장)
-test('auto-save commits safe results and leaves the summary, missing-date, duplicate, and overlapping items pending', async () => {
+test('auto-save commits safe results, including an undated to-do, and leaves the summary, duplicate, and overlapping items pending', async () => {
   const t = world();
   const date = '2026-11-30';
   t.store.addTask({ kind: 'task', title: '기존 항목', date });
@@ -141,10 +141,11 @@ test('auto-save commits safe results and leaves the summary, missing-date, dupli
   }));
 
   const result = await t.service.analyzeMemo(t.source.id);
-  assert.deepEqual({ added: result.added, saved: result.saved, pending: result.pending }, { added: 5, saved: 1, pending: 4 });
+  assert.deepEqual({ added: result.added, saved: result.saved, pending: result.pending }, { added: 5, saved: 2, pending: 3 });
   assert.equal(t.store.getMemos().length, 1);
   assert.equal(t.store.getTasks().some(task => task.title === '새 할 일'), true);
-  assert.deepEqual(new Set(t.store.getProposals().map(proposal => proposal.title)), new Set(['날짜 없는 일', '기존 항목', '시간 충돌', 'CANARY_TITLE 요약']));
+  assert.deepEqual(t.store.getTasks().filter(task => task.title === '날짜 없는 일').map(task => [task.kind, task.date]), [['task', '']]);
+  assert.deepEqual(new Set(t.store.getProposals().map(proposal => proposal.title)), new Set(['기존 항목', '시간 충돌', 'CANARY_TITLE 요약']));
 });
 
 

@@ -126,6 +126,9 @@ test('개인 공간의 저장은 보낼 목록에 적지 않고, 공유 공간�
 test('길이 한도와 손글씨 형식은 서버 제약과 같다', () => {
   const t = setup();
   rejectsUnchanged(t, () => t.store.addMemo({ title: 'x'.repeat(201) }), 'invalid_input', 'title');
+  // 서버 char_length처럼 글자(코드 포인트) 단위: 이모지 200개는 통과, 201개는 거절
+  assert.equal([...t.store.addMemo({ title: '😀'.repeat(200) }).title].length, 200);
+  rejectsUnchanged(t, () => t.store.addMemo({ title: '😀'.repeat(201) }), 'invalid_input', 'title');
   rejectsUnchanged(t, () => t.store.addTask({ title: 'a', date: '2026-11-16', assignee: 'x'.repeat(101) }), 'invalid_input', 'assignee');
   rejectsUnchanged(t, () => t.store.createWorkspace({ name: '팀', desc: 'x'.repeat(121) }), 'invalid_input', 'desc');
   for (const bad of [

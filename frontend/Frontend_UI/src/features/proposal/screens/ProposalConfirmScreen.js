@@ -58,7 +58,7 @@ export default function ProposalConfirmScreen({ navigation, route }) {
   const save = () => {
     if (done.current) return;
     if (!f.title.trim()) { notice.show('제목을 입력해 주세요'); return; }
-    if (!isMemo && !f.date) { notice.show('날짜를 선택해 주세요'); return; }
+    if (!isMemo && !f.date && (f.kind === 'event' || f.start)) { notice.show('날짜를 선택해 주세요'); return; }
     const d = findDuplicate(f);
     if (d) { setDup(d); return; }
     doSave();

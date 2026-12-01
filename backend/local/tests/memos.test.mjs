@@ -180,6 +180,16 @@ test('trash, restore and permanent delete', () => {
   assert.deepEqual(t.store.getMemos().map(m => m.title), ['가']);
 });
 
+test('bulk operations count a repeated id once instead of refusing the whole list', () => {
+  const t = setup();
+  const a = t.store.addMemo({ title: '가' });
+  assert.equal(t.store.trashMemos([a.id, a.id]), 1);
+  assert.equal(t.store.restoreMemos([a.id, a.id]), 1);
+  assert.equal(t.store.setFavorites([a.id, a.id], true), 1);
+  assert.equal(t.store.deleteMemosForever([a.id, a.id]), 1);
+  rejects(() => t.store.trashMemos([a.id, 7]), 'invalid_input', 'ids');
+});
+
 test('favorites and photos change without touching the revision; repeating them changes nothing', () => {
   const t = setup();
   const a = t.store.addMemo({ title: 'a' }), b = t.store.addMemo({ title: 'b' });
