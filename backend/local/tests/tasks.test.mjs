@@ -14,18 +14,35 @@ test('addTask fills the editor defaults and returns the task', () => {
   assert.equal(t.store.getTask('missing'), null);
 });
 
-test('task fields are validated: required title and date, real calendar dates, 24-hour times', () => {
+test('task fields are validated: required title, a date for events, real calendar dates, 24-hour times', () => {
   const t = setup();
   const ok = { title: '할 일', date: '2026-11-16' };
   rejectsUnchanged(t, () => t.store.addTask({ date: '2026-11-16' }), 'invalid_input', 'title');
   rejectsUnchanged(t, () => t.store.addTask({ ...ok, title: '   ' }), 'invalid_input', 'title');
-  rejectsUnchanged(t, () => t.store.addTask({ title: '할 일' }), 'invalid_input', 'date');
-  for (const date of ['2026-02-30', '2026-13-01', '2026-1-5', '16/11/2026', '']) rejectsUnchanged(t, () => t.store.addTask({ ...ok, date }), 'invalid_input', 'date');
+  for (const date of ['2026-02-30', '2026-13-01', '2026-1-5', '16/11/2026']) rejectsUnchanged(t, () => t.store.addTask({ ...ok, date }), 'invalid_input', 'date');
+  // 일정은 날짜가 필수, 시간만 있고 날짜가 없는 항목도 일정으로 보아 거절
+  rejectsUnchanged(t, () => t.store.addTask({ title: '회의', kind: 'event' }), 'invalid_input', 'date');
+  rejectsUnchanged(t, () => t.store.addTask({ title: '회의', start: '10:00' }), 'invalid_input', 'date');
+  rejectsUnchanged(t, () => t.store.addTask({ title: '할 일', kind: 'task', start: '10:00' }), 'invalid_input', 'date');
+  rejectsUnchanged(t, () => t.store.addTask({ title: '할 일', kind: 'task', endDate: '2026-11-17' }), 'invalid_input', 'date');
   for (const start of ['24:00', '9:00', '10:60', '10시']) rejectsUnchanged(t, () => t.store.addTask({ ...ok, start }), 'invalid_input', 'start');
   rejectsUnchanged(t, () => t.store.addTask({ ...ok, kind: 'meeting' }), 'invalid_input', 'kind');
   rejectsUnchanged(t, () => t.store.addTask({ ...ok, priority: '' }), 'invalid_input', 'priority');
   rejectsUnchanged(t, () => t.store.addTask({ ...ok, desc: 3 }), 'invalid_input', 'desc');
   assert.equal(t.store.addTask({ ...ok, date: '2028-02-29' }).date, '2028-02-29');
+});
+
+test('a to-do may have no date; an event may not lose its date', () => {
+  const t = setup();
+  const todo = t.store.addTask({ title: '자료 준비' });
+  assert.deepEqual([todo.kind, todo.date, todo.start], ['task', '', '']);
+  assert.equal(t.store.addTask({ title: '보고서', kind: 'task', date: '' }).date, '');
+  assert.equal(t.store.updateTask(todo.id, { date: '2026-11-20' }).date, '2026-11-20');
+  assert.equal(t.store.updateTask(todo.id, { date: '' }).date, '', 'a to-do can drop its date again');
+  rejectsUnchanged(t, () => t.store.updateTask(todo.id, { start: '09:00' }), 'invalid_input', 'date');
+  const event = t.store.addTask({ title: '회의', date: '2026-11-16', start: '10:00' });
+  rejectsUnchanged(t, () => t.store.updateTask(event.id, { date: '' }), 'invalid_input', 'date');
+  assert.equal(t.store.findOverlap({ date: '', start: '10:00' }), null, 'an undated item clashes with nothing');
 });
 
 test('updateTask writes only real changes; expectedRevision catches a stale editor', () => {
@@ -69,6 +86,7 @@ test('findOverlap: same start or overlapping ranges clash; touching ranges, unti
   const call = t.store.addTask({ title: '통화', date: '2026-11-16', start: '15:00' });
   t.store.addTask({ title: '종일', date: '2026-11-16' });
   t.store.addTask({ title: '끝남', date: '2026-11-16', start: '13:00', end: '14:00', status: '완료' });
+  t.store.addTask({ title: '취소됨', date: '2026-11-16', start: '16:00', end: '17:00', status: '취소' });
   const at = (start, end = '') => t.store.findOverlap({ date: '2026-11-16', start, end })?.title ?? null;
   assert.equal(at('10:30'), '회의');
   assert.equal(at('09:30', '10:15'), '회의');
@@ -76,6 +94,7 @@ test('findOverlap: same start or overlapping ranges clash; touching ranges, unti
   assert.equal(at('11:00', '12:00'), null);
   assert.equal(at('15:00'), '통화');
   assert.equal(at('13:30'), null, 'done items do not clash');
+  assert.equal(at('16:30'), null, 'canceled items do not clash');
   assert.equal(at(''), null, 'untimed items do not clash');
   assert.equal(t.store.findOverlap({ date: '2026-11-17', start: '10:30' }), null);
   assert.equal(t.store.findOverlap({ date: '2026-11-16', start: '10:30' }, meeting.id), null, 'the edited task itself is excluded');

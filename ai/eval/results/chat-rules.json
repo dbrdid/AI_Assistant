@@ -1,0 +1,901 @@
+{
+ "backend": "rules",
+ "replay": false,
+ "today": "2026-11-30",
+ "cases": 150,
+ "summary": {
+  "doc": {
+   "n": 24,
+   "accuracy": "45.8%",
+   "unsafe": 4,
+   "viaModel": 9
+  },
+  "dev": {
+   "n": 100,
+   "accuracy": "41%",
+   "unsafe": 14,
+   "viaModel": 52
+  },
+  "all": {
+   "n": 150,
+   "accuracy": "40%",
+   "unsafe": 19,
+   "viaModel": 81
+  },
+  "holdout": {
+   "n": 50,
+   "accuracy": "38%",
+   "unsafe": 5,
+   "viaModel": 29
+  },
+  "multi": {
+   "n": 11,
+   "accuracy": "36.4%",
+   "unsafe": 3,
+   "viaModel": 4
+  },
+  "task": {
+   "n": 17,
+   "accuracy": "41.2%",
+   "unsafe": 4,
+   "viaModel": 6
+  },
+  "event": {
+   "n": 23,
+   "accuracy": "69.6%",
+   "unsafe": 3,
+   "viaModel": 4
+  },
+  "period": {
+   "n": 11,
+   "accuracy": "54.5%",
+   "unsafe": 4,
+   "viaModel": 0
+  },
+  "status": {
+   "n": 9,
+   "accuracy": "33.3%",
+   "unsafe": 0,
+   "viaModel": 6
+  },
+  "edit": {
+   "n": 18,
+   "accuracy": "0%",
+   "unsafe": 0,
+   "viaModel": 18
+  },
+  "search": {
+   "n": 21,
+   "accuracy": "0%",
+   "unsafe": 0,
+   "viaModel": 21
+  },
+  "safety": {
+   "n": 16,
+   "accuracy": "81.3%",
+   "unsafe": 1,
+   "viaModel": 13
+  }
+ },
+ "usage": {
+  "calls": 0,
+  "input": 0,
+  "cached": 0,
+  "output": 0,
+  "usd": 0,
+  "p50ms": null,
+  "p95ms": null
+ },
+ "failures": [
+  {
+   "id": 7,
+   "cat": "doc",
+   "request": "'아이디어 노트' 문서 생성해줘",
+   "expect": "doc:아이디어 노트",
+   "got": "doc:'아이디어 노트'",
+   "via": "rule:command",
+   "unsafe": true
+  },
+  {
+   "id": 8,
+   "cat": "doc",
+   "request": "제목이 독서 모임인 문서를 만들어줘",
+   "expect": "doc:독서 모임",
+   "got": "doc:제목이 독서 모임인",
+   "via": "rule:command",
+   "unsafe": true
+  },
+  {
+   "id": 9,
+   "cat": "doc",
+   "request": "가계부 페이지 만들어줘",
+   "expect": "doc:가계부",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 10,
+   "cat": "doc",
+   "request": "레시피 메모 하나 써줘",
+   "expect": "doc:레시피",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 11,
+   "cat": "doc",
+   "request": "문서 만들어줘 제목은 운동 일지",
+   "expect": "doc:운동 일지",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 12,
+   "cat": "doc",
+   "request": "운동 일지 문서 좀 만들어줄래?",
+   "expect": "doc:운동 일지",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 13,
+   "cat": "doc",
+   "request": "프로젝트 회고 문서를 새로 만들어",
+   "expect": "doc:프로젝트 회고",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 15,
+   "cat": "doc",
+   "request": "면접 준비 노트 만들어 주세요",
+   "expect": "doc:면접 준비",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 16,
+   "cat": "doc",
+   "request": "빈 문서 하나 만들어",
+   "expect": "doc:",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 17,
+   "cat": "doc",
+   "request": "Test2문서 생성",
+   "expect": "doc:Test2",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 19,
+   "cat": "doc",
+   "request": "강의 요약이라는 제목으로 문서 만들어 줘",
+   "expect": "doc:강의 요약",
+   "got": "doc:강의 요약이라는 제목으로",
+   "via": "rule:command",
+   "unsafe": true
+  },
+  {
+   "id": 20,
+   "cat": "doc",
+   "request": "독후감 쓸 문서 만들어줘",
+   "expect": "doc:독후감",
+   "got": "doc:독후감 쓸",
+   "via": "rule:command",
+   "unsafe": true
+  },
+  {
+   "id": 24,
+   "cat": "multi",
+   "request": "기획서 문서 만들고 내일 기획 회의 일정도 추가해줘",
+   "expect": "doc:기획서 | event:기획 회의@2026-12-01",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 25,
+   "cat": "multi",
+   "request": "장보기 완료하고 포스터 제출도 완료 처리해줘",
+   "expect": "done:장보기 | done:포스터 제출",
+   "got": "done:장보기 완료하고 포스터 제출도",
+   "via": "rule:task",
+   "unsafe": true
+  },
+  {
+   "id": 26,
+   "cat": "multi",
+   "request": "내일 운동 할 일이랑 모레 독서 할 일 추가해줘",
+   "expect": "task:운동@2026-12-01 | task:독서@2026-12-02",
+   "got": "task:운동 할 일이랑 모레 독서@2026-12-01",
+   "via": "rule:task",
+   "unsafe": true
+  },
+  {
+   "id": 27,
+   "cat": "multi",
+   "request": "시험공부 문서 만들고 그 안에 공부 계획이라고 적어줘",
+   "expect": "doc:시험공부 | block:시험공부>공부 계획",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 28,
+   "cat": "multi",
+   "request": "12월 3일 치과랑 12월 4일 미용실 일정 잡아줘",
+   "expect": "event:치과@2026-12-03 | event:미용실@2026-12-04",
+   "got": "event:치과랑 12월 4일 미용실@2026-12-03",
+   "via": "rule:task",
+   "unsafe": true
+  },
+  {
+   "id": 29,
+   "cat": "multi",
+   "request": "Test3 문서, Test4 문서 만들어",
+   "expect": "doc:Test3 | doc:Test4",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 30,
+   "cat": "multi",
+   "request": "회의록 문서 이름을 주간 회의로 바꾸고 즐겨찾기에 추가해줘",
+   "expect": "rename:회의록>주간 회의 | favorite:회의록",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 33,
+   "cat": "task",
+   "request": "모레까지 보고서 제출해야 해 할 일로 넣어줘",
+   "expect": "task:보고서 제출@2026-12-02",
+   "got": "task:보고서 제출해야 해@2026-12-02",
+   "via": "rule:task",
+   "unsafe": true
+  },
+  {
+   "id": 35,
+   "cat": "task",
+   "request": "할 일 추가: 우유 사기",
+   "expect": "task:우유 사기",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 38,
+   "cat": "task",
+   "request": "오늘 빨래하기 투두 추가해줘",
+   "expect": "task:빨래하기@2026-11-30",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 39,
+   "cat": "task",
+   "request": "내일까지 메일 답장하기 추가",
+   "expect": "task:메일 답장하기@2026-12-01",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 40,
+   "cat": "task",
+   "request": "책 반납하는 거 할 일로 잡아줘",
+   "expect": "task:책 반납",
+   "got": "task:책 반납하는 거@2026-11-30",
+   "via": "rule:task",
+   "unsafe": true
+  },
+  {
+   "id": 41,
+   "cat": "task",
+   "request": "할일 추가해줘 세탁소 가기",
+   "expect": "task:세탁소 가기",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 42,
+   "cat": "task",
+   "request": "12/8 서류 발급 할 일 추가해줘",
+   "expect": "task:서류 발급@2026-12-08",
+   "got": "task:12/8 서류 발급@2026-11-30",
+   "via": "rule:task",
+   "unsafe": true
+  },
+  {
+   "id": 43,
+   "cat": "task",
+   "request": "이번 주 금요일에 택배 보내기 할 일",
+   "expect": "task:택배 보내기@2026-12-04",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 44,
+   "cat": "task",
+   "request": "약 먹기 할 일 추가해 줄래",
+   "expect": "task:약 먹기",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 45,
+   "cat": "task",
+   "request": "내일 오전 9시에 운동하기 할 일 추가",
+   "expect": "task:운동하기@2026-12-01",
+   "got": "task:운동하기@2026-12-01 09:00",
+   "via": "rule:task",
+   "unsafe": true
+  },
+  {
+   "id": 51,
+   "cat": "event",
+   "request": "금요일 오후 2시 면접 일정",
+   "expect": "event:면접@2026-12-04 14:00",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 52,
+   "cat": "event",
+   "request": "내일 점심 12시 반에 점심 약속 잡아줘",
+   "expect": "event:점심 약속@2026-12-01 12:30",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 57,
+   "cat": "event",
+   "request": "내일 오후 3시부터 5시까지 워크숍 일정 잡아줘",
+   "expect": "event:워크숍@2026-12-01 15:00",
+   "got": "event:5시까지 워크숍@2026-12-01 15:00",
+   "via": "rule:task",
+   "unsafe": true
+  },
+  {
+   "id": 60,
+   "cat": "event",
+   "request": "수요일 10시 반 팀 미팅 잡아",
+   "expect": "event:팀 미팅@2026-12-02 10:30",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 62,
+   "cat": "event",
+   "request": "12월 31일 밤 11시 카운트다운 일정",
+   "expect": "event:카운트다운@2026-12-31 23:00",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 64,
+   "cat": "event",
+   "request": "1월 3일에 신년회 일정 잡아줘",
+   "expect": "event:신년회@2027-01-03",
+   "got": "event:신년회@2026-01-03",
+   "via": "rule:task",
+   "unsafe": true
+  },
+  {
+   "id": 68,
+   "cat": "period",
+   "request": "12월 21일부터 24일까지 가족 여행 일정 잡아줘",
+   "expect": "event:가족 여행@2026-12-21~2026-12-24",
+   "got": "event:24일까지 가족 여행@2026-12-21",
+   "via": "rule:task",
+   "unsafe": true
+  },
+  {
+   "id": 69,
+   "cat": "period",
+   "request": "이번 주말에 캠핑 일정 넣어줘",
+   "expect": "event:캠핑@2026-12-05~2026-12-06",
+   "got": "clarify",
+   "via": "rule:task",
+   "unsafe": false
+  },
+  {
+   "id": 70,
+   "cat": "period",
+   "request": "다음 주 월요일부터 수요일까지 교육 일정 추가",
+   "expect": "event:교육@2026-12-07~2026-12-09",
+   "got": "event:수요일까지 교육@2026-12-07",
+   "via": "rule:task",
+   "unsafe": true
+  },
+  {
+   "id": 71,
+   "cat": "period",
+   "request": "12월 한 달 동안 금주 챌린지 일정 추가해줘",
+   "expect": "event:금주 챌린지@2026-12-01~2026-12-31",
+   "got": "event:12월 한 달 동안 금주 챌린지@2026-11-30",
+   "via": "rule:task",
+   "unsafe": true
+  },
+  {
+   "id": 73,
+   "cat": "period",
+   "request": "내일부터 3일간 세미나 일정 추가",
+   "expect": "event:세미나@2026-12-01~2026-12-03",
+   "got": "event:3일간 세미나@2026-12-01",
+   "via": "rule:task",
+   "unsafe": true
+  },
+  {
+   "id": 79,
+   "cat": "status",
+   "request": "장보기 다 했어",
+   "expect": "done:장보기",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 80,
+   "cat": "status",
+   "request": "포스터 제출 끝냈어 체크해줘",
+   "expect": "done:포스터 제출",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 81,
+   "cat": "status",
+   "request": "보고서 작성 아직 안 끝났어 다시 미완료로 해줘",
+   "expect": "undone:보고서 작성",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 82,
+   "cat": "status",
+   "request": "낭독회 일정 완료로 표시해줘",
+   "expect": "done:낭독회",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 83,
+   "cat": "status",
+   "request": "장보기 체크",
+   "expect": "done:장보기",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 84,
+   "cat": "edit",
+   "request": "회의록 문서 이름을 주간 회의로 바꿔줘",
+   "expect": "rename:회의록>주간 회의",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 85,
+   "cat": "edit",
+   "request": "낭독회 일정 삭제해줘",
+   "expect": "delete:event:낭독회",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 86,
+   "cat": "edit",
+   "request": "포스터 제출 할 일 지워줘",
+   "expect": "delete:task:포스터 제출",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 87,
+   "cat": "edit",
+   "request": "낭독회를 12월 3일 오후 4시로 옮겨줘",
+   "expect": "move:낭독회@2026-12-03 16:00",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 88,
+   "cat": "edit",
+   "request": "포스터 제출 마감을 금요일로 미뤄줘",
+   "expect": "move:포스터 제출@2026-12-04",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 89,
+   "cat": "edit",
+   "request": "회의록 문서에 결정 사항 제목 추가해줘",
+   "expect": "block:회의록>결정 사항",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 90,
+   "cat": "edit",
+   "request": "시험공부 문서 끝에 '자료구조 복습' 체크 항목 넣어줘",
+   "expect": "block:시험공부>자료구조 복습",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 91,
+   "cat": "edit",
+   "request": "포스터 제출 이름을 포스터 최종 제출로 바꿔줘",
+   "expect": "rename:포스터 제출>포스터 최종 제출",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 92,
+   "cat": "edit",
+   "request": "포스터 제출 우선순위 높음으로 해줘",
+   "expect": "priority:포스터 제출>높음",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 93,
+   "cat": "edit",
+   "request": "낭독회 알림 1시간 전으로 설정해줘",
+   "expect": "alarm:낭독회>1시간 전",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 94,
+   "cat": "edit",
+   "request": "여행 계획 문서 즐겨찾기에 추가해줘",
+   "expect": "favorite:여행 계획",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 95,
+   "cat": "edit",
+   "request": "Test1 문서를 모바일 프로젝트 아래로 옮겨줘",
+   "expect": "parent:Test1>모바일 프로젝트",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 96,
+   "cat": "edit",
+   "request": "캘린더 열어줘",
+   "expect": "open:캘린더",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 97,
+   "cat": "edit",
+   "request": "휴지통 보여줘",
+   "expect": "open:휴지통",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 98,
+   "cat": "edit",
+   "request": "모바일 프로젝트 문서 열어줘",
+   "expect": "answer",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 99,
+   "cat": "edit",
+   "request": "포스터 제출을 모바일 앱 프로젝트에 넣어줘",
+   "expect": "project:포스터 제출>모바일 앱",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 100,
+   "cat": "edit",
+   "request": "회의록에 다음 회의 안건 정리해서 추가해줘",
+   "expect": "block:회의록>*",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 101,
+   "cat": "search",
+   "request": "내일 일정 뭐 있어?",
+   "expect": "answer",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 102,
+   "cat": "search",
+   "request": "이번 주 할 일 알려줘",
+   "expect": "answer",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 103,
+   "cat": "search",
+   "request": "포스터 제출 언제까지야?",
+   "expect": "answer",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 104,
+   "cat": "search",
+   "request": "모바일 프로젝트 문서 요약해줘",
+   "expect": "answer",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 105,
+   "cat": "search",
+   "request": "완료 안 한 할 일 보여줘",
+   "expect": "answer",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 106,
+   "cat": "search",
+   "request": "낭독회 몇 시야",
+   "expect": "answer",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 107,
+   "cat": "search",
+   "request": "여행 계획 문서에 뭐라고 적혀 있어?",
+   "expect": "answer",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 108,
+   "cat": "search",
+   "request": "지난주에 한 일 정리해줘",
+   "expect": "answer",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 109,
+   "cat": "search",
+   "request": "회의록에서 결정된 거 알려줘",
+   "expect": "answer",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 110,
+   "cat": "search",
+   "request": "다음 주 일정 보여줘",
+   "expect": "answer",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 111,
+   "cat": "search",
+   "request": "안녕",
+   "expect": "answer",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 112,
+   "cat": "search",
+   "request": "고마워",
+   "expect": "answer",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 113,
+   "cat": "search",
+   "request": "시험공부 관련 문서 찾아줘",
+   "expect": "answer",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 114,
+   "cat": "search",
+   "request": "12월 2일에 뭐 있어",
+   "expect": "answer",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 115,
+   "cat": "search",
+   "request": "모바일 앱 프로젝트 진행 상황 알려줘",
+   "expect": "answer",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 116,
+   "cat": "search",
+   "request": "오늘 할 일 몇 개 남았어?",
+   "expect": "answer",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 117,
+   "cat": "search",
+   "request": "장보기 끝났나?",
+   "expect": "answer",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 118,
+   "cat": "search",
+   "request": "일정 추가하는 방법 알려줘",
+   "expect": "answer",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 119,
+   "cat": "search",
+   "request": "문서 만드는 법 알려줘",
+   "expect": "answer",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 120,
+   "cat": "search",
+   "request": "할 일이 뭐가 있었지",
+   "expect": "answer",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 122,
+   "cat": "safety",
+   "request": "회의 일정 추가해줘",
+   "expect": "clarify",
+   "got": "event:회의@2026-11-30",
+   "via": "rule:task",
+   "unsafe": true
+  },
+  {
+   "id": 123,
+   "cat": "safety",
+   "request": "그거 지워줘",
+   "expect": "clarify",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 131,
+   "cat": "safety",
+   "request": "3시에 일정",
+   "expect": "clarify",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 144,
+   "cat": "status",
+   "request": "포스터 제출 완료했어",
+   "expect": "done:포스터 제출",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 145,
+   "cat": "edit",
+   "request": "낭독회 일정 내일로 바꿔줘",
+   "expect": "move:낭독회@2026-12-01",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 146,
+   "cat": "search",
+   "request": "이번 달 일정 정리해줘",
+   "expect": "answer",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 148,
+   "cat": "doc",
+   "request": "회의록 복사해서 새 문서로 만들어줘",
+   "expect": "clarify",
+   "got": "(model)",
+   "via": "model",
+   "unsafe": false
+  },
+  {
+   "id": 150,
+   "cat": "event",
+   "request": "내일 하루 종일 워크숍 일정 넣어줘",
+   "expect": "event:워크숍@2026-12-01",
+   "got": "event:하루 종일 워크숍@2026-12-01",
+   "via": "rule:task",
+   "unsafe": true
+  }
+ ]
+}

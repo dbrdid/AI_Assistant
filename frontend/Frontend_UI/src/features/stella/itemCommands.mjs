@@ -23,12 +23,14 @@ const RULES = {
   alarm: new RegExp('^' + KIND + '\\s*알림\\s*변경\\s*[:：]\\s*(.+?)\\s*/\\s*(' + ALARMS.join('|') + ')$'),
   blockType: /^(\d+)\s*번\s*블록\s*종류\s*변경\s*[:：]\s*(문단|본문|제목|목록|체크)$/,
   tableAdd: /^(\d+)\s*번\s*블록\s*표\s*(행|열)\s*추가$/,
+  // 문단 블록 추가: 문서 끝에 새 문단(문장 블록 여러 개). 값은 [{"type":"제목|문단|목록|체크","text":"…"}]
+  section: /^문단\s*추가\s*[:：]\s*(\[[\s\S]*\])$/,
 };
 // 모델 명령의 동작이 사용자가 말한 동작과 맞는지 (예: 완료를 부탁했는데 삭제를 내놓으면 거절)
 const INTENT = {
   done: /완료|끝냈|끝났|했어|했음|체크/, undone: /취소|되돌|다시|안\s*했|미완료/, remove: /삭제|지워|지우|없애|빼/,
   rename: /이름|제목|바꿔|바꾸|변경|수정|고쳐/, date: /날짜|시간|미뤄|미루|옮겨|당겨|바꿔|변경|수정|로|에/, priority: /우선순위|중요|급|높|낮|보통/,
-  alarm: /알림|알려|알람/, blockType: /종류|바꿔|바꾸|변경|로|으로/, tableAdd: /추가|넣어|늘려|만들/,
+  alarm: /알림|알려|알람/, blockType: /종류|바꿔|바꾸|변경|로|으로/, tableAdd: /추가|넣어|늘려|만들/, section: /추가|넣어|만들|적어|써|작성|정리/,
 };
 const squash = text => String(text ?? '').replace(/\s+/g, '');
 
@@ -214,6 +216,23 @@ export function planItemCommand(rt, input, { memoId, originalRequest, canWrite }
       throw new Error('저장 값이 요청과 달라 원래 내용으로 되돌렸습니다.');
     }
   });
+  if ((m = RULES.section.exec(request))) {
+    intends('section');
+    let items;
+    try { items = JSON.parse(m[1]); } catch { throw new Error('문단 내용 형식이 올바르지 않습니다.'); }
+    if (!Array.isArray(items) || items.length < 1 || items.length > 50) throw new Error('문단에는 문장 블록이 1~50개 있어야 합니다.');
+    const groupId = 'ai-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+    const added = items.map((item, i) => {
+      const type = BLOCK_TYPES[item?.type];
+      const text = stated(String(item?.text ?? ''));
+      if (!type || !text.trim() || text.length > 100000) throw new Error('문단의 문장 블록이 올바르지 않습니다.');
+      return { id: `${groupId}-${i}`, type, text, checked: false, groupId };
+    });
+    // 빈 새 문서(빈 블록 하나)는 그 자리를 채운다
+    const base = blocks.length === 1 && blocks[0].type === 'paragraph' && !blocks[0].text ? [] : blocks;
+    if (base.length + added.length > 1000) throw new Error('블록은 1,000개까지 추가할 수 있습니다.');
+    return save(`새 문단 추가\n${added.map(item => item.text).join('\n')}`, [...base, ...added]);
+  }
   if ((m = RULES.blockType.exec(request))) {
     intends('blockType');
     const block = pick(m[1]);

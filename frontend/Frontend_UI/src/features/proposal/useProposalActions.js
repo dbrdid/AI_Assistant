@@ -20,7 +20,8 @@ const UNDO_MS = 4000;
 // 바로 추가하지 않고 확인 화면을 거쳐야 하는 이유 (없으면 null)
 export function reviewReason(p) {
   if (p.kind === 'memo') return null;
-  if (!p.date) return '날짜를 정해 주세요';
+  // 할 일은 날짜 없이 저장할 수 있음. 일정이거나 시각이 있으면 날짜가 필요
+  if (!p.date && (p.kind === 'event' || p.start)) return '날짜를 정해 주세요';
   try {
     const unstated = p.sourceType === 'memo' ? unstatedTimeWarning(p, getMemo(p.sourceId)?.body) : '';
     if (unstated) return unstated;

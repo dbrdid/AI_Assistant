@@ -8,7 +8,7 @@
 
 ## Mandatory UI authority (2026-11-20)
 
-The user explicitly rejected a hybrid UI. All primary routes must use the approved Stella UI: Home, Documents, Relations, Review and Favorites use features/stella/WorkspaceScreen; MemoEdit uses features/stella/DocumentEditor with BlockEditor and EditorTools. Do not route the main document editor or list to the old memo screens. Keep those screens only under explicitly named advanced tools. Restore the actual Stella Desktop block features, including between-block insertion, per-block controls, conversion, split, movement, deletion, tables and confirmation of table changes. A style-only pass is not feature parity. Retain current data and server contracts behind these screens.
+The user explicitly rejected a hybrid UI. All primary routes must use the approved Stella UI: Home, Documents, Relations, Review and Favorites use features/stella/WorkspaceScreen; MemoEdit uses features/stella/DocumentEditor with BlockEditor and EditorTools. Do not route the main document editor or list to the old memo screens. Keep those screens only under explicitly named advanced tools. Restore the actual Stella Desktop block features, including per-block controls (in the keyboard toolbar for the selected block), conversion, split, movement, deletion, tables and confirmation of table changes. Between-block and end-of-document tap insertion was removed at the user's request on 2026-11-30: add blocks with the toolbar, and keep the document layout identical whether or not a block is selected or the keyboard is open. A style-only pass is not feature parity. Retain current data and server contracts behind these screens.
 
 ## Document hierarchy acceptance
 

@@ -18,6 +18,8 @@ export function selectRoute(value: string | null): AIRoute {
 export async function callSelfHosted(p: {
   origin: string; secret: string; instructions: string; input: string | unknown[];
   schema: unknown; maxOutputTokens: number; timeoutMs: number; fetchImpl?: typeof fetch;
+  // /agent: 도구 호출 대화 (Responses 항목 배열 입력, 출력도 항목 배열)
+  path?: '/internal/generate' | '/internal/agent'; tools?: unknown[];
 }) {
   if (!p.origin || p.secret.length < 32) return { kind: 'error' as const, status: 503, code: 'SELF_HOSTED_NOT_CONFIGURED' };
   let url: URL;
@@ -30,11 +32,12 @@ export async function callSelfHosted(p: {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), p.timeoutMs);
   try {
-    const res = await (p.fetchImpl ?? fetch)(new URL('/internal/generate', url), {
+    const res = await (p.fetchImpl ?? fetch)(new URL(p.path ?? '/internal/generate', url), {
       method: 'POST', redirect: 'error', signal: controller.signal,
       headers: { 'content-type': 'application/json', authorization: `Bearer ${p.secret}` },
-      body: JSON.stringify({ instructions: p.instructions, input: p.input, schema: p.schema,
-        maxOutputTokens: p.maxOutputTokens, timeoutMs: p.timeoutMs }),
+      body: JSON.stringify(p.path === '/internal/agent'
+        ? { instructions: p.instructions, input: p.input, tools: p.tools, maxOutputTokens: p.maxOutputTokens, timeoutMs: p.timeoutMs }
+        : { instructions: p.instructions, input: p.input, schema: p.schema, maxOutputTokens: p.maxOutputTokens, timeoutMs: p.timeoutMs }),
     });
     if (!res.ok) { await res.body?.cancel(); return { kind: 'error' as const, status: res.status === 429 ? 503 : 502, code: 'SELF_HOSTED_UNAVAILABLE' }; }
     if (!res.body) return { kind: 'error' as const, status: 502, code: 'PROVIDER_BAD_RESPONSE' };

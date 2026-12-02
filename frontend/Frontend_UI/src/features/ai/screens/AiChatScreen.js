@@ -18,7 +18,7 @@ import {
   View,
 } from 'react-native';
 import { randomUUID } from 'expo-crypto';
-import { aiPolicy, askAgendaChangesFromDevice, askFromDevice, lookupChatDocument, lookupChatReadTool, titleForChat, runtime } from '../../../integration/runtime';
+import { aiPolicy, askAgendaChangesFromDevice, askAgentFromDevice, askFromDevice, lookupChatDocument, lookupChatReadTool, titleForChat, runtime } from '../../../integration/runtime';
 import { documentLookupTerms } from '../../../data/memos/memoSearch.mjs';
 import { readPreference } from '../../../data/hooks';
 import { nextField, parseProjectRequest, parseProjectStatusRequest, projectDraftValues } from '../projectTemplate.mjs';
@@ -113,6 +113,14 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
   const dirty = useRef(false);
   const extractAbort = useRef(null);
   const requestRef = useRef(null);
+  // 하단 가운데 AI에서 들어오면 커지는 애니메이션 덮개가 걷힌 뒤 입력창에 포커스를 줘 키보드를 연다
+  const inputRef = useRef(null);
+  const fromDock = Boolean(navRoute?.params?.fromDock);
+  useEffect(() => {
+    if (!fromDock) return undefined;
+    const timer = setTimeout(() => inputRef.current?.focus(), 200);
+    return () => clearTimeout(timer);
+  }, [fromDock]);
   const actionSaves = useRef(new Set());
   const titled = useRef(new Set());
   const nextId = useCallback(() => randomUUID(), []);
@@ -226,7 +234,10 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
     async (raw) => {
       const text = raw.trim() || (ready.length ? ATTACH_ONLY_QUESTION : '');
       if (!text || status !== 'idle' || reading || requestRef.current) return;
-      const taskAction = !ready.length && parseTaskAction(text, todayIn(aiPolicy().timezone));
+      // 클라우드·자체 서버 AI를 쓰면 요청 해석을 AI 도구 호출(/agent)에 맡긴다. 기기 AI만 쓸 때는 기존 규칙 해석을 쓴다.
+      // 설정 ai.agent = false면 이전 방식으로 돌아간다.
+      const agentOn = !ready.length && ['external', 'self_hosted'].includes(aiPolicy().route) && readPreference('settings', {}).ai?.agent !== false;
+      const taskAction = !agentOn && !ready.length && parseTaskAction(text, todayIn(aiPolicy().timezone));
       if (taskAction) {
         const { form, text: replyText } = buildTaskApprovalDraft(taskAction);
         dirty.current = true;
@@ -236,7 +247,7 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
           { id: nextId(), role: 'ai', done: true, toolResult: true, sources: [], text: replyText, ...(form && { taskForm: form }) }]);
         return;
       }
-      if (!ready.length && !chatAttachmentsForTurn(text, [], chatFiles.current).length) {
+      if (!agentOn && !ready.length && !chatAttachmentsForTurn(text, [], chatFiles.current).length) {
         const own = runtime();
         const scope = taskScope();
         const isExcluded = id => readPreference(`ai-excluded:${id}`, false);
@@ -249,6 +260,8 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
         if (brief || command) {
           Keyboard.dismiss();
           const commandDraft = command?.command ? buildCommandApprovalDraft({ ...command, scope }) : null;
+          const restDrafts = (command?.rest ?? []).map(step => buildCommandApprovalDraft({ ...step, scope })).map(draft => (
+            { id: nextId(), role: 'ai', done: true, toolResult: true, sources: [], text: draft.text, ...(draft.chatCommand && { chatCommand: draft.chatCommand }) }));
           dirty.current = true;
           if (!messages.length) setStartedAt(Date.now());
           setInput('');
@@ -256,7 +269,9 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
             { id: nextId(), role: 'ai', done: true, toolResult: true, sources: [],
               text: brief ? brief.text : commandDraft ? commandDraft.text : command.message ?? '실행할 작업을 확인해 주세요.',
               ...(brief?.sections && { documentDraft: { ...brief, request: text, scope } }),
-              ...(commandDraft?.chatCommand && { chatCommand: commandDraft.chatCommand }) }]);
+              ...(commandDraft?.chatCommand && { chatCommand: commandDraft.chatCommand }) },
+            // 여러 문서 만들기: 문서마다 따로 승인한다
+            ...restDrafts]);
           return;
         }
       }
@@ -268,7 +283,7 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
           { ...waiting, projectForm: { ...waiting.projectForm, values: projectDraftValues(text.slice(0, 100)) } }]);
         return;
       }
-      const change = !ready.length && parseProjectStatusRequest(text);
+      const change = !agentOn && !ready.length && parseProjectStatusRequest(text);
       if (change) {
         const candidates = queryProjects({ title: change.title }).filter(project => !readPreference(`ai-excluded:${project.id}`, false));
         const target = candidates.length === 1 ? projectSnapshot(candidates[0]) : null;
@@ -328,6 +343,7 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
       try {
         answer = agendaQuestion
           ? await askAgendaChangesFromDevice(text, controller.signal)
+          : agentOn && !turnFiles.length ? await askAgentFromDevice(text, controller.signal, { getCatalog: getChatCatalog })
           : await askFromDevice(text, controller.signal, {
             history,
             attachments: turnFiles,
@@ -336,10 +352,12 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
           });
       } catch (error) {
         if (!controller.signal.aborted) setMessages((prev) => [...prev, { id: aiId, role: 'ai', text: errorText(error), done: true, sources: [], error: true }]);
-        if (requestRef.current === controller) setStatus('idle');
+        if (requestRef.current === controller) { requestRef.current = null; setStatus('idle'); }
         return;
       }
       if (controller.signal.aborted || requestRef.current !== controller) return;
+      // 응답을 받았으면 요청은 끝났다: 남겨 두면 다음 전송이 막힌다(표시 중에는 status가 전송을 막음)
+      requestRef.current = null;
       if (answer.attachmentWarnings?.length) {
         const omittedIds = new Set(answer.attachmentWarnings.map((file) => file.id));
         setMessages((prev) => prev.map((message) => (message.id === userId ? {
@@ -349,6 +367,26 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
             : file)),
         } : message)));
         setBanner(`AI 요청 자료 한도를 넘어 이번 답변에서 제외된 파일: ${answer.attachmentWarnings.map(file => file.name).join(', ')}`);
+      }
+      if (answer.proposals) {
+        // AI 도구 호출 결과: 변경은 작업마다 기존 확인 카드로, 답변·되묻기는 글로 보여 준다
+        const scope = taskScope();
+        const memos = runtime().store.getMemos();
+        const cards = answer.proposals.map(p => {
+          if (p.taskAction) {
+            const { form, text: cardText } = buildTaskApprovalDraft(p.taskAction);
+            return { text: cardText, ...(form && { taskForm: form }), warnings: p.warnings };
+          }
+          const memo = p.document ? memos.find(m => m.title === p.document && !m.deletedAt) : null;
+          const draft = buildCommandApprovalDraft({ command: p.command, originalRequest: p.command, memoId: memo?.id ?? null, revision: memo?.revision ?? null, scope });
+          return { text: draft.text, ...(draft.chatCommand && { chatCommand: draft.chatCommand }), warnings: p.warnings };
+        });
+        const reply = cards.length ? [] : [{ id: aiId, role: 'ai', done: true, sources: [], text: answer.reply.message || '요청을 처리하지 못했어요. 다시 말해 주세요.' }];
+        setMessages(prev => [...prev, ...reply, ...cards.map(({ warnings, ...card }, i) => ({
+          id: i ? nextId() : aiId, role: 'ai', done: true, toolResult: true, sources: [], ...card,
+          text: [card.text, ...(warnings ?? [])].join('\n') }))]);
+        setStatus('idle');
+        return;
       }
       if (answer.taskAction) {
         const { form, text: replyText } = buildTaskApprovalDraft(answer.taskAction);
@@ -451,9 +489,10 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
       <View style={styles.flex}>
         <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]} onLayout={(e) => setHeaderBottom(e.nativeEvent.layout.y + e.nativeEvent.layout.height)}>
           <View pointerEvents="none" style={[styles.headerTitleWrap, { top: insets.top + spacing.sm }]}>
-            <Text style={styles.headerTitle} numberOfLines={1} accessibilityRole="header">
-              {(messages.length > 0 && chats.find((c) => c.id === chatId)?.title) || 'AI 채팅'}
-            </Text>
+            {/* 제목이 없는 새 대화는 글자 대신 Atria AI 책 아이콘을 머리글에 둔다(화면 읽기 프로그램에는 'AI 채팅') */}
+            {(messages.length > 0 && chats.find((c) => c.id === chatId)?.title)
+              ? <Text style={styles.headerTitle} numberOfLines={1} accessibilityRole="header">{chats.find((c) => c.id === chatId).title}</Text>
+              : <View accessible accessibilityRole="header" accessibilityLabel="AI 채팅"><AtriaBook size={24} busy={status !== 'idle'} label="AI 채팅" /></View>}
           </View>
           {lead.hidden ? <View style={{ width: 40 }} /> : <CircleButton icon="chevronLeft" label="뒤로 가기" onPress={lead.onPress} />}
           <View style={styles.headerRight}>
@@ -493,8 +532,6 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
 
         {messages.length === 0 ? (
           <View style={styles.empty}>
-            <AtriaBook size={40} busy={status !== 'idle'} />
-            <Text style={styles.emptyTitle}>Atria AI</Text>
             <OnceTip style={{ marginTop: 16, marginHorizontal: 24 }} tips={[{ id: 'ai-chat', text: '앱 안의 문서, 일정, 할 일에서 찾아 답해요. 무언가를 만들거나 바꾸는 작업은 확인하고 승인한 뒤에만 적용돼요.' }]} />
           </View>
         ) : (
@@ -554,6 +591,7 @@ export default function AiChatScreen({ navigation, route: navRoute }) {
       <View style={[styles.inputArea, { paddingBottom: keyboardUp ? spacing.xs : insets.bottom + spacing.xs }]}>
         <View style={styles.inputBox}>
           <TextInput
+            ref={inputRef}
             style={styles.input}
             value={input}
             onChangeText={setInput}
@@ -652,7 +690,6 @@ const styles = StyleSheet.create({
   banner: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginHorizontal: spacing.lg, marginBottom: spacing.sm, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.md, backgroundColor: colors.mintSoft },
   bannerText: { flex: 1, fontSize: font.caption + 1, color: colors.ink },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl, gap: spacing.sm },
-  emptyTitle: { fontSize: 15, color: colors.muted, marginTop: spacing.sm },
   list: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.lg, gap: spacing.lg },
   dayDivider: { alignSelf: 'center', fontSize: font.caption, color: colors.muted },
   pendingBar: { flexGrow: 0, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.cream },

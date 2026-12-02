@@ -150,7 +150,7 @@ export function approveProposal(ctx, proposalId, edits = {}, { reviewedRevision 
   } else {
     // kind를 그대로 넘겨서, 시간이 있는 할 일도 서버에서 할 일(tasks)로 남음. 원본 메모와의 연결도 같은 저장에 담음
     saved = addTask(ctx, {
-      kind: v.kind, title: v.title, date: dateKey(v.date), endDate: v.endDate, start: v.start, end: v.end, place: v.place, assignee: v.assignee, desc: v.body,
+      kind: v.kind, title: v.title, date: v.date, endDate: v.endDate, start: v.start, end: v.end, place: v.place, assignee: v.assignee, desc: v.body,
       ...(v.priority ? { priority: v.priority } : {}),
     }, { memoId: source ? source.id : null });
   }

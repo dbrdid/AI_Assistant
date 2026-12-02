@@ -43,6 +43,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { callSelfHosted, readUsage, selectRoute, type AIRoute } from './providers.ts';
+import { AGENT_INSTRUCTIONS, AGENT_LIMITS, AgentInputError, agentOutput, followUpRequestId, openAiAgentBody, parseAgentRequest } from './agent.mjs';
 import { createTranscribeHandlers } from "./transcribe.ts";
 import {
   AGENDA_INSTRUCTIONS, AGENDA_LIMITS, AGENDA_SCHEMA, agendaInputText, ANSWER_INSTRUCTIONS, ANSWER_SCHEMA, answerInputText,
@@ -110,6 +111,13 @@ const ROUTES = {
     maxInputChars: 20000,   // 앱 지시문 8,000자 + 요청 12,000자
     attempts: [
       { effort: effortOf(env("AI_QUERY_EFFORT"), "low"), timeoutMs: 40_000, maxOutputTokens: 1500 },
+    ],
+  },
+  agent: {
+    endpoint: "query",          // AI 채팅 질문 한도를 같이 쓴다
+    maxInputChars: 60000,
+    attempts: [
+      { effort: effortOf(env("AI_AGENT_EFFORT"), "low"), timeoutMs: 30_000, maxOutputTokens: 2048 },
     ],
   },
   query_plan: {
@@ -346,6 +354,21 @@ async function runRoute<T>(
 }
 
 // 시작(예약) → 라우트 실행 → 정산 → 응답. 엔드포인트 핸들러가 공통으로 사용
+// ai_begin_request가 거절한 이유 → HTTP 응답 (/agent와 같이 쓴다)
+function beginFailure(begin: { code?: string; limit?: number; plan?: string } | null): Response {
+  const map: Record<string, [number, string]> = {
+    FORBIDDEN: [403, "이 공간의 기록을 보낼 권한이 없습니다"],
+    CONSENT_REQUIRED: [403, "외부 AI 전송 동의가 필요합니다"],
+    IN_PROGRESS: [409, "같은 요청을 처리하고 있습니다. 잠시 후 다시 확인하세요"],
+    RESULT_UNKNOWN: [409, "이전 요청의 결과를 확인하지 못했습니다(사용 횟수에 포함됨). 다시 받으려면 새 client_request_id로 요청하세요"],
+    ALREADY_DONE: [409, "이미 처리된 요청입니다. 다시 받으려면 새 client_request_id로 요청하세요"],
+    REQUEST_ID_REUSED: [409, "같은 client_request_id에 다른 내용이 왔습니다"],
+    QUOTA_EXCEEDED: [429, "이번 달 AI 사용 한도를 모두 사용했습니다"],
+  };
+  const [status, message] = map[begin?.code ?? ""] ?? [400, "요청을 처리할 수 없습니다"];
+  return fail(status, begin?.code ?? "REJECTED", message, begin?.code === "QUOTA_EXCEEDED" ? { limit: begin.limit, plan: begin.plan } : {});
+}
+
 async function execute<T>(opts: {
   userId: string; route: Route; clientRequestId: string; workspaceId: string | null; inputHash: string;
   instructions: string; input: string | unknown[]; schemaName: string; schema: unknown; validate: (raw: unknown) => T | null;
@@ -383,19 +406,7 @@ async function execute<T>(opts: {
     console.error("ai_begin_request failed");
     return fail(500, "INTERNAL", "요청을 시작하지 못했습니다");
   }
-  if (!begin?.ok) {
-    const map: Record<string, [number, string]> = {
-      FORBIDDEN: [403, "이 공간의 기록을 보낼 권한이 없습니다"],
-      CONSENT_REQUIRED: [403, "외부 AI 전송 동의가 필요합니다"],
-      IN_PROGRESS: [409, "같은 요청을 처리하고 있습니다. 잠시 후 다시 확인하세요"],
-      RESULT_UNKNOWN: [409, "이전 요청의 결과를 확인하지 못했습니다(사용 횟수에 포함됨). 다시 받으려면 새 client_request_id로 요청하세요"],
-      ALREADY_DONE: [409, "이미 처리된 요청입니다. 다시 받으려면 새 client_request_id로 요청하세요"],
-      REQUEST_ID_REUSED: [409, "같은 client_request_id에 다른 내용이 왔습니다"],
-      QUOTA_EXCEEDED: [429, "이번 달 AI 사용 한도를 모두 사용했습니다"],
-    };
-    const [status, message] = map[begin?.code] ?? [400, "요청을 처리할 수 없습니다"];
-    return fail(status, begin?.code ?? "REJECTED", message, begin?.code === "QUOTA_EXCEEDED" ? { limit: begin.limit, plan: begin.plan } : {});
-  }
+  if (!begin?.ok) return beginFailure(begin);
   const requestId: string = begin.request_id;
 
   // 2) 모델 호출 (일시·형식 오류면 재시도)
@@ -1094,6 +1105,90 @@ async function checkWorkspaces(userId: string, ids: (string | null)[]): Promise<
   return bad.length ? fail(403, "FORBIDDEN", "멤버가 아닌 공간의 기록이 섞여 있습니다", { workspace_ids: bad }) : null;
 }
 
+// ---------------------------------------------------------------------
+// /agent: AI 채팅 도구 호출. 대화 상태는 앱이 들고 오고(Responses 항목), 조회 도구는 앱이 기기에서 실행한다.
+// 사용량: 사용자 요청 1건 = 1회. 같은 요청의 후속 호출(turn 1·2)은 첫 호출 성공 2분 안에만 받고 0회로 정산한다.
+// ponytail: 후속 호출도 예약 단계에서 1회 여유가 있어야 한다(ai_begin_request가 0단위를 받지 않음).
+//   한도의 마지막 1회로 시작한 요청은 후속 호출이 QUOTA_EXCEEDED가 될 수 있다. 0단위 예약이 필요하면 SQL 함수를 넓힌다.
+// ---------------------------------------------------------------------
+async function handleAgent(req: Request, userId: string): Promise<Response> {
+  const b = await readJson(req);
+  if (b instanceof Response) return b;
+  let p;
+  try { p = parseAgentRequest(b); }
+  catch (e) { return fail(400, "INVALID_REQUEST", e instanceof AgentInputError ? e.message : "요청 형식이 올바르지 않습니다"); }
+  let selected: AIRoute;
+  try { selected = selectRoute(req.headers.get("x-ai-route")); }
+  catch { return fail(400, "INVALID_AI_ROUTE", "지원하지 않는 AI 처리 방식입니다"); }
+  if (selected === "self_hosted") {
+    if (!env("SELF_HOSTED_URL") || env("SELF_HOSTED_SECRET").length < 32 || !env("SELF_HOSTED_MODEL")) return fail(503, "SELF_HOSTED_NOT_CONFIGURED", "자체 모델 서버가 준비되지 않았습니다");
+    const { data: consent, error } = await admin.from("consents").select("id").eq("account_id", userId)
+      .eq("consent_type", "SERVER_AI").is("revoked_at", null).limit(1);
+    if (error) return fail(500, "INTERNAL", "동의를 확인하지 못했습니다");
+    if (!consent?.length) return fail(403, "CONSENT_REQUIRED", "Supabase와 자체 모델 서버로의 전송 동의가 필요합니다");
+  }
+
+  // 후속 호출은 같은 계정의 성공한 첫 호출에 묶이고, 차례마다 정해진 요청 ID를 쓴다(같은 차례 재사용 불가)
+  let requestId = p.clientRequestId;
+  if (p.turn > 0) {
+    const { data: parent, error } = await admin.from("ai_requests").select("status, created_at")
+      .eq("account_id", userId).eq("client_request_id", p.clientRequestId).eq("endpoint", "query").maybeSingle();
+    if (error) return fail(500, "INTERNAL", "요청을 확인하지 못했습니다");
+    if (!parent || parent.status !== "SUCCEEDED" || Date.now() - Date.parse(parent.created_at) > AGENT_LIMITS.followUpWindowMs) {
+      return fail(409, "FOLLOW_UP_EXPIRED", "이어서 처리할 요청이 없거나 시간이 지났습니다. 다시 요청해 주세요");
+    }
+    requestId = await followUpRequestId(p.clientRequestId, p.turn);
+  }
+  const a = ROUTES.agent.attempts[0];
+  const provider = selected === "self_hosted" ? "self_hosted" : PROVIDER;
+  const model = selected === "self_hosted" ? env("SELF_HOSTED_MODEL") : a.model ?? MODEL;
+  const inputHash = await sha256Hex(`${selected}\nagent\n${p.turn}\n${p.last}\n${JSON.stringify(p.input)}`);
+  const { data: begin, error: beginErr } = await admin.rpc("ai_begin_request", {
+    p_account_id: userId, p_client_request_id: requestId, p_endpoint: "query", p_workspace_id: null,
+    p_input_hash: inputHash, p_provider: provider, p_model: model,
+  });
+  if (beginErr) { console.error("ai_begin_request failed"); return fail(500, "INTERNAL", "요청을 시작하지 못했습니다"); }
+  if (!begin?.ok) return beginFailure(begin);
+
+  let output: unknown[] | null = null, usage: Usage | undefined, responseId = "", code = "", timedOut = false;
+  if (selected === "self_hosted") {
+    const r = await callSelfHosted({ origin: env("SELF_HOSTED_URL"), secret: env("SELF_HOSTED_SECRET"), path: "/internal/agent",
+      instructions: AGENT_INSTRUCTIONS, input: p.input, tools: p.last ? [] : p.tools, schema: null,
+      maxOutputTokens: a.maxOutputTokens, timeoutMs: a.timeoutMs });
+    if (r.kind === "ok" && Array.isArray(r.json)) { output = agentOutput(r.json); usage = r.usage; }
+    else { timedOut = r.kind === "timeout"; code = timedOut ? "PROVIDER_TIMEOUT" : (r as { code?: string }).code ?? "PROVIDER_ERROR"; }
+  } else {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), a.timeoutMs);
+    try {
+      const res = await fetch(`${OPENAI_BASE_URL}/responses`, { method: "POST", signal: controller.signal,
+        headers: { "Authorization": `Bearer ${OPENAI_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify(openAiAgentBody({ model, input: p.input, tools: p.tools, last: p.last, maxOutputTokens: a.maxOutputTokens, effort: a.effort })) });
+      const data = await res.json().catch(() => null);
+      usage = readUsage(data?.usage); responseId = data?.id ?? "";
+      if (res.ok && data?.status === "completed") output = agentOutput(data.output);
+      else code = res.status === 429 ? "PROVIDER_RATE_LIMITED" : data?.status === "incomplete" ? "PROVIDER_INCOMPLETE" : "PROVIDER_ERROR";
+    } catch (e) {
+      timedOut = e instanceof DOMException && e.name === "AbortError";
+      code = timedOut ? "PROVIDER_TIMEOUT" : "PROVIDER_UNREACHABLE";
+    } finally { clearTimeout(timer); }
+  }
+
+  // 정산: 첫 호출만 1회. 실패는 기존 규칙대로(타임아웃은 결과 불명 UNKNOWN, 그 외 FAILED)
+  const status = output ? "SUCCEEDED" : timedOut ? "UNKNOWN" : "FAILED";
+  await finishRequest({
+    p_request_id: begin.request_id, p_status: status, p_provider_request_id: responseId || null,
+    p_input_tokens: usage?.input ?? null, p_output_tokens: usage?.output ?? null, p_error_code: output ? null : code,
+    p_model: model, p_attempts: 1,
+    p_cost_usd_micros: selected === "self_hosted" || !usage ? null : costMicros(model, usage.input, usage.cached, usage.output),
+    p_charged_units: p.turn === 0 ? 1 : 0,
+  });
+  if (!output) return fail(timedOut ? 504 : 502, code, "AI 처리에 실패했습니다. 다시 요청해 주세요");
+  return reply(200, { ok: true, request_id: begin.request_id, turn: p.turn, provider, model, output,
+    usage: { input_tokens: usage?.input ?? null, cached_tokens: usage?.cached ?? null, output_tokens: usage?.output ?? null },
+    remaining: begin.remaining });
+}
+
 async function handleQueryPlan(req: Request, userId: string): Promise<Response> {
   const b = await readJson(req);
   if (b instanceof Response) return b;
@@ -1254,6 +1349,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (userErr || !userData?.user) return fail(401, "AUTH_REQUIRED", "로그인이 필요합니다");
 
   const path = new URL(req.url).pathname.replace(/\/+$/, "");
+  if (path.endsWith("/agent")) return await handleAgent(req, userData.user.id);
   if (path.endsWith("/query/plan")) return await handleQueryPlan(req, userData.user.id);
   if (path.endsWith("/query/answer")) return await handleQueryAnswer(req, userData.user.id);
   if (path.endsWith("/agenda/judge")) return await handleAgendaJudge(req, userData.user.id);

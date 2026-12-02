@@ -39,7 +39,7 @@
 | --- | --- | --- |
 | `getTasks()` | | 날짜순, 같은 날은 시간 없는 것 먼저, 그다음 시작 시간순 |
 | `getTask(id)` | | 일정 또는 `null` |
-| `addTask(fields)` | `{title, date, endDate, start, end, priority, status, alarm, assignee, place, project, projectId, desc, kind}`. `title`·`date` 필수 | 새 일정. 기본값 중요도 `보통`, 상태 `진행 전`, 알림 `없음`. `kind`를 안 주면 시작 시간이 있을 때 `event`, 없으면 `task` |
+| `addTask(fields)` | `{title, date, endDate, start, end, priority, status, alarm, assignee, place, project, projectId, desc, kind}`. `title` 필수. 일정(`event`)은 `date`도 필수이고, 할 일(`task`)은 날짜 없이 만들 수 있음(서버 `due_at` null). 날짜가 없으면 시각·끝 날짜도 둘 수 없음 | 새 일정. 기본값 중요도 `보통`, 상태 `진행 전`, 알림 `없음`. `kind`를 안 주면 시작 시간이 있을 때 `event`, 없으면 `task` |
 | `updateTask(id, patch, {expectedRevision}?)` | 같은 필드 | 바뀐 일정 |
 | `deleteTask(id)` | | `true`. 이 일정을 연결한 메모에서도 빠짐. 공유 공간은 휴지통으로 |
 | `getTrashedTasks()` / `restoreTasks(ids)` / `deleteTasksForever(ids)` | | 공유 공간의 휴지통 목록 / 복구한 개수 / 영구 삭제한 개수 |

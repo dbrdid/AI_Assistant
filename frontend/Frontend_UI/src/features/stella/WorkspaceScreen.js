@@ -8,6 +8,7 @@ import { useCloudFiles, useFiles } from '../../data/files/FileStore';
 import GraphCanvas from './GraphCanvas';
 import SearchDock from './SearchDock';
 import SwipeNav from './SwipeNav';
+import QuickInputScreen from '../quick/screens/QuickInputScreen';
 import { useAllTasks } from '../../data/tasks/TaskStore';
 import { itemAccessOf, useProjects } from '../../data/projects/ProjectStore';
 import { useNoteRecorder } from '../record/components/useNoteRecorder';
@@ -23,7 +24,9 @@ import { enterSpace, useSpaceInfo, useWorkspaces, switchWorkspace } from '../../
 import ConfirmDialog from '../../shared/components/ConfirmDialog';
 import { useProposalActions } from '../proposal/useProposalActions';
 import { ROUTES, SPACE_TOOLS, TABS } from '../../navigation/routes';
-import { documentSubtitle, duplicateTitleSet, filterDocuments } from './model.mjs';
+import { documentSubtitle, duplicateTitleSet, filterDocuments, reverseSiblings } from './model.mjs';
+import { screens as commandScreens } from './appCommands.mjs';
+import { aiPolicy, askAgentFromDevice } from '../../integration/runtime';
 import { readMemoBlocks } from '../memo/utils/memoBlocks.mjs';
 import { readMemoReference } from '../memo/utils/memoReferences.mjs';
 import { palette as c, styles as s } from './theme';
@@ -260,6 +263,9 @@ export default function WorkspaceScreen({
   const [query, setQuery] = useState('');
   const [collapsed, setCollapsed] = useState(new Set());
   const [filter, setFilter] = useState(favoritesOnly ? 'favorites' : 'all');
+  // 이미 고른 필터를 다시 누르면 순서를 뒤집는다(형제끼리, 계층 유지)
+  const [reversed, setReversed] = useState(false);
+  const pickFilter = key => (filter === key ? setReversed(value => !value) : setFilter(key));
   const [reviewTab, setReviewTab] = useState('pending');
   const [error, setError] = useState('');
   const current = spaces.current;
@@ -288,7 +294,7 @@ export default function WorkspaceScreen({
     memoId: memo.id
   });
   const parentOf = new Map(documents.map(document => [document.id, document.parentId]));
-  const list = filterDocuments(documents, {
+  const listed = filterDocuments(documents, {
     query,
     favoritesOnly: filter === 'favorites'
   }).filter(document => {
@@ -302,6 +308,7 @@ export default function WorkspaceScreen({
     }
     return true;
   });
+  const list = reversed ? reverseSiblings(listed) : listed;
   const title = mode === 'documents' ? '문서' : mode === 'relations' ? '문서 관계' : mode === 'review' ? '작업 검토' : '작업 공간';
   const requestSearch = route?.params?.search === true;
   const selectedTab = { home: ROUTES.Home, documents: ROUTES.Memos, relations: ROUTES.Relations, review: ROUTES.Proposals }[mode];
@@ -337,13 +344,28 @@ export default function WorkspaceScreen({
       case 'project': return go(ROUTES.ProjectEdit);
     }
   }
-  const askDock = note.recording ? note.bar : <SearchDock docs={searchDocs} tasks={allTasks} projects={allProjects} files={[...files, ...cloudFiles]} spaceNames={spaceNames} bottomInset={insets.bottom} onOpen={id => go(ROUTES.MemoEdit, { memoId: id })} onOpenEntity={openSearchEntity} onAskAI={prompt => go(ROUTES.AiChat, prompt ? { initialPrompt: prompt } : undefined)}
+  const askDock = note.recording ? note.bar : <SearchDock docs={searchDocs} tasks={allTasks} projects={allProjects} files={[...files, ...cloudFiles]} spaceNames={spaceNames} bottomInset={insets.bottom} onOpen={id => go(ROUTES.MemoEdit, { memoId: id })} onOpenEntity={openSearchEntity} onAskAI={(prompt, extra) => go(ROUTES.AiChat, prompt || extra ? { ...(prompt && { initialPrompt: prompt }), ...extra } : undefined)} onAskInline={askInline}
     onAction={handleDockAction} onOverlayChange={setDockOverlay} />;
+  // 검색 화면의 AI: 답은 그 자리에, 화면 이동은 바로, 확인이 필요한 변경은 AI 채팅의 확인 카드로 이어 준다
+  async function askInline(text, signal) {
+    if (!['external', 'self_hosted'].includes(aiPolicy().route) || readPreference('settings', {}).ai?.agent === false) {
+      go(ROUTES.AiChat, { initialPrompt: text });
+      return null;
+    }
+    const r = await askAgentFromDevice(text, signal);
+    const screen = r.proposals.length === 1 && r.proposals[0].name === 'open_screen' ? commandScreens[r.proposals[0].args.screen] : null;
+    if (screen) { go(screen); return null; }
+    if (r.proposals.length) {
+      const what = r.proposals.map(p => p.taskAction?.fields?.title ?? p.command).join(', ');
+      return { text: `확인이 필요한 작업 ${r.proposals.length}개: ${what}`, action: { label: 'AI 채팅에서 확인하기', run: () => go(ROUTES.AiChat, { initialPrompt: text }) } };
+    }
+    return { text: r.reply.message || '답을 찾지 못했어요. 조금 더 구체적으로 물어봐 주세요.' };
+  }
   let content;
   if (mode === 'documents') {
     content = <FlatList showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} data={list} keyExtractor={memo => memo.id} contentContainerStyle={s.page} keyboardShouldPersistTaps="handled" ListHeaderComponent={<>{intro}<View style={s.search}><Icon name="search" size={17} color={c.muted} /><TextInput autoFocus={requestSearch} accessibilityLabel="문서 검색" placeholder="제목이나 내용으로 검색" placeholderTextColor={c.subtle} value={query} onChangeText={setQuery} style={s.searchInput} />{query ? <IconButton name="x" label="검색어 지우기" onPress={() => setQuery('')} /> : null}</View><View style={[s.filters, { alignItems: 'center' }]}>{[['all', '모든 문서'], ['favorites', '즐겨찾기']].map(([key, label]) => <Pressable key={key} accessibilityRole="tab" accessibilityState={{
           selected: filter === key
-        }} onPress={() => setFilter(key)} style={[s.filter, filter === key && s.filterOn]}><Text style={[s.filterText, filter === key && s.filterTextOn]}>{label}</Text></Pressable>)}{embedded && canEdit && <><View style={{ flex: 1 }} /><Pressable accessibilityRole="button" accessibilityLabel="새 문서 작성" onPress={() => go(ROUTES.MemoEdit)} hitSlop={6} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, paddingHorizontal: 4 }, pressed && { opacity: .6 }]}><Icon name="plus" size={14} color={c.muted} /><Text style={s.filterText}>추가</Text></Pressable></>}</View></>} renderItem={({
+        }} accessibilityHint={filter === key ? '다시 누르면 순서를 반대로 바꿉니다' : undefined} onPress={() => pickFilter(key)} style={[s.filter, filter === key && s.filterOn, { flexDirection: 'row', alignItems: 'center', gap: 3 }]}><Text style={[s.filterText, filter === key && s.filterTextOn]}>{label}</Text>{filter === key && <Icon name={reversed ? 'chevronUp' : 'chevronDown'} size={12} color={c.ink} />}</Pressable>)}{embedded && canEdit && <><View style={{ flex: 1 }} /><Pressable accessibilityRole="button" accessibilityLabel="새 문서 작성" onPress={() => go(ROUTES.MemoEdit)} hitSlop={6} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, paddingHorizontal: 4 }, pressed && { opacity: .6 }]}><Icon name="plus" size={14} color={c.muted} /><Text style={s.filterText}>추가</Text></Pressable></>}</View></>} renderItem={({
       item
     }) => <DocumentRow memo={item} compact={!query} duplicate={duplicateTitles.has(memoTitle(item))} onMore={onMore} onPress={() => open(item)} hasChildren={parentIds.has(item.id)} collapsed={collapsed.has(item.id)} onToggle={() => setCollapsed(previous => {
       const next = new Set(previous);
@@ -362,8 +384,9 @@ export default function WorkspaceScreen({
   } else if (mode === 'relations') {
     content = <GraphCanvas key={current?.id} navigation={navigation} />;
   } else {
+    // 개요: 문서 섹션 아래에 항목 목록, 화면 아래 프로젝트 패널(위로 밀어 올려 펼침). 항목을 길게 눌러 프로젝트로 끌어 놓으면 연결된다.
     content = <>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.homePage}>
+      <QuickInputScreen linkOnly navigation={navigation} header={<View style={{ marginBottom: 8 }}>
         {memos.length > 5 && <HomeSection title="최근 문서"><ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.recentRail} contentContainerStyle={s.recentRailContent}>
           {memos.slice(0, 6).map(memo => <RecentDocument key={memo.id} memo={memo} duplicate={duplicateTitles.has(memoTitle(memo))} photo={files.find(file => file.id === memo.photos?.[0])} onPress={() => open(memo)} />)}
         </ScrollView></HomeSection>}
@@ -377,7 +400,7 @@ export default function WorkspaceScreen({
           {!documents.length && <Text style={s.emptyInline}>아직 작성한 문서가 없습니다.</Text>}
         </HomeSection>
         {appUpdate && <Pressable accessibilityRole="button" accessibilityLabel={`새 버전 ${appUpdate.version} 받기`} onPress={() => Linking.openURL(appUpdate.url)} style={s.homeReview}><Icon name="arrowUp" size={18} color={c.muted} /><Text style={s.rowTitle}>새 버전 {appUpdate.version}</Text><Text style={s.linkText}>받기</Text></Pressable>}
-      </ScrollView>
+      </View>} />
       {!embedded && askDock}
     </>;
   }

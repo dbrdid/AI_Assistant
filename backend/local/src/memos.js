@@ -1,5 +1,5 @@
 import { fail } from './errors.js';
-import { LIMITS, bool, id, idList, isUuid, onlyKeys, positiveInt, strokesJson, text, uuid } from './validate.js';
+import { LIMITS, bool, distinctIds, id, idList, isUuid, onlyKeys, positiveInt, strokesJson, text, uuid } from './validate.js';
 import { noteIdOf, queueNoteLink } from './tasks.js';
 
 const FIELDS = ['title', 'body', 'strokes', 'photos', 'taskIds', 'favorite'];
@@ -269,7 +269,7 @@ export function trashMemo(ctx, memoId, { promoteChildren = false } = {}) {
 
 function eachExisting(ctx, ids, field, fn) {
   let count = 0;
-  for (const memoId of idList(ids, field)) {
+  for (const memoId of distinctIds(ids, field)) {
     const current = row(ctx, memoId);
     if (current && fn(current)) count++;
   }

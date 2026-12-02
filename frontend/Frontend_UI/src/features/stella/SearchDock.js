@@ -2,7 +2,7 @@
 // 검색을 누르면 돋보기가 검색창으로 길게 늘어나며 검색 화면이 열린다: 맨 위 AI에게 묻기, 아래로 오늘, 어제, 이번 주,
 // 이번 달, 이전 문서. 검색창 오른쪽 필터에서 정렬과 제목만 검색을 고른다. 새로 만들기는 음성 메모, 캘린더, 문서, 프로젝트.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, BackHandler, Easing, Keyboard, Platform, Pressable, ScrollView, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Animated, BackHandler, Easing, Keyboard, Platform, Pressable, ScrollView, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import Icon from '../../shared/components/Icon';
 import { SheetModal } from '../../shared/components/Motion';
 import { documentSubtitle, duplicateTitleSet, filterDockEntities } from './model.mjs';
@@ -24,8 +24,50 @@ export function groupByAge(items, now = Date.now()) {
   return groups;
 }
 
-export default function SearchDock({ docs, tasks = [], projects = [], files = [], spaceNames = {}, bottomInset, onOpen, onOpenEntity, onAskAI, onAction, onOverlayChange }) {
-  const { width } = useWindowDimensions();
+export default function SearchDock({ docs, tasks = [], projects = [], files = [], spaceNames = {}, bottomInset, onOpen, onOpenEntity, onAskAI, onAskInline, onAction, onOverlayChange }) {
+  // 검색 화면의 AI: 화면을 옮기지 않고 그 자리 입력 바에서 묻고 답을 본다. 화면 이동 요청은 바로 이동한다.
+  const [asking, setAsking] = useState(false);
+  // 하단 가운데 AI → 채팅: 입력창이 좌우로 넓어진 뒤(0.1초) 화면 전체로 커지고(0.17초) 채팅 화면으로 바뀐다
+  const pillRef = useRef(null);
+  const originRef = useRef(null);   // 덮개 기준점(이 화면의 왼쪽 위)과 크기
+  const [pillGrow, setPillGrow] = useState(null);   // { x, y, w, h }
+  const growAnim = useRef(new Animated.Value(0)).current;
+  const openChat = () => {
+    if (pillGrow) return;
+    const target = pillRef.current, origin = originRef.current;
+    if (!target?.measureInWindow || !origin?.measureInWindow) { onAskAI('', { fromDock: true }); return; }
+    origin.measureInWindow((ox, oy, ow, oh) => target.measureInWindow((x, y, w, h) => {
+      growAnim.setValue(0);
+      setPillGrow({ x: x - ox, y: y - oy, w, h, W: ow, H: oh });
+      Animated.sequence([
+        Animated.timing(growAnim, { toValue: 1, duration: 100, easing: Easing.out(Easing.cubic), useNativeDriver: false }),
+        Animated.timing(growAnim, { toValue: 2, duration: 170, easing: Easing.inOut(Easing.cubic), useNativeDriver: false }),
+      ]).start(() => {
+        // 채팅 화면이 덮개와 같은 배경색으로 위에 그려지므로, 그린 뒤 덮개를 걷어도 깜빡이지 않는다
+        onAskAI('', { fromDock: true });
+        setTimeout(() => setPillGrow(null), 300);
+      });
+    }));
+  };
+  const [askText, setAskText] = useState('');
+  const [askState, setAskState] = useState({ busy: false, reply: null });
+  const askAbort = useRef(null);
+  const startAsk = () => { if (!onAskInline) { hide(); onAskAI(query.trim()); return; } setAskText(query.trim()); setAskState({ busy: false, reply: null }); setAsking(true); };
+  const sendAsk = async () => {
+    const text = askText.trim();
+    if (!text || askState.busy) return;
+    askAbort.current?.abort(); const controller = new AbortController(); askAbort.current = controller;
+    setAskState({ busy: true, reply: null });
+    try {
+      const reply = await onAskInline(text, controller.signal);
+      if (controller.signal.aborted) return;
+      if (!reply) { setAsking(false); hide(); return; }   // 화면 이동 같은 바로 처리된 요청
+      setAskState({ busy: false, reply });
+    } catch (error) {
+      if (!controller.signal.aborted) setAskState({ busy: false, reply: { text: error?.message || 'AI 요청에 실패했어요.' } });
+    }
+  };
+  const { width, height } = useWindowDimensions();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('updated');
@@ -43,8 +85,9 @@ export default function SearchDock({ docs, tasks = [], projects = [], files = []
   const grow = useRef(new Animated.Value(0)).current;
   const input = useRef(null);
   const animate = to => Animated.timing(grow, { toValue: to, duration: 240, easing: Easing.out(Easing.cubic), useNativeDriver: false });
-  const show = () => { setMenu(false); setOpen(true); animate(1).start(() => input.current?.focus()); };
-  const hide = () => { filterAfterKeyboard.current = false; Keyboard.dismiss(); animate(0).start(() => { setOpen(false); setQuery(''); }); };
+  // focusSearch=false: AI 입력 바로 바로 열 때(검색창이 포커스를 가져가지 않게)
+  const show = (focusSearch = true) => { setMenu(false); setOpen(true); animate(1).start(() => { if (focusSearch !== false) input.current?.focus(); }); };
+  const hide = () => { filterAfterKeyboard.current = false; askAbort.current?.abort(); Keyboard.dismiss(); animate(0).start(() => { setOpen(false); setQuery(''); setAsking(false); }); };
   useEffect(() => {
     onOverlayChange?.(open || menu);
     return () => onOverlayChange?.(false);
@@ -88,10 +131,28 @@ export default function SearchDock({ docs, tasks = [], projects = [], files = []
     {open && <Animated.View accessibilityViewIsModal style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: c.background, opacity: grow }}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 56, paddingBottom: 120 }}>
         <Text style={[s.pageTitle ?? {}, { color: c.text, fontSize: 26, fontWeight: '700', marginBottom: 12 }]} accessibilityRole="header">검색</Text>
-        <Pressable accessibilityRole="button" onPress={() => { hide(); onAskAI(query.trim()); }} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 }, pressed && { opacity: .6 }]}>
+        {asking ? <View style={{ minHeight: 52, justifyContent: 'center' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Icon name="sparkles" size={20} color={c.muted} />
+            <TextInput autoFocus value={askText} onChangeText={setAskText} onSubmitEditing={sendAsk} returnKeyType="send" editable={!askState.busy}
+              accessibilityLabel="AI에게 물어볼 내용" placeholder="AI에게 무엇이든 물어보기" placeholderTextColor={c.subtle}
+              style={{ flex: 1, color: c.text, fontSize: 15, minHeight: 44, paddingVertical: 8 }} />
+            {askState.busy ? <ActivityIndicator color={c.muted} accessibilityLabel="AI가 답하는 중" />
+              : <Pressable accessibilityRole="button" accessibilityLabel="보내기" disabled={!askText.trim()} onPress={sendAsk} hitSlop={8}
+                style={({ pressed }) => [{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }, (pressed || !askText.trim()) && { opacity: .5 }]}>
+                <Icon name="send" size={18} color={c.text} /></Pressable>}
+          </View>
+          {!!askState.reply && <View accessibilityLiveRegion="polite" style={{ paddingLeft: 30, paddingBottom: 10 }}>
+            <Text selectable style={{ color: c.text, fontSize: 15, lineHeight: 22 }}>{askState.reply.text}</Text>
+            {!!askState.reply.action && <Pressable accessibilityRole="button" onPress={() => { hide(); askState.reply.action.run(); }} hitSlop={6}
+              style={({ pressed }) => [{ marginTop: 8, minHeight: 44, justifyContent: 'center' }, pressed && { opacity: .6 }]}>
+              <Text style={{ color: c.muted, fontSize: 14, fontWeight: '600' }}>{askState.reply.action.label}</Text></Pressable>}
+          </View>}
+        </View>
+        : <Pressable accessibilityRole="button" onPress={startAsk} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 }, pressed && { opacity: .6 }]}>
           <Icon name="sparkles" size={20} color={c.muted} />
           <Text style={{ color: c.text, fontSize: 15, flex: 1 }} numberOfLines={1}>{query.trim() ? `AI에게 "${query.trim()}" 물어보기` : 'AI에게 무엇이든 물어보기'}</Text>
-        </Pressable>
+        </Pressable>}
         {results.map(group => <View key={group.name}>
           <Text style={[s.homeSectionLabel, { marginTop: 14, marginBottom: 4 }]}>{group.name}</Text>
           {group.items.map(d => {
@@ -147,7 +208,7 @@ export default function SearchDock({ docs, tasks = [], projects = [], files = []
           <Icon name="x" size={18} color={c.muted} />
         </Pressable>
         : <Animated.View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, opacity: fade }}>
-          <Pressable accessibilityRole="button" accessibilityLabel="AI에게 질문하기" onPress={() => onAskAI('')} style={({ pressed }) => [s.askPill, pressed && { opacity: .6 }]}>
+          <Pressable ref={pillRef} accessibilityRole="button" accessibilityLabel="AI에게 질문하기" onPress={openChat} style={({ pressed }) => [s.askPill, pressed && { opacity: .6 }]}>
             <Icon name="sparkles" size={17} color={c.muted} /><Text style={s.homeSearchText}>AI에게 질문하기</Text>
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="새로 만들기" accessibilityState={{ expanded: menu }} onPress={() => setMenu(!menu)} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' }}>
@@ -155,6 +216,19 @@ export default function SearchDock({ docs, tasks = [], projects = [], files = []
           </Pressable>
         </Animated.View>}
     </View>
+
+    <View ref={originRef} collapsable={false} pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
+    {!!pillGrow && <Animated.View pointerEvents="none" style={{ position: 'absolute', zIndex: 50, elevation: 50, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, overflow: 'hidden',
+      backgroundColor: growAnim.interpolate({ inputRange: [0, 1, 2], outputRange: [c.surface, c.surface, c.background] }),
+      left: growAnim.interpolate({ inputRange: [0, 1, 2], outputRange: [pillGrow.x, 0, 0] }),
+      width: growAnim.interpolate({ inputRange: [0, 1, 2], outputRange: [pillGrow.w, pillGrow.W, pillGrow.W] }),
+      top: growAnim.interpolate({ inputRange: [0, 1, 2], outputRange: [pillGrow.y, pillGrow.y, 0] }),
+      height: growAnim.interpolate({ inputRange: [0, 1, 2], outputRange: [pillGrow.h, pillGrow.h, pillGrow.H] }),
+      borderRadius: growAnim.interpolate({ inputRange: [0, 1, 2], outputRange: [22, 22, 0] }) }}>
+      <Animated.View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, opacity: growAnim.interpolate({ inputRange: [0, 1, 1.5, 2], outputRange: [1, 1, 0, 0] }) }}>
+        <Icon name="sparkles" size={17} color={c.muted} /><Text style={s.homeSearchText}>AI에게 질문하기</Text>
+      </Animated.View>
+    </Animated.View>}
 
     <SheetModal visible={filters} onClose={() => setFilters(false)} label="검색 필터">
       <View style={s.handle} />

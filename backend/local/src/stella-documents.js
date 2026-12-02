@@ -22,16 +22,43 @@ export function normalizeBlocks(blocks) {
     const id = typeof block.id === 'string' && block.id.length < 100 ? block.id : `block-${index}`;
     if (ids.has(id)) throw new Error('블록 ID가 중복되었습니다');
     ids.add(id);
-    if (block.type === "table") return { id, type: "table", text: "", checked: false, rows: tableRows(block.rows) };
+    const groupId = typeof block.groupId === 'string' && block.groupId.length > 0 && block.groupId.length < 100 ? block.groupId : undefined;
+    if (block.type === "table") return { id, type: "table", text: "", checked: false, rows: tableRows(block.rows), ...(groupId && { groupId }) };
     return {
       id,
       type: block.type,
       text: block.text,
-      checked: block.type === 'task' && block.checked === true
+      checked: block.type === 'task' && block.checked === true,
+      ...(groupId && { groupId })
     };
   });
 }
-export const blocksText = blocks => blocks.map(block => block.type === "table" ? tableRows(block.rows).map(row => row.join("\t")).join("\n") : block.type === 'bullet' ? `• ${block.text}` : block.type === 'task' ? `${block.checked ? '[x]' : '[ ]'} ${block.text}` : block.text).join('\n\n');
+const blockLine = block => block.type === "table" ? tableRows(block.rows).map(row => row.join("\t")).join("\n") : block.type === 'bullet' ? `• ${block.text}` : block.type === 'task' ? `${block.checked ? '[x]' : '[ ]'} ${block.text}` : block.text;
+export const blocksText = blocks => blocks.map((block, i) => (i === 0 ? '' : block.groupId && block.groupId === blocks[i - 1].groupId ? '\n' : '\n\n') + blockLine(block)).join('');
+
+/**
+ * 본문 글자 → 블록 (다른 기기에서 온 문서처럼 블록 캐시가 없을 때). 빈 줄로 나뉜 덩어리가 문단, 그 안의 줄이 문장 블록.
+ * 다시 글로 바꿨을 때 본문과 한 글자라도 다르면 null (호출 쪽이 본문 전체를 블록 하나로 연다).
+ * ID는 본문 위치로 정해 같은 본문이면 늘 같다(번호·AI 제안이 다시 열어도 같은 블록을 가리킴).
+ */
+export function blocksFromBody(body) {
+  const text = String(body ?? '');
+  if (!text.includes('\n')) return null;
+  const blocks = [];
+  text.split('\n\n').forEach((part, g) => {
+    const lines = part.split('\n');
+    const groupId = lines.length > 1 ? `body-g${g}` : undefined;
+    lines.forEach((line, l) => {
+      const id = `body-${g}-${l}`;
+      const task = /^\[( |x)\] /.exec(line);
+      if (line.startsWith('• ')) blocks.push({ id, type: 'bullet', text: line.slice(2), checked: false, ...(groupId && { groupId }) });
+      else if (task) blocks.push({ id, type: 'task', text: line.slice(4), checked: task[1] === 'x', ...(groupId && { groupId }) });
+      else blocks.push({ id, type: 'paragraph', text: line, checked: false, ...(groupId && { groupId }) });
+    });
+  });
+  if (blocks.length > 1000) return null;
+  return blocksText(blocks) === text ? blocks : null;
+}
 export function documentTree(documents) {
   const ids = new Set(documents.map(document => document.id));
   const byParent = new Map();
@@ -95,7 +122,7 @@ export function createStellaDocumentStore({
       const blocks = normalizeBlocks(JSON.parse(row.blocks_json));
       if (blocksText(blocks) === memo.body) return blocks;
     }
-    return [{
+    return blocksFromBody(memo.body) ?? [{
       id: 'body',
       type: 'paragraph',
       text: memo.body,

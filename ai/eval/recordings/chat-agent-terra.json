@@ -1,0 +1,1248 @@
+{
+ "1": [
+  [
+   {
+    "arguments": "{\"title\":\"Test\"}",
+    "call_id": "call_d39c626289524130812c658394fd73a9",
+    "id": "fc_0448a546c229b111016b0ce7094b5487d0bb7056f2395eabc2",
+    "name": "create_document",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "2": [
+  [
+   {
+    "arguments": "{\"title\":\"회의록2\"}",
+    "call_id": "call_a7d5d87693734feab5112e069211675e",
+    "id": "fc_081e28eee2f35116016b0ce70bc70c87d0a6d34dd41c529b00",
+    "name": "create_document",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "3": [
+  [
+   {
+    "arguments": "{\"title\":\"주간 보고\"}",
+    "call_id": "call_7506908e63664468a77d3cf7ff34c52d",
+    "id": "fc_063bcac3e4cff4b5016b0ce70d8aa487d09260b41aa13f3f13",
+    "name": "create_document",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "5": [
+  [
+   {
+    "arguments": "{\"title\":null}",
+    "call_id": "call_4cd2c78d27354cdb95edacbec1cc1290",
+    "id": "fc_0ca0928b1ac37456016b0ce71b126887d097ae309e89cbb4c5",
+    "name": "create_document",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "7": [
+  [
+   {
+    "arguments": "{\"title\":\"아이디어 노트\"}",
+    "call_id": "call_e6280e72cb824940aa3aa0a7c4a71e5c",
+    "id": "fc_0c64e477cde40722016b0ce71cc90487d09b5107d890c72b08",
+    "name": "create_document",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "9": [
+  [
+   {
+    "arguments": "{\"title\":\"가계부\"}",
+    "call_id": "call_bab4cc6a64b3487ab7c04e487e0ce82e",
+    "id": "fc_0a91d82b731d0ad9016b0ce71e9b1487d0bf2b915a1d6c13c9",
+    "name": "create_document",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "11": [
+  [
+   {
+    "arguments": "{\"title\":\"운동 일지\"}",
+    "call_id": "call_95ccb47651bc43fb8a2c986db2320ac8",
+    "id": "fc_049e8fc2fcae3c6a016b0ce7e1def887d0b6d6d6624797b17d",
+    "name": "create_document",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "14": [
+  [
+   {
+    "arguments": "{\"title\":\"영어 단어장\"}",
+    "call_id": "call_d1b1b6d2ae2d4cee86425deb7e51ecad",
+    "id": "fc_00e1b26da69d40ce016b0ce7e3e0b487d0b6a3e9a68365718d",
+    "name": "create_document",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "16": [
+  [
+   {
+    "arguments": "{\"title\":null}",
+    "call_id": "call_f033c65a184b4c72974b809c9fcee552",
+    "id": "fc_04576a07f5c02083016b0ce7e5763087d0918303851ef66887",
+    "name": "create_document",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "18": [
+  [
+   {
+    "arguments": "{\"title\":\"장보기 목록\"}",
+    "call_id": "call_240acf88f29f40edae042f129fb4ef4a",
+    "id": "fc_008cb14c2d0da332016b0ce7e6f07087d0884d23cebce8742e",
+    "name": "create_document",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "20": [
+  [
+   {
+    "content": [],
+    "encrypted_content": "gAAAAABrDOfo7Orraq2fSrkFKvIWyqUgyiqMCLSzbpqrQBfwOriFU_vLvVn7ItdSswqiHnEPG7tdDLWauWeZrDJ1VY0R9vpLpfRfTgh-fongj8hQqHVARqdtX1ysTe3NNOCPRGZg_IAo5nrAL4e1uxt3IXO1vdCxFamPg-TW7q6D5zf1v5ChI5_cwRpoqlqxIP55non5ORKov0rQLhyOKPOdx2MKRKIwzc-RBJLfPrY8DboGhXV7KtbE51FAytfW6huuLytpbOds1qra4uMmMhnV9wUbsu3WHoRv9DLcLgMvPfgpOedM9YDSpQ8a34XVe47cyxdYhyc1RhX6nKgBBic-6-08L_0lztRcP0FNJxeCJmGQSZoYo9kcKlCFdwNbOd52NwebxCTbxKXIhfcjZmG07Oj6gk3KAXAm1o4Flne_MnU-cib0-CUV2DFsx11kf96oUnnQcNNfkf2HOgrAWz4LX7geCHSrsmaWMaNwBfu-W61fQ702OnnevWVEO5lnNng6a6IqL-qw1Q-_pm3tzkuDcvwpdXtbTT5ILLRdKSNij26ot2idMCZJsW7jaaowR4myJlptq1qxMBIXpo_FkYVydaQI1GV0IcS3_Hf3ZevScp5TBCCjq1fmKKAIBHKqqvLOJRM9nZsdfOGBG87m2O-XdNiEPzo2UP8AhuB2PuSZPzMxD8-PJCMOFy-DVMbugf-NTtRZ0lLkYd94iqzvex-7kJIYobXQAzvlMv14VAMH07cpjPQIbpU-3LPLeNqZEdUh6pp-wWQM5Pc9GPjtzHbEMgdQog7JsoaK8bCkGCJKjJ1vR1Nb2soUFW58LgybW1LJL-H2HPmoeJGi03RphTglbYZeVIBmcAqFIoz2Oz_DUrX707Gc2M2vXjqGgFqrnOJa50SjRHLA30Mhe3l-SAMyIIFMzmCWOAnoKdXw15MjoPF4Rt3nUiBp7A58NCU_mISJ4sRWAxuRcOaDjxB4cMPMBu-nTfxYFZcm6xVwS_JdeHu9UuvfBczAIyTTqNXymFdJSgXBVGKE0x5i9jCfVImIRYAR8MMo6oXT2lyfVL6kuF_LDFBpGdzeiB_mHlEDO40AJqFvRkSpVV53Ncpewb4UPtjE0rpKKNNUfDTW7ooNKecNJJQPzes8AGlI2MZqQJejllFx6TmG2FAFSefDl3C3n8anRZS-4iNsGdGX4axChgqIiAjC2pLH48eD_dbncl3eJICH_4I6DewsLFbiw7aHK3qfe4aIy5e3KQy9043IJY1fDspRwqgchER4jre3pi5QIQW_8-ozGccdMDJDo4c7YFYvWwjf6_W5SQg2Ksk2b7Jwrb7F3VTSuXbsAcbhwcOH5bvtYDtOTXsz8Gb728E1uOc8agEBK_ls0VNg9wyadJDLiE7-4pGwhCM88OTqa-LCMKdxstwk0Ziqzb4ZYnVOwn98THTEeyxCvXjOnyRXD8PUUxQmnA4Wl6JKxzfoibPuPxIK1Kk0UbEb3Tc8hvIIH-V8GVQlGVTTPivp3jqZnnDo9WuJF4Pplfz1PakOCqqpG5ezWYRRBLvjBGkHoPL0lhwN7CySFbhUmlIu3-7O_bZpXC9sxyYdnnMEtqzprYMofORm_WXbmJ6Hc2f3Hl15L5wftXJlmm5GRFOQ57FGy4Ynmit-RD6vCL7P2uAniKTqP5WpjabUvEb6idfFW9LozasnjFR34jIG2Ijq_pjTWUwPiEAb2hW3W11how_8ztL_NDrvIWePiPZ_M6OXM9dlCGLh42XVJ7mPAwy7f8oDVsWckuxnOhezecZ0F8Nt1YQ-KXh-L1YwkzMqAlyAMGm26rlWJ0ud0H3pUdU9QQzDOqGw5AnghhXiS9eUBfmXG5XQ0PJ14geKLjplbQD3fkxA8OB_8DuP2oIw3hPnTjG7bmLHsyaTKE-eKFvoRKrPURGoyrDfZnQd_1Q8Z4br6IE2K3KhnOvvXreZqjMmtpMNqO9-2gVIyjrvbGfGhVS77yuLr_WgQrvd_-IeIe1sbvoSER8421sThp-KYKKGCG66N0iXoO2yCR3eZrjtUYEpdBTF0pfsnrs00wrpQve1jYH38KXcYkbD77bVZPTUEk2-dBqXrBPx_hABTy7ZkpWQSHPJ9w1IV2NQFAjbMInQ51jr61kLBibAV-5vmiQCuuhmL6ilMm3eoV72hZumXFZaNi0tj9Ou9yQKGUkKrbe5ah-fKUysi8Kt1SfiLcI0UhDUGFx2qyGz4k2hG7dFtPn7echh6B9WXPVyJr_PkBsQqfQM-w4SIlNdffBMF9eDCwZ-P5r1EjYW2XmEJlihdo7jAnz8RWCnU86ctYVbVau5L5lms-0yA8p6HtICRNAycyRvpZFh5P6C5oh0Ko7BsJ500jEdcAbq178x1AcAInLDVc1fTD3TmVk-5zTRBubZI2hgCCoJNqXtMuDX1KyMZBpDx-MKziYlGOOWKLAZYbqU1egrfWvogZSmwn_iacXvloe-hvUNNwVYHYSeW555_-Tyfoxfctdcw94nYngx09ZZKHe41DJF0ur4pRH0XCVDNVzG7MNv7PILktEpesR45kDDCyU64Ms7FMRhC8KUo4asGSEYz0BD5ZwuQsfRbErOpymGs_d9bapnkSPXq8s_FcD9uCRdT4CZNlMFML18i3OcxamILJjdfhJtyi2msG_j3Oc2f5sWHsFsXLEOiRuEXP0GLKYpcGBJeO3XvKG1_Zp4er2lQN83aySnxoCIHT3cT_Lt9t5mWUGxda1PcknvigYlo5okGKYNCjhQUL5_PMHF7JQaAEBEQbVKiQDD7n_-N8Hh9AzHiNKqTWb3CsLiqUXUoGSjkgVtGjMiYrBSnNx4cyRYwAEDIUjkIED-nuYY7yaBHgYb43xOAMENd5S8eIKQsp1gqkBYoW7SS7aosd7_O5Zzbvl50j61AQ==",
+    "id": "rs_0208a5ccd50197d0016b0ce7e8f32887d0a10c4d59d41378fa",
+    "summary": [],
+    "type": "reasoning"
+   },
+   {
+    "arguments": "{\"title\":null}",
+    "call_id": "call_00bedd1426bb4f799ae6740e8b775459",
+    "id": "fc_0208a5ccd50197d0016b0ce7e8ffa087d0971022200b66a2ca",
+    "name": "create_document",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "23": [
+  [
+   {
+    "arguments": "{\"title\": \"월요일\"}",
+    "call_id": "call_66aa7fa7a50244f98aac622336439032",
+    "id": "fc_0b76c5fb273c0bc6016b0ce7ea8be487d08e8de0ca81378d86",
+    "name": "create_document",
+    "status": "completed",
+    "type": "function_call"
+   },
+   {
+    "arguments": "{\"title\": \"화요일\"}",
+    "call_id": "call_f2f18f3fe5e8421f9bffc18cd426d2b8",
+    "id": "fc_0b76c5fb273c0bc6016b0ce7eb135087d0a8226c114d77fad7",
+    "name": "create_document",
+    "status": "completed",
+    "type": "function_call"
+   },
+   {
+    "arguments": "{\"title\": \"수요일\"}",
+    "call_id": "call_e3970d17ab0b4eba80a7201b2e680ca4",
+    "id": "fc_0b76c5fb273c0bc6016b0ce7eb135087d0832d79bfd2eaba1d",
+    "name": "create_document",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "25": [
+  [
+   {
+    "arguments": "{\"kind\": null, \"title\": \"장보기\", \"done\": true}",
+    "call_id": "call_1f0758d6b5d6412480fc80a0462900bc",
+    "id": "fc_0fa78d73314fb7a7016b0ce7ecb0e887d0b008787bac453787",
+    "name": "set_item_status",
+    "status": "completed",
+    "type": "function_call"
+   },
+   {
+    "arguments": "{\"kind\": null, \"title\": \"포스터 제출\", \"done\": true}",
+    "call_id": "call_2e997f075d724fb1b4bdbccd47f887a1",
+    "id": "fc_0fa78d73314fb7a7016b0ce7ed44d087d0980cbdb59e57fca0",
+    "name": "set_item_status",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "27": [
+  [
+   {
+    "content": [],
+    "encrypted_content": "gAAAAABrDOfvZvsW-RsFHSg5I0u6dhUwCMQR59rAl45ip0uM0fNBVp_9OMqYtMG-uCrJP8D7OgMrF4Biyc6on0csIpvGFHiv3Lb9AvDS6GUSmEqiOuUfwcvkB7UkE-B-lcdvntNwT_CiN_dhrAC54puY6cDIYmBAF5nJCc94ncrJGVXCFK9q7ro4slZQtjj5qGiKqgsBzAnMuSGb3ipp8ctXEsbUU9bmy6aqPY5eI_EoHhOZf0ktoLro-2lwU-APTrRtVMMtGHs44r9YMtXGhtp1wf29AkRZgjUduM0cFBXgnpZBFVYbojuRSPz8siWIlFQs91JPQaUXBwJP0KSFUUrYRbJA8JlWIn5BnX9vVQJ78ZCDQ0on30irbgzZZSivWrHvac4Yp0MeqbaJYNOVcnffvKGUeLRE42JQs4mYqFWvqfrEYk1WfgXfvzGQ3eo_SlWPmqYudQr9SSXFw0tIrS6SRiAYXVh60ze2iG1Gzi2vjOVVZ14epACbXaAU_gi9Q9CR2w2v1LZC2vyowo6Inz2ojUgWmNLjz5ezYcJQAmdoYFCDeVbm6Md5Aqirrv3gtGTmc6R-PrJ7_jrn-L8FHhdj7hl-BDYQ8ByLfQJIbHWVcvhyAaKVaDz7GieO54p4LAkP0O-EyPTeFJ6GVIgTf4IUmZSV9dcNIUW46y9itc5qTqeFqp3133wIw0yUT3FB9UFGxKTSXcInVj3HGJhA4Xg3l5Z29naD4dtjDVP-TpZ9HqYrGKe_8KbWvCwB56qkvNnfbtZzbAzP0ID1zjR_yfgPFakkMjdpHLLRxU9YjazrcLOz6Q0wXB1PwuKU4SRciexIhhqY00PSzdZ5Brf2z6jtSYrLKl0bFzx4X36l5II0LzGl9GHvt4lxR0kP9Lwcob1QlOF3gOpdAGDyuUHPHZy4kpUu_63H10PN57my5qU9krQ4b5ZkJZI8273V4a7KsVNiCOHAqMumbDjQDxUCrEc2XH-nM600gNnaXxLgFQyK5-2UkNaQQz3DaSu1T54AtM14dyIVNIpKLt5w3KH5QfBfgO4BjgHCwIeomYcZ4ZSeJQII1T6ltUhIXnrE8lSZcb1m_o15cq8LFixI6-MbuLaMgBmrtiBZp27nTxDzR7jb_-HlnoqDrvfVxP3lIMqz8DBCgeJDypRaZ0CVHAce-dTrs2DG3i-8C-ZH4zCMUS6FI9BiWiYb_HwS_TCccuHz5wz4gVJB1xOLtLk3zgF_oGIT1lWRokVQqT5ZoQLzkTJZHgPLXa7wObiXQUM_6h7ApfCixiUqYFzsJbfddlzG1XuLhLfzduAGrQRJOYNm7VLdm6ahfqR-dmOYdeNpa4syfT-eYouHLEPclUdsm-kCMRTLc5vVpf0zvWzmT_6_f2XfHYZ6dyy7FIvg8vAiiQXDdQyUT6BYh50kGcE7A85963OMd-DCNp0MqOdIV9APEzCLOd1OxjStcqw42jWnUyuJ7PwJgKk10MLwDZdmyxuqkj1gEP6My_zhP2bKcskf7XqznJJEJ1rrLwAT4ivDb1nnL2amIa6ZdBttp9Tq--mLlMNKePIJKJovjO0cBxSUSWk7WbiTuIUI0SaTiZePLuFYSODrbjYHHCVUQ2AndoIK2Y1Z1d9Y1Q-MzL1Wjl40PoFdDyUbN1PXtPh_NoDJ-2Rw6DnGN_2LJXxPcp3RZEk_E8Wq3PpwJd5tW06DRK46KhHX6a6dJ6qRWHaW0xd0MxuRH6P_VYNgn41muZF0dcOJD838XM-HFLoo-rte5poHGTiw1iVdMyyzNsqnB79AmeadVRObePH9oQLmKqaeaQ_NfMHronsNwv46ea9tXRKmrsOnKmvtBeeFy2DxbuGvY2IWSVDqZoJ-K-LAenuEd9pcRfZ7l77ordAKF_svpm1bDsITOb4K-uUmB-WN-9wdWX2sjQZLPY9aLTSU2LHRaRWWAYZgUSU_womRg3ZXm8rhE2pEaqLNQm8WUMayhZOn3bl4lZw4LeQl1sx_ypHOGaA6zvLLCwWyBifmfx_YgGvgSgI-lcWGe_NB7GsJNQwBp0az1Fsu_WATWUSHEmCyhbfbjKD79Vsq6khLoqg9zPmvrU0sZZ1EcqfKuev-Bh1vsuEnOnPO_ieSmsv7ziYmU9rSRBqMfXw5wx4TD_Kpt4R_9W2tAIK0kU0im1gybQP4pKWaSmQ7z04mBklhg9vM3Zv3zBfGmTGXEZbpl1NLORZ_7wBX80owSXwm40hYeUgdwDMsiMRUXmJQ0bj0hkp2Bvwlhh7_8QJbaJ15iUwn7JmgnOuYMnZcwbPdRlxBzm82Lli17j4stbliBEzzSJagVNdBAUL49P_TUhrgIPNDlZ-y60jNpXp6F8xGVqVI9EbVo_VOXNqOD9aHsZ8otyqrqXtPtTFP85d5kmrBjPvXwyLqYSXP6TeCNyrfK5uBfrsgpGxWv6PgtcOebwV3DCIA0AvoU_Daglkd3GePQQtQ2mYkMRs9o8c6Yrcv77-vUEXCdNr5Bm_zUGHMSEovj6B4dlnj70e98HaH6QV6Si51ohlBWaR_Xz2rNfxBhLReSFz-OE5eIAakPjF84bgrbvFs-0N2XgptgohvG6XWnIQ3SopDsNd1R0lHXrcELAeRRfjHt1QJYkM94cwF2u6rK99RDTUh1ujcAx10PquzcOu5aJN9P1HP83lV8H6PmIsIs8vyxqDGXr1Not9JqOvatvNnBou7x4oA7OJEJ8ZDstvH8fEQcg3_qq9wWozEoJJlMbHZo4ZK9Snx7RXJ5009rA8NyzW3A-PWMlKYbM740TiIs5s9HXhU3uc017T6PBiGb-3TwSEvyJVLBzuEsB1g",
+    "id": "rs_01c202986afd6ab3016b0ce7ef5adc87d0b90a6213ba36f411",
+    "summary": [],
+    "type": "reasoning"
+   },
+   {
+    "arguments": "{\"title\":\"시험공부\"}",
+    "call_id": "call_2faf040c149a489da04c5c54625223f5",
+    "id": "fc_01c202986afd6ab3016b0ce7ef671087d09c3e61024c2b6ba8",
+    "name": "create_document",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "29": [
+  [
+   {
+    "arguments": "{\"title\": \"Test3\"}",
+    "call_id": "call_1cd2b08646c54b01aa799d0d9d623213",
+    "id": "fc_0ddcc18ede95ac3a016b0ce7f18cd887d0910e90a33b079224",
+    "name": "create_document",
+    "status": "completed",
+    "type": "function_call"
+   },
+   {
+    "arguments": "{\"title\": \"Test4\"}",
+    "call_id": "call_c63f6d4f1f354514b1b6e19def177faa",
+    "id": "fc_0ddcc18ede95ac3a016b0ce7f1eb3887d0b113edd7967442c1",
+    "name": "create_document",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "33": [
+  [
+   {
+    "arguments": "{\"kind\":\"task\",\"title\":\"보고서 제출\",\"when\":{\"evidence\":\"모레까지\",\"start\":{\"offsetDays\":2,\"week\":null,\"weekday\":null,\"month\":null,\"day\":null,\"year\":null},\"end\":null,\"durationDays\":null},\"timeEvidence\":null,\"start\":null}",
+    "call_id": "call_3e87255998d347bc82abf10b7c2ee3bf",
+    "id": "fc_03bd03d27905e16a016b0ce7f398b887d0ac4c483a424b0113",
+    "name": "create_item",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "35": [
+  [
+   {
+    "arguments": "{\"kind\":\"task\",\"title\":\"우유 사기\",\"when\":null,\"timeEvidence\":null,\"start\":null}",
+    "call_id": "call_03c2a948bbf348d298941ca9ace3b13f",
+    "id": "fc_07af07d858ca422d016b0ce7f5eb4087d08f1650c4c22598d8",
+    "name": "create_item",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "37": [
+  [
+   {
+    "arguments": "{\"kind\":\"task\",\"title\":\"보고서 제출\",\"when\":{\"evidence\":\"다음 주 월요일\",\"start\":{\"offsetDays\":null,\"week\":1,\"weekday\":\"월\",\"month\":null,\"day\":null,\"year\":null},\"end\":null,\"durationDays\":null},\"timeEvidence\":null,\"start\":null}",
+    "call_id": "call_7188db2bf33a4e68b1dfec820e180380",
+    "id": "fc_09abc449c5b6c62e016b0ce7f798f487d08e5c38d713339394",
+    "name": "create_item",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "39": [
+  [
+   {
+    "arguments": "{\"kind\":\"task\",\"title\":\"메일 답장하기\",\"when\":{\"evidence\":\"내일까지\",\"start\":{\"offsetDays\":1,\"week\":null,\"weekday\":null,\"month\":null,\"day\":null,\"year\":null},\"end\":null,\"durationDays\":null},\"timeEvidence\":null,\"start\":null}",
+    "call_id": "call_65c5c5f3271f4fb3a5c717f895d1b12b",
+    "id": "fc_0e8a7b26090687d8016b0ce7fa277087d0bbbcbb922a4efea9",
+    "name": "create_item",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "41": [
+  [
+   {
+    "arguments": "{\"kind\":\"task\",\"title\":\"세탁소 가기\",\"when\":null,\"timeEvidence\":null,\"start\":null}",
+    "call_id": "call_09fe01937749405aa256cd24c3949a4e",
+    "id": "fc_00198c2b5957333c016b0ce7fd1c6c87d09836047c74548514",
+    "name": "create_item",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "43": [
+  [
+   {
+    "arguments": "{\"kind\":\"task\",\"title\":\"택배 보내기\",\"when\":{\"evidence\":\"이번 주 금요일\",\"start\":{\"offsetDays\":null,\"week\":0,\"weekday\":\"금\",\"month\":null,\"day\":null,\"year\":null},\"end\":null,\"durationDays\":null},\"timeEvidence\":null,\"start\":null}",
+    "call_id": "call_5e1d90a3d2934a298c1d75f4926cc4eb",
+    "id": "fc_0ae031964e7e1402016b0ce7ff4afc87d0b793ec447772eeb3",
+    "name": "create_item",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "45": [
+  [
+   {
+    "arguments": "{\"kind\":\"task\",\"title\":\"운동하기\",\"when\":{\"evidence\":\"내일\",\"start\":{\"offsetDays\":1,\"week\":null,\"weekday\":null,\"month\":null,\"day\":null,\"year\":null},\"end\":null,\"durationDays\":null},\"timeEvidence\":\"오전 9시\",\"start\":\"09:00\"}",
+    "call_id": "call_133718e2e42f40c7bc1f1a66a16c8b5d",
+    "id": "fc_06176266bf111fe5016b0ce808d6e487d0b94053992defc5bc",
+    "name": "create_item",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "48": [
+  [
+   {
+    "arguments": "{\"kind\":\"event\",\"title\":\"치과\",\"when\":{\"evidence\":\"12월 5일\",\"start\":{\"offsetDays\":null,\"week\":null,\"weekday\":null,\"month\":12,\"day\":5,\"year\":null},\"end\":null,\"durationDays\":null},\"timeEvidence\":\"오전 9시 30분\",\"start\":\"09:30\"}",
+    "call_id": "call_2d5fd41ed90e46218b25542cdf63ce7b",
+    "id": "fc_00a29b4ea65d0b6a016b0ce80b11bc87d082f0b3326740c74c",
+    "name": "create_item",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "50": [
+  [
+   {
+    "arguments": "{\"kind\":\"event\",\"title\":\"크리스마스 파티\",\"when\":{\"evidence\":\"12월 24일에\",\"start\":{\"offsetDays\":null,\"week\":null,\"weekday\":null,\"month\":12,\"day\":24,\"year\":null},\"end\":null,\"durationDays\":null},\"timeEvidence\":null,\"start\":null}",
+    "call_id": "call_e2e638f5d05e482cbe742ee4727ecd27",
+    "id": "fc_02a946ded29acf48016b0ce80dd07887d0afffb5b404da0479",
+    "name": "create_item",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "52": [
+  [
+   {
+    "arguments": "{\"kind\":\"event\",\"title\":\"점심 약속\",\"when\":{\"evidence\":\"내일\",\"start\":{\"offsetDays\":1,\"week\":null,\"weekday\":null,\"month\":null,\"day\":null,\"year\":null},\"end\":null,\"durationDays\":null},\"timeEvidence\":\"점심 12시 반\",\"start\":\"12:30\"}",
+    "call_id": "call_4e2f0338397040ad9da9c322d0a00338",
+    "id": "fc_00e9ac654f3803ba016b0ce81019ac87d0afae94e1106a726a",
+    "name": "create_item",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "54": [
+  [
+   {
+    "arguments": "{\"kind\":\"event\",\"title\":\"병원 예약\",\"when\":{\"evidence\":\"다음 주 수요일\",\"start\":{\"offsetDays\":null,\"week\":1,\"weekday\":\"수\",\"month\":null,\"day\":null,\"year\":null},\"end\":null,\"durationDays\":null},\"timeEvidence\":null,\"start\":null}",
+    "call_id": "call_4254a499341f4a29ad8be5a2272f322a",
+    "id": "fc_04a140247c3f0063016b0ce812dfa887d0932dc0f07c82f062",
+    "name": "create_item",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "56": [
+  [
+   {
+    "arguments": "{\"kind\":\"event\",\"title\":\"가족 식사\",\"when\":{\"evidence\":\"오늘\",\"start\":{\"offsetDays\":0,\"week\":null,\"weekday\":null,\"month\":null,\"day\":null,\"year\":null},\"end\":null,\"durationDays\":null},\"timeEvidence\":\"저녁 8시\",\"start\":\"20:00\"}",
+    "call_id": "call_1808d1549a8248f89254d92cc7a1c799",
+    "id": "fc_05f033f954945980016b0ce8152f7087d084a7fde44a6311cd",
+    "name": "create_item",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "58": [
+  [
+   {
+    "arguments": "{\"kind\":\"event\",\"title\":\"결혼식\",\"when\":{\"evidence\":\"12월 20일\",\"start\":{\"offsetDays\":null,\"week\":null,\"weekday\":null,\"month\":12,\"day\":20,\"year\":null},\"end\":null,\"durationDays\":null},\"timeEvidence\":null,\"start\":null}",
+    "call_id": "call_179b505a4f214f4db8cf1a023656fc2d",
+    "id": "fc_0019abc9ac7a4952016b0ce817bdb087d09f65cba9f089646b",
+    "name": "create_item",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "60": [
+  [
+   {
+    "content": [],
+    "encrypted_content": "gAAAAABrDOgaZEXpfG7ze5QRbB1j7xwDPDtRdGT1lmTA3SdaV41iUCvN8Zi_XvxGjAMHNANbVW978uLF7nUWMLrixA7bGhae3-x5Fb_caqRxMGyCf7qUnD5879vwYMh8st3GWOiEUoNdErZe5SCVwFr9LBXlQQLGxGDTXHRtnmuwfbumKvgau3aHOvFnRmiRl30An3YuQHiuk_KOlOOjUywZcURflKUBtSDCOD1QzwJwb7GQpgRMrY60YkaCdkEU_zm66U6zXfM5ZZG3ZCNzrFr9Vsaf0N-Cy7TEcrgIoGNg3SORkyeZGjIZw0awBosmHVIlbMo-J4Xj5Prfyq94laDdj9mRPr_Zd6G1tmADIna9FKADwQg-B9B8xTEyeCEIuNKLnKeZ0hdH4Xc47SVTljuCHfPrlw6L-W_0i0-u7CGim8o8z4vjzV2-eRvHpf9_HU32SEScTWlH0sxGyIXwy2JYb8mOBysj48JaGl3NEr0m7-42MKKi0VEGuGmHYN_WPQdo2IUr_fTEBzBvY5PiB816-ZD6qO4BSCp91wwR5hH5P3rKsL689fMITEa8dlScg5PowoIjCZVDkhq6Zuaxgc2Kun3_oIHgtTlxWIX8Q12EZw-r9whrIEcNQkjOY1LSeVOvk6B_1hXh0o_Xh6HGeoWhqB-kPn4R8FKnoweSayawGuCfqJKmvrKm5H86ul2X4Tdu8hi6xMSpeA53pcxpDtRXbN0nbWhmhQXDnIiwId0jVwS3uFFadFOqIqDvPXyggXUwUY7vAThPCi0VCDtWQn-Z9nnjAbMPQbXSebatCLxCx_LbtUkWfqvJd3ioLyVbGS6SuEszPYBVkxUDeomndqsls1FgXykVZLsvXbEpD_whLoUmqtvMa0dFf76-1GlDTCG2-gH-a5iO3UH-YwKjdS6PxGu8Ko2jgZki082rEFK6y2facbBmr8wJPjwuqbEkm9la_EINJq_j6Z9Qd9yTbA04mRelf3R9LZeODnCeyB7rJZMGP49dNsY6ISy_UitzHNonHu-j-O9t7uxP93jepKxDwzQ2UwiEz24Snj8FMIFpweIhhYJTIE7rT4DWC7wsIisiX9nuSXNXK8TCIflBvdxndY8XI-0b9sXcZMsJPAIWCGtmrp_aGvOsW7TQtPH_CXWESgnnBojbzaJjEG9Qe6CzzeqrjUdkHXS0TBQczuGDxhasf6fyKZNZU-aVndKb2j_vwHXO40lwsMQqRQQbiYl5D8Xo_YiXMh1pAqFfoeHMPa-biob4HmxBDFZetrWNW-JeG3UimMzRF8loWHySGMBrcF5wesYWoHr9GKfcWPcWGT0VO8bwwCYPuxtIOXXuniS9stjdWTwBFAEXk7lChezlc26jscvGpeqssj4GyRBGOGm2HT1eHfWr6iDalqMFn7kIC5Xaf6hVEDCRMCKt-hr-daPA22UCsbLUEMxsUos8qjUajqM0UoW5RaSrpDSIBobUpov1gcisr21JZeXn82rWMzFBCCfHDRyj42C1JTdRjMFnXjb6usOTdDuKY5sUQM_Az-V2XK6nuJG8Ij4m97okUWiqh3qe-B-gOhniKf3wpmUzpoVjcIHF6_lrR1mhvF00VLVHBJaptMXoWAu9UqqtVe8i1PEW6owVIxu4GYdMs0TDSXbUqcQoMgVruF-jLixJd7p7DJ-5hXM3ij8hq7I4wtDl0kTXku-235T8eluamwURFzwZXvff9lJ4MbCRS2t3CJgUGDZDzyc2nnypLbTFhQjcIODYFjxSvlrW4QJKnBATgmedRe3uSC_MZmLPnkjld2BTDsB-dQZqArCSRYnrUhWoetXfJfIcBDbEcXrPIjlrlsM0WKYpXtnqPudCVuZlrjh4JABCJXFL3hraxYMet9YNp9mkrB5_IUMLoOtQt96A9u_7QO8cWHbXp7N5UWcadecFYseLH66vMrnhxhKm6mEehNRKu25j7HRRpvSRO3NQCqQTWz38iEV6tl-fdRciqzMHSbF4cFeTYPU47ezYSF-TBJ7UFUmOFNMap2fz8l9OncpI4LsWLSEo4zCMYjUkQr3RHyMp0btgo-Mhze_raMil5lqAwOS-hRuK89TRuyQSLCmQfsMErBTlBdROMwscKataHi0pCsHKLfMyprTa278iu0-ZCI-OlZCbPxO4GZoLVij6kDPhRFY_vuoyQ4IVTB4RD5N6HKrslMNbJoqyNTDpDAIQmqCAsHLoOSHeYR0DsrZtrFgdx17d9IGZ21zRKBQIhcXARRhPKhyMv5cvKPjcR0keGZCeuB7tClJBAuB5ZeSiBq-nlctJsa0O2aPtD8F6t16awey0id7JlO0VUQAUHWdvXdh6NOzJ2DWxU98PGNxoRUbrBvpfFOsYjuP-naopTv6OenxyH2SrCGNct-3_Nf-B75QDUAa814PfpFpqza3Nyve81zxj-bu_6WY4ujo5AhauLdFzqtNX_nG2Vr1RY3QLewO0rgJJDyXqjE86fgSO7Zd5hdcUCw97c3uLQGGCO58qAIlY18NlMJkqtFu0_QnAT_3iNVztMsmV13ht-LNBEPS3L0ItGR3XKat6xIRMnCJT0dAS7gwv46Z3OGZS3nagjs8UqTieysGYxcRPuDzS8K44_ODDCYSWjMIJllRVjGkeSzwP5L86giTg0GFOgi-uqDNSGe1wUbHRgQoOFThkqharvHz-NcQEOMFRI6sFs6fFIKzZzDD5uyA4aGsoCLLlvXhTppkJuac6m07ufl7hZn3x0IPwAem83PyXxieiXRig7ZluUdu6C_KKMnnkhiWV9zWvJeDWTzx6AbYq7rStHL4=",
+    "id": "rs_084939c4601db388016b0ce81a6cec87d08141a595aa17b760",
+    "summary": [],
+    "type": "reasoning"
+   },
+   {
+    "arguments": "{\"kind\":\"event\",\"title\":\"팀 미팅\",\"when\":{\"evidence\":\"수요일\",\"start\":{\"offsetDays\":null,\"week\":null,\"weekday\":\"수\",\"month\":null,\"day\":null,\"year\":null},\"end\":null,\"durationDays\":null},\"timeEvidence\":\"10시 반\",\"start\":\"10:30\"}",
+    "call_id": "call_8bfca649064a4e479cc7f851d742d906",
+    "id": "fc_084939c4601db388016b0ce81a85f887d0b0b83a0e9f309d81",
+    "name": "create_item",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "62": [
+  [
+   {
+    "arguments": "{\"kind\":\"event\",\"title\":\"카운트다운\",\"when\":{\"evidence\":\"12월 31일\",\"start\":{\"offsetDays\":null,\"week\":null,\"weekday\":null,\"month\":12,\"day\":31,\"year\":null},\"end\":null,\"durationDays\":null},\"timeEvidence\":\"밤 11시\",\"start\":\"23:00\"}",
+    "call_id": "call_122da0df2a864118afba689d7fdc44e5",
+    "id": "fc_0b067edba29c47ad016b0ce81ce79c87d0a6f68e0a02f45e46",
+    "name": "create_item",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "64": [
+  [
+   {
+    "arguments": "{\"kind\":\"event\",\"title\":\"신년회\",\"when\":{\"evidence\":\"1월 3일에\",\"start\":{\"offsetDays\":null,\"week\":null,\"weekday\":null,\"month\":1,\"day\":3,\"year\":null},\"end\":null,\"durationDays\":null},\"timeEvidence\":null,\"start\":null}",
+    "call_id": "call_09ede53b52d148ceb5982cd82c0971f4",
+    "id": "fc_02a041dfaf0ba38f016b0ce81f557487d0bfadb7466d2d6745",
+    "name": "create_item",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "68": [
+  [
+   {
+    "arguments": "{\"kind\":\"event\",\"title\":\"가족 여행\",\"when\":{\"evidence\":\"12월 21일부터 24일까지\",\"start\":{\"offsetDays\":null,\"week\":null,\"weekday\":null,\"month\":12,\"day\":21,\"year\":null},\"end\":{\"offsetDays\":null,\"week\":null,\"weekday\":null,\"month\":12,\"day\":24,\"year\":null},\"durationDays\":null},\"timeEvidence\":null,\"start\":null}",
+    "call_id": "call_da8cbdfb16334860adbb6dd3796c0983",
+    "id": "fc_08930ffb9bb9e7f5016b0ce8219f6c87d09c5ba415840249af",
+    "name": "create_item",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "70": [
+  [
+   {
+    "arguments": "{\"kind\":\"event\",\"title\":\"교육\",\"when\":{\"evidence\":\"다음 주 월요일부터 수요일까지\",\"start\":{\"offsetDays\":null,\"week\":1,\"weekday\":\"월\",\"month\":null,\"day\":null,\"year\":null},\"end\":{\"offsetDays\":null,\"week\":1,\"weekday\":\"수\",\"month\":null,\"day\":null,\"year\":null},\"durationDays\":null},\"timeEvidence\":null,\"start\":null}",
+    "call_id": "call_f7d5489391e944bfbc8e2d418e935452",
+    "id": "fc_0cab7abcf068e0d9016b0ce824b33487d0a172d08e3929dd36",
+    "name": "create_item",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "72": [
+  [
+   {
+    "arguments": "{\"kind\":\"event\",\"title\":\"휴가\",\"when\":{\"evidence\":\"다다음 주 내내\",\"start\":{\"offsetDays\":null,\"week\":2,\"weekday\":\"월\",\"month\":null,\"day\":null,\"year\":null},\"end\":{\"offsetDays\":null,\"week\":2,\"weekday\":\"일\",\"month\":null,\"day\":null,\"year\":null},\"durationDays\":null},\"timeEvidence\":null,\"start\":null}",
+    "call_id": "call_0d3bf36c5958479a94a550ec0b502a0a",
+    "id": "fc_02496c3a90eb49f0016b0ce8275b9887d0aba86093721acaf0",
+    "name": "create_item",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "74": [
+  [
+   {
+    "arguments": "{\"kind\":\"event\",\"title\":\"시험공부\",\"when\":{\"evidence\":\"다음 주\",\"start\":{\"offsetDays\":null,\"week\":1,\"weekday\":\"월\",\"month\":null,\"day\":null,\"year\":null},\"end\":{\"offsetDays\":null,\"week\":1,\"weekday\":\"일\",\"month\":null,\"day\":null,\"year\":null},\"durationDays\":null},\"timeEvidence\":null,\"start\":null}",
+    "call_id": "call_bb941e10e832425e9e1f46eae9e28fe7",
+    "id": "fc_034c9a5c1961d5e0016b0ce8312a6887d085bd5adea0c8865b",
+    "name": "create_item",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "78": [
+  [
+   {
+    "arguments": "{\"kind\":null,\"title\":\"보고서 작성\",\"done\":false}",
+    "call_id": "call_7a4d029b5a3e4edca0530fa070463f24",
+    "id": "fc_0c8bf98b9fe78a4d016b0ce833c66087d0824ba6272451671b",
+    "name": "set_item_status",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "80": [
+  [
+   {
+    "arguments": "{\"kind\":null,\"title\":\"포스터 제출\",\"done\":true}",
+    "call_id": "call_916a2ae6dd0f47aab7a732dfc6a23332",
+    "id": "fc_0aa5aeb9c6c69326016b0ce835cb1087d0bde16bec9b9509ba",
+    "name": "set_item_status",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "82": [
+  [
+   {
+    "arguments": "{\"kind\":\"event\",\"title\":\"낭독회\",\"done\":true}",
+    "call_id": "call_e32f63a43be64d6dbe9eabdeca0dc1a1",
+    "id": "fc_0e6395ee3e0b43c5016b0ce838061c87d0be7e57b19fd00077",
+    "name": "set_item_status",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "86": [
+  [
+   {
+    "arguments": "{\"kind\":\"task\",\"title\":\"포스터 제출\"}",
+    "call_id": "call_0e0a6caef4964e5e8790c5e2fdd91698",
+    "id": "fc_0a4c3bc94df3c749016b0ce83a044887d0b9fcf5ca4811aed0",
+    "name": "delete_item",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "88": [
+  [
+   {
+    "content": [],
+    "encrypted_content": "gAAAAABrDOg7i3Pjg5brcNIJGJwvFMKMDhltr37lPJxVkvE6jJrf9XDfh60Do5dk5mxAYvTTOduSFVVsUKwwptGLs_J2BAV8JgyPXSoBp89FDUW-7DwiglOjh52z62IQGVosM0MLnLt5lCe-orm_9X28JBv0bNFAIHrY7qnKVT_hg1_yygTnoe21yBJZbwaj5pm7c2lhKuPJmeG6XwFqo7JgV4YwNkNESJWPoG__dT1c44M9koTCanoonVaT0eBqmQT4GJSpoD7UjMu7ll2PiD0ogad8jyH2SrHAwmdaLtuzL6PPq_pwtBfmbtaMHc-ak5j6efdxSooPh7VsDznvYuIm0Yd5xcLhDzEVJZ_UqOKrQ2y9zZ0TTmjjdi8FhKVln5U7XSvILmyLFy1GfFq4n5rTrzJCOtzUlQl2GfxV8R3Kz1e5q2lNI6l3EqPAHxE6JYjRk1R-F6XROeFEN39qdm350LTKNKQ7k6eEwEHGYA0ktKQKSPaBC6WG32u2XOyupbxRJ29stv0CE4drtt1CIEQ8vZqb33l3uuPVIbL-oLSlu8-AvWLrnjBqOTL38_BPILEqJd6uAzls2pHTEi1f4wTbKkzFhc8tXyb-sUWYgfKAeei2KakNez0M4LTR0v6UpDE_sXszD7LjTDeR1SWI8rsdMo-DoxMTihnZzD42bGcoRSfh8kmXyq7QnlMWXoKgM8Or1Pxz41FuDa_UQ3q-MxsTcvzcUaYt7THpmg3II-9pQnoGeyx89XAN7odSURQZOoCXzXcmeH5w_PS5QsCVPSocCpgEHnE9yrKHzEUXJG7wqZk-Ce4QBueUFB00gDvjCtuwAufL8CvHKWz7ILmYHzLyvzWDjc8IfUTbOm_SMgiZEPT3BiU9fYMSG4XJ-p3cazwb6PFWO7YUeAj37qREFClllezKd6b3dKO-ngTNWjfQqSJPRpyGpWbAz_h3vHV2cJtPeQhRrRY8eNS31AJiRVEV7WzKTI3DuqnPwOo8CkpD4k8HXyOKAD0hh4FLmwHXCnk9owPt15ORuiqrtdmcM855MaGLpqpJvVDwZ5G_pXygO_4TOxDhcahiOK-ISms3cQ7kVU40n4OtkxWuT63ZbwS0kEgCUfmn2fE3nEw-yjkcwj1MpT6lS5sEvUUTwtZmBCl0_1AOrKx3BNesm37O9YjogbfZ-mWS0QGWLhMLDjSMoB7SfljrtiohaigiqvBxMso7XSH1OsMiVRbRdc2USooH7ABlcN7MuWenNnnl5f0yFLhXADCmhhG1Voj4it8AHVmYP2dAf2_IN-QyaWPssQ1sEL-xqQ3_KSNPny9JMhRVp35xnGE7FZpPRMbMiPnqQvBG2VBTUGggPWfJjhWHNz4AT5XGmhf3znU4DKHzeXe4lqZp9UiByun0dVNuUrEmofPIU-BPfn1jw_awxcQI0xQQn5vE1RkKJ3ZVa3DKsTLieD8sy44HxjxXdzEaw7UiqmQ7ADSozyBzh25ajwM8Yz2Oef_C3tX4ccoPBmqMy8739wRNGrRqr7dky5ZUvKY48rbL4Q_MWES-aN9rH_BQ5t114rUtfwxL2EJHxxIUT1QdI2ana-wx6PXmE5vM8BVf2MUvr66PlLXCrKFCK6527KOlAnrdM9_jOeifHA6muYenVh_fz2OAlAey9I-R1J9_7W52P2EmfHeMv3LqrAk68iCwLpjW4o3Yiv41NB_8tuPKnDuK0_OHIwdwIyXPa0as_kUuJrEPrQGC2JrWINd74z_k-rf2QWdrOixImiudHdV05rRqmBYFBOG579xik_vFI-HwNXAVYYTlE6dL52s2M88UUyF906hoAnCvr5QgL6hPuvjDtADNrxDNqjsA0noRlCVP5YMa4sHIbGvbGXKgpNm4_1Db0RhxcMuboWxlCxtjUhOmJ0UnbT8Y-pVmrBdJQXOhWvLp22555fgwsNTq3x2IQWbqfepzlmjt8QUaDkbzcv4JbY-1Hj4EKGVRQaI-3KCpQ_V6-VTzxWYa2TvCKwZ8IDPTEpF9NUNjecgToyCaiXjh53VrFpaI8ltnh6jFymcbBF1UdxuJrWiQdOMebrmt0hc1bU4cY8i0UI_xT7sKkdGMhecQcpRE3e8OOiVN6szp58HiIedu7-C3R7bN2-ixeLO3Er8PGKXYAasNvaO-bFbTwg5MgjljenZ4Sbfuzcp5gK8JeoonkSDfNaupCIQBG_eVFvAQQhx7v4FD-c_oylVnRHPiHHcK2nluxKxBaRAQdloInPLj0wg1xYRpD7z2rYRJwKRi_B9PIKurSodSFjcXcCSP6TGq0JldRmU_c5MR7c6tKxNP8lc8_EKM55rPNdUay68o-1RxWmkH3wSAAW9zIiFcfF5Kjn9vBXk5e6AEWzGiEfK9HYiNnvchyPpcms2xr_ZW8y2RwuJj2VQsRkLUXrLt4xHQS778XZLcTuxu66XTZ4RXpiKJCX6aRb-s4DF4h15zDExy_NbrFfmV0-cT2WbuqgJivXIT2-SIWMrPdpnSvQuqZZLndW-oZtxNEvo75OdRdeex1l0PWymcmy8egz09oXsV_pGVckVjIa8fagoOZnv5Ie2UIL6jdVPEoj0TdljO_Wlfebqd1CLvpp0qu59IViY5Dpbq9LqsH-9faWP4fvrQHwT1evEIhwp1nuPSzoJ4kOPmFF0zKgcw-6exnf1aDSkoxrB0w9JaulTpiOWaNd49KWxtesJj5-ohWbAHYDPN0JOs1DVrw4TbYvhZljD28kcJ3bHJbWAACyKVebUU7onQ",
+    "id": "rs_05d0cd27131c6f0f016b0ce83bbe8087d083c505b202569cdb",
+    "summary": [],
+    "type": "reasoning"
+   },
+   {
+    "arguments": "{\"kind\": \"task\", \"title\": \"포스터 제출 마감\"}",
+    "call_id": "call_b931c14a7ebf4daa9863223b3e7aa659",
+    "id": "fc_05d0cd27131c6f0f016b0ce83bebdc87d09411cc2db4c2353d",
+    "name": "get_item",
+    "status": "completed",
+    "type": "function_call"
+   },
+   {
+    "arguments": "{\"kind\": \"event\", \"title\": \"포스터 제출 마감\"}",
+    "call_id": "call_ce1558c4304b4ba2bd236d94613a2355",
+    "id": "fc_05d0cd27131c6f0f016b0ce83c666087d0b2a22751ae46ece5",
+    "name": "get_item",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ],
+  [
+   {
+    "content": [],
+    "encrypted_content": "gAAAAABrDOg-oNkMe0rOZlU2GBDyV4XWXG3gPE2MroeQOAA63Nfz2BziQlsapW9--q0AVsNQSjRz4NSAaxW09oNl2E_h6jK_BQFbo2sUJBBeyJcl6qeIlWbBPWAFAH9eiGaiPCjrI8IJqPdsQqSZvfR1ll31iwMdwSnqUgDlhL174H-AYk9j5-g3lbBbfGTE51gNopPQjhsNqG9wHX4X_rzDVUx2FyoLrGlPcEgEoPYcmAtHFaJ-rwj1Y_5Cw2Zo1KO5ywVGC2YZuqzcswIQgmZQBVJtxlQt70QNp5bQHhLJdHjmGohcSpxLfbP41W3N1h5SBKa_N5zPYCUroksrgYRv5liE2kUkISB5tXg1pfuvpGyM3mq2LaA5QAQlV2P03MlDBX_z_WI86AN-be39XufcitZAO_OM6fiYAfjMYz-i7eOghEqom9EpRTN8PsQ_ITKdmrCPcSj8exQq6-ecbbHDJb5HYBT_9YzycNYVzlboKsGAV7stjVp4ZknPqsNGMVxcKLeLO3Ry8ZZH6KVwX2aqit-qU8FevlxGBNr51B4u-jpcOM5XOIIaz_jBgMLntzO6AGHrUiJQmRLDYHpAfhuLqKsJMqGV_YVoh-KAkDoQ_1yyscxRVccWUWARUo_a-fCPIQmO1Pocs7ugLNAei48qfUV59iho-N9Lpt8FXChfLixrjhKg9yIFg78jNXkBNwIYipdWOCNZ5AbzXTjeK4DqRDwlBbDQp-lZyfQj63cG38ViT-kVkwmhuFC63_NPUHWufp3Y-6VrKLWKi1pi6N9uZlXyGYwgkS10A0Dpm1fvdqHpfrXUk1GXwNjKb_ajYYOprrGa8A7iuJ3OVrrWG4Psi5o5pyJSaCk2wS_W7SbkhOAeZNsD4dLgBRVLr6IFppMh8RGO7e8NVuuDJyGW7qxEGSmNFRUwKrY4HKns7PE0Gz3iBhuj-wHkM6dwdHFZmgs_VY8FBpdyB2p3dEjUEGlirkDrQ3PCsVfck3Q-qenedQ1PIUm_9Fh1KgImZte7eEqax86OHwiEFhzVY6ExoeV82Af6xi00YUJKxhGT5tugMUrlpGIF7DD1ag0ccRm_ATedmh0FD3-AOnfMf0_G2wR7wbZPHknhFnuAILQQ613Di04zdo9ri6_SXA5sjVWXf7EiLobqMNIcyLHuBoYjdMlh0pWc7x9EDsu6UM_9G66jHRD3dxFQCQN3TNSvOc6FN7YngvVxtPVTPb0XGWP8p7z0ygNy46tOb3y7IcU9FtrD87KFjPZzxc4PufU4Lm7TNsFpPnXL4Ee5sKVgKhU5gxH4lj-v0FvsdSRfQH39Yfet3PuO9TWdK4ofw6ojm3tlpHPE-WLoyTZa8C9qDdTxpHE6466HcQksrKTJVxxt9IYqFZUK-auumx4gaJOSCXTJ6xiqLjOQ-nrhaSg8x9XHoQ9xeSClZvjaF9oaNGAGoG1FWEdKZhbFgg76KE9UFNgtVQ07nDfaA_6MMXAENvB-vx6XZNl5BxnUrvEIX1AfCbRu3aeKetphCkw9eNfH3k1kFyPfyo6r4iCh5uWbn97HNhXJ32QOHMamAtQHDNK5HPKFASqnmzBQ3E2MGc3IZfOa_uuInbHTcboTP807kaywhIGFzFqemnSwSJpCMy6bZC69ZWcBUeEM1uEq21KYcOkJ88vpCbWAiEVbXEk8JRSXf456U5VP9U6PQk9ql3tXQnJtDCR9AFNqIJbKxsEcGmVpJvfY-zUrRqDlU-x8YAhbnBR7Gz7LLzVC2p_Ayh2E4Ww8ra0kl_3lEbA3UJK05R2AmslCv86-46Xm4YJOcL38-4k4QxlWIZxAUhzBbMoQeGK_TZAOftKvEmKFDOXom1OmCDSjGw0GinVHh7_AY_E7u5YTFH7gwv91a8E58KpakN8Dkw87EjW7oe7fGdCjTRBWlGN_T1j-1vDJDE_ztaHXrx6eSQhhGy63t_jgEe3wQotebc1dkvJCIPNx2AJ8RtzY87cL3qMxQLws1Go4iQ2Ik-rgThFohWoPViN48UMy40gtJTzmOTVEObvTTqHHReiDoJJnw7fkmE2d1GqAHZhypKaCv6tKqsff2DFnVmq7c075bqFbLfLvQe7MNSab9vGTAvtpOT2yMsdqD5PiR0VGdw9phFLgd4JI0brq1b5btXMAOgPFRrrvnaHYj025dpi0s7Lw9ewBhRS1eqKSCBUEYyjRcF1HyN53h_CLJsYSe3XTUPQuA2L_dYWQthWaQNyoBgF3W05PfcnudVTLT1utgZNqt1gi6lA32e3bhHwoPXLiqjjHJK0jR_hz43koxL5e_TMntSf5xjp375ziU6N0PO5YGMsIEt3qvcUbVr2KMGio8zywbpd1CS9wCMDEORRNVWk3FcFPkLAtFp_pPB10exXtKEkWuZZafwUfrvo2rNFGgb82M8X2IpUNWHYf_YqsGiRsWOL4-Lt4LytUSp1kc5KvzgD80IG4xdmMJSDFX-I_HYkFZkhuKXsU_5EZQ9rIMci7XSWbj22kdmgi40nvBCVPQqYanFg6RtubO0O7--nKu8qf9yGklWcWuArVt6HN2ctUcRAl6jp39uWyKOXixOirC71Bu-JNHmmHgJyUom9Wr8zSVCHyEbtclfKJmxW1J6j3GMX7hFLMhezK7Eyl_VJkICIry2TbaETYjVL984qv3_XgjpYf7YEFVLgCOADNwPEUK-P47L4Om0RjxxDcyyhZ747y4EcadJdOFjYQw4ZMsiV4uxphI5C17UXKLyPZvo-bRBosdU3Tue2WbN0ClL874KrC_ZHjeJinShBByLL9jT_dSr-6rmC9hX_ZrSgn7nT4rDPChhHQZe7KmlQEaBits8eaMF9qDsyvBpRSkjAgyMUm2Tj6DO-CuSMQ1vXwOexA6wFwBQJUKDEnrHVpFVtwTILOP0aI3E0-exloTD3E8c9rleZ3Mhw5LCimgQqS44S27RxLbkDfsYcR2qcYxqBN0YVZL3klp20xOfeyBXsW2e7TfjgRl1RCk8V45FyPTLsMuJU7Hn1-HAZTM8I7Xeln8oK4PWqGg9s5lpxJoiYUC4LaUTUgyOM4ReW6mdM4zAXGD5esCXAHyNDX4CLyJm97-66Y2N59lBftJSZs3m-zYr4AqCyaVW1GWbVeAM7ya83lNaRQ5gNQxHxUl5g0t5_j6fR1G_e8sQ710wgM6qNEVwSmUccpfu5wRS0lrC7NW9kAa0goTywf",
+    "id": "rs_05d0cd27131c6f0f016b0ce83e23c487d0a02c5c9ca5bd6718",
+    "summary": [],
+    "type": "reasoning"
+   },
+   {
+    "arguments": "{\"kind\": \"task\", \"title\": \"포스터 제출\"}",
+    "call_id": "call_ebc0c43a206e4540b709fdb2c1107943",
+    "id": "fc_05d0cd27131c6f0f016b0ce83e4d3087d0a2262f69479e5bb3",
+    "name": "get_item",
+    "status": "completed",
+    "type": "function_call"
+   },
+   {
+    "arguments": "{\"kind\": \"event\", \"title\": \"포스터 제출\"}",
+    "call_id": "call_4ab329f0e7914f5d85ba4efb13558270",
+    "id": "fc_05d0cd27131c6f0f016b0ce83ec31487d08362b8ceca7131e8",
+    "name": "get_item",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ],
+  [
+   {
+    "content": [
+     {
+      "annotations": [],
+      "logprobs": [],
+      "text": "‘포스터 제출’ 할 일을 찾았지만, 지금은 날짜를 변경할 수 없어요. 직접 금요일로 변경해 주세요.",
+      "type": "output_text"
+     }
+    ],
+    "id": "msg_05d0cd27131c6f0f016b0ce840425887d0869f8541987e165c",
+    "phase": "final_answer",
+    "role": "assistant",
+    "status": "completed",
+    "type": "message"
+   }
+  ]
+ ],
+ "90": [
+  [
+   {
+    "arguments": "{\"document\":\"시험공부\",\"type\":\"체크\",\"text\":\"자료구조 복습\"}",
+    "call_id": "call_0455d4f1f308401f9b4139962e0dcec3",
+    "id": "fc_0aaf42ba8c1a393e016b0ce84281e087d093c3cacec46a9796",
+    "name": "add_block",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "92": [
+  [
+   {
+    "arguments": "{\"title\":\"포스터 제출\",\"priority\":\"높음\"}",
+    "call_id": "call_7240329c99774e69bdf48411dfa8a18d",
+    "id": "fc_0c2b36a6b4a25db1016b0ce844a50887d0a998af08606648b8",
+    "name": "set_priority",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "95": [
+  [
+   {
+    "content": [],
+    "encrypted_content": "gAAAAABrDOhHyNxSlnNUbv__EBjFFKGz6-c7HN6Bgvpu7Woiq63TrVPIybZhwAkVBVEujct_BSAt54iK4d8LtlbPz8h93knUfGw5k8Kvc-aJMgAmSdOLIb1W7UezDDxvH9Cig6U1om2fA4-nQMgfs_J3FaewbzZmM2mAcbKb4K5LGnvWMcfpiRf4rljMUZ9V-tR6Li5eoybWfHyrjmziYj5O1wjq85I2WNb-QAQ8SC8_uA2rvEHR0Goz9B2JLmT8r_vsg5t5PeGzR9VeHQNRMRQpotCsH8P2wF0tiAkH1DtEgE7sSqqUwIRUQxG1yo6e-sii0aHO9kxm7fXjBSPVEYTir3KjQMn-G1hqguN7AMnDHmBnzUW17Ig7Jx4I8rIRNs5PsoLUqBijpo8frTdF3HTIcnHf8mLUGxANOpk1u8vPgDNME_8USyhKscuDBKB2eWf-qudNpGCgFOSsPBK5qUxbetsn8YCha9qj1VQqatf8kbRDKAieh4SknAZd8lRQY3BVe58XvqHAzG0WjTY8NJTvomgzoKmzlSwlIndihuhNCUTX7PeuHRTvhFG1iT_LEXhLXFrfyY8E4e6JWnFOWXq3nUlBoblxDOrF2DXFpTyySRTsvk_aZdtYXF5zSA_sKglpdvo8Zmu50nmC2rmK-qi8ofATNWyPmbH4f9nvfrJvJ_s4zokZpk4thSWOG6WYRwwl-YBusQ6xfW49EWRvBeCmZvyTka47ESeRCooQdedvKvFMp-HgYXS5TyNLknYrLz358mPcI5wOz8kaffkFO8bWejPEBgcADSD-a3r69FJInlxnpYThrpyN5-ugLwShiBw2OfVi3rpYFqYrf4CiLP1Xr-pX1CD7CLADMFJTY53KYFvw581zS55DB6a9_nJPfDlxac1ViaMIBk75Mkvzn2S96u_ejBO5U2v28zPsjbhbItHLG3O49UTSqIrURZW2vCn4THZ5p45i9pjN28QLVDenCSorb81SeaWLM0UEUSfeh3MB9B2asa-ER778oIVCRWy-1j0pAx8qBfZ39rkW0Yi6wc0LQBxBgMfo0QFie8zpP_goCrbsEvdiXUiHK6c2OG6OGzM5jbEBgQni3TtEDoCJhNOIdemSuxn_KS3ISt9T1ykgZ_YOJh1NNTTuVjmAE_V9Whvzxqa9nwmRh_dh_uhqAR2v648qjnxmUnHamH8S92WqCCfHv6pdhsLxnYbKvrQ4P3JC0oUeuG2fVx708HiI35CKYwOpdTMQF_7S1zzIRBiiwtraFaryfvH8UPp86rwEPyXsouT_TH9IaDGd5gfPDn2Etl1d5xBaEaIaWSaswEeNL5DcYcfcrWhofclZSI0OEFWjyMg3696bVrfvPI96IxbxjRYlbS-PH9nIcFX1t-pXpYCnRkJvlp90DW9TQ55NDR_gNNzg99udiw_Kii-vqOyBpzRI-9eTGynGqDcxuyB3ZkIRPOqq2NiH9VfkEN7-cIbgownZhMXpiggIA4BMPUaYVvIYK6b3ON0tqPR3XiI7dSTZ0d9kyk9M-bizISMnY-He74lYEaMwQh-pA3xxe71__HWxI54hunQzOzKabHG32Jl0W0vEzWOQEo5Y_vWqiYCR_BCb429CykkSqhUiAG-x4FlMLD-p2e4_pxlWrf59FmsRow62awcKjSaLcx0rka4uYO-hiNHr7I-oOhCtyz82Oot8dUm1rd4aYlfSo7MdCZRB3_S5_dFj936BW-1C7emJvuOW4RBLgewQhoSmXD5S1mBDxZwWlbWKrXNUUy62rIQ7ftwlHMkpdy6nD-bg5QjX_J8YVzbJNj8Rnp76-b07CsMpIPqhC4EPHtAsblhhbxn87yPr1x56RIlNKgID_e52MI8tqtDV9YxXonJFLI5GW11vpMmqF2Jc7Rgj1Sqk4wqqnnejHItJvYYzPbpfnHQIxbSd9xxDvG6UM0lC1ugagCTSN9sK0_HHQHUAgf2AkaRUDI2L5AOnwuvQ3Z_W_zMABNFbZjuIVs0axRnr8M2WHEcXcGwkQiwSnLqI_M9j1Xg4D37hsF6TB3vnX_k-RLjfV8dQs2KpzXSzapJ1yLe99esGXq8lsXiCq_yptgEwpinYeZBtIt_31D52ENA2ErXIE1py5L_pHF1aa0Wg3ZP8zfjWdt_nyS4xIv2Q2wHp-kqvm-p_vAwyCIc6ZizEoCszIaFySA_XedM7yTVN-_Gsb3YeAZkI1u74QtvksCJGFz2EoOMOS7S2bISH4O0Ra5rAf2rANRVX8B-LWbbImsqQKwyYEObAJ4RcERevxjjq_ZBWBnQeynP-jTj2ReWzZCDa47kp7rsfxcRpTGBFpwDYkIXyFAZTkalobEDkChbym_p5xvGp_oLuCrAj2J1boNjZVylEsdb_i1m3GfSILNLig9vq7AoUhu2mF90tUg4Pg11Pk0CD4hqiQ0rnGMmmKdiAlHUl_E3ObKIURcHnatYksTiWFdKOC5MOVgbTC7K-M0UHVcQdxpS1qZmWhO5QImU56ObM666LMgAWRftfxbAhKMBEUKrBxiP15zA1hPthearv-rt479lfJJSD3-DE0jT9o8yzI68uiwkIBFnf15ckLSsLsR0woidMxUSwrSENk3zT2nXyVI2KEBIKRgnKo_Mykn_TpjJHcplBTKGMQ4MPU5riTq7yc0aqvNbcN8broGr0xAUT4oN0Lw5UhcSfrUrs3-BVyEzJFV6CP1FmNxMZc77p2n3xQCkj_aBNp5yeuE3RGp3l3jrIvFt5XStFZRYKWsS0c1LDfEpG7v75jhFbgqV57XSJAdVjL8HG_fOHwtQDp1pPV48Q41tIYVQrNNcPuQpJXo7dGGIZ3ObhIJPb2W2BL1s4I71TqwVe0bTEp0GkVDa5FABill1jpGxqMUHDYmNx3h7L0Esmrb4QEAmwY7On3hlIXCqu3KmGozG69Fy9HZtULh_keOSNUi9MYn1ZSJZuDnrwmq6_B-J925FiIXpUOPi9csFYD2FR2GAJK_ZAUZQCTa999pI8dPoRM9n2BNdBRlOnGa6lMKV39Ut5CveUA6g_Q053nfLeNyPSe0mXe239_ZqeuxD8O7O2jHgVQ69K6VnrIkkjwNWPfD98a-Q9kA==",
+    "id": "rs_03e031a6285589c6016b0ce847220087d0aef56381cce45856",
+    "summary": [],
+    "type": "reasoning"
+   },
+   {
+    "arguments": "{\"type\":\"unsupported\",\"message\":\"문서를 프로젝트 아래로 옮기는 기능은 지원하지 않아요.\"}",
+    "call_id": "call_d6f91e62b0ce4607916131dba51ed088",
+    "id": "fc_03e031a6285589c6016b0ce8473a2c87d094bdae912b0f2f4a",
+    "name": "respond",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "97": [
+  [
+   {
+    "arguments": "{\"screen\":\"휴지통\"}",
+    "call_id": "call_61e0dbe74579452dbb6f63f64ea671d6",
+    "id": "fc_0c487b8344d507a9016b0ce849140887d0a9a63a5d2f3af4a2",
+    "name": "open_screen",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "99": [
+  [
+   {
+    "arguments": "{\"task\":\"포스터 제출\",\"project\":\"모바일 앱\"}",
+    "call_id": "call_d4e45f7c0f714e239389de519649a92f",
+    "id": "fc_06ee2847e5d2c277016b0ce84af7cc87d0bff6ff2601e6fef6",
+    "name": "assign_project",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "103": [
+  [
+   {
+    "arguments": "{\"kind\": \"task\", \"title\": \"포스터 제출\"}",
+    "call_id": "call_ea27e245d2b24d499f830a9a99d37c00",
+    "id": "fc_0c59327b86b69fb5016b0ce84cd1a087d0a71a773cb00cacb6",
+    "name": "get_item",
+    "status": "completed",
+    "type": "function_call"
+   },
+   {
+    "arguments": "{\"kind\": \"event\", \"title\": \"포스터 제출\"}",
+    "call_id": "call_efd8f537dde946929240007725fdfc6a",
+    "id": "fc_0c59327b86b69fb5016b0ce84d7aac87d09b0201e8fee86dc7",
+    "name": "get_item",
+    "status": "completed",
+    "type": "function_call"
+   },
+   {
+    "arguments": "{\"terms\": [\"포스터 제출\"]}",
+    "call_id": "call_4eafa660cbc2422b89f1ee6854f47d57",
+    "id": "fc_0c59327b86b69fb5016b0ce84d7aac87d08d0b3b05ce971d69",
+    "name": "search_documents",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ],
+  [
+   {
+    "content": [],
+    "encrypted_content": "gAAAAABrDOhPjyxrqbYZGG90BcIuzb41gCsDDQ-nQQ_13gCEL0MWiuV2MeFiKiXGP4Yjka99Ek2A9hukOMJw7mR-u1CmIQAmPSVidwxdm7Ehnvyq9usuODzK1o_EGHtY5YjVZ9HirjZz3Fcp8uCwQ5hpzp3LsX3YeQXj1CDYLtQPnAxy3Hx_Vfsm1MNUif8fBJ4C4au8Cgl6TMHipdUb3Mds5uOZ5ZnZRhFFp-paB8-n9G8yE1nUwXtHP86_4HjOfZwo1cwCKeDa-HRj5Z69ocJdjua7DuunIR657bzC3-xfrK428B8lgMfyyhSdWDz2ww69EVG_sACRWMtwQB0PCU2HwRQYdJGrv7ZZaWF_rTGOGVmeO4y585EnwtH2jKdaiyDGxoiXzxUoZFNvbWV9BICZZWQ8Jp_kZGI1pDWnvZgjBaVOA-os566UG3QUx4jt4Ewyu-ag9g_CSDT7F7Wck-7kyVdjPEW06L82zaN2Zoc1U6AJmv0BHmKNhU9FWZuriju3mehEvBKq-K4oU5uGxzoRWkjgRPKQU3l4NmCxBaZTx6ekCJuWlCW5HQXEUoYcploKBP7nye0QvJwyxCzvtSD133Y-1YGBpzknR4WBkotxxzN8b-X3CyJNXi9Pf2ZOITsJe3jovhsQr1SxFmRlAoOckcrT8O5lGv1AzRbOuGW4lvof1Pe0M4e8wgRPqTD__UepBMmxgS7Z8d2KkAX7NKoJk7u6qveSRiPsip2vaAxvC2O9RD9oiQ2aOLRYl8_nL2wY4A8wBbHwOSfCOcITmymnHYWQoNSc7uAfDNl8uLcplr4UP4pe89gOlyNT_L070GhiWZWZuscRFBUI-_DQzqA2prLimYHDgT0eIXOrZjA7RJzwsUNx1ekRN-tXyuUTalThrQu-mM_W0CgPR_-YenJW-f4kJXkOCYhTtaHA2KonVlhFnFdS1oqes2d-Cvx7_ZoNqlOlH2fBvCPgcw5j4xcHpqeT_QH_tSzuWAyWDCIuBcACLZS-6awJbsELgTegtfudI7ukitfNyS5vIcTa1oEN40tRf3puvC2hfmQeBjFMylAuxWQYvbLtJUBEBe6zHQxjrJqoFQQKfcXwRczNbs-thm7Fu5gQzmkKjmF9zFUbBdaWPEsqgAgfKo2MeBjgwikdhkgEXAlgwgKL5bjeiRkU-Fkpvj9Eeum-ljpY-nHshASAW1pX-TRSiok02jgcclSgwxnpFA7YzBHAbzblJNUWMKYlLOD0jpGyDtBEKmi6YBD2pAvT5dDzCf2F15YphgTpqrwd6uEe6_OJtlpU1731qvIMmXBLdF0FLK_wx4aGn451pr4Rdt0CQdkc7wYikS_LpFD4pvRCA1WlE1tleOfheDRk6uZY52HbukevtuvVLXGMlPljj0s1GGDsLTXLwbT_UvgMpfbssybZk2DDdYOGEobzdh9ejBXWnHJxoqwJC204sWlkJwD-XrL-gvVS-3k9pzMB3Re9WaWhtcTivNIb0qsGYNXkBMALqsHKnk23wsxcOkhJJOv4PiCCfv452HEJO9KxSk6YXwZdwfcgGoHoUgyRP158u6POsw9gVmzwYAKu_kwURW0SEJq0hCpPPLvpxebdbJn01rQh22XtIH8XGji5Kvw7CILonUn-2SkbyfW1IQZTy2lOR_D7WSQVUw92v4fceGWe_myvQsel0zW2HuW8RP3DA08Lp8s6YwD1AXx2brKckVMKMjJ4g5Zx-MkDOVMcvJ-bdzxi8bulcdx4jhzH4Kal8sRnvPc3JM3DnSV6I9UKkBaEkW_JPvFPTz4cRxRq3MPdlStxaLEv8kkWps_ehucBqR28q3AM8mV0gg534Dip6CzE-05IuAGLtnLuOE47GrKQbjwbjcOF_YAYKpa0Y2b6sqY7wF8dTUkfRtAXN2NEmvoKqAsKUdvYkmbNc0zOP0b_YM54iCEqojnDJP1dNrbQYM8T29h0u-hSc_0ZaBgAGzAzviSBJG9G1YrrzRfA83G-UeRHLPu_A8LGPlpVQb0TGVunV6fP0IaNqA2-Dtcu4f0LJYBTw0muPaVLsdxlb7agpDjxpJGUjyNnoxdtNmP65ffZdZgo-QJHkoM6KO4PwZTQhSRI1JTAOt3hcJn4dRjimsq-XoY9xEfk_Z10VNrU7zKe_hH660ypz9PGhUdsItB0TkL5SiitU8G86X45KicVp7qBcfbnIZbjs94Csj75qIp2LwW5T3xvBKSu0e3VNvij0Q7u0qTfLHjWAfUXPpJOUZ3sa3poAyKLu2tCv42h1Y7gUOFqNFD-LwVmUG8JevxVbySdzOwFQ3IQLC_wY-pbHa16cf1EIXgVKASRKrdgSxDKZU8aKJFVkZO5t0RJFjbcpDrSLaiWAfKkaANsRxzZxwkDPTdOLUlrpj6cjF_W9_E_8PdoMSENH2VgqgsDcDeNe5nw_e8JyPOmtWuG0Ft_A4UwFqtLnSQjQOmkjkLesm37xiyxUNoCM79IXBwlZyFqR0ltjE0nSQmOwe78xLFn_kMvB5CV4ijkhq8_Ew9qSd9xXGUoETCDsKVAKO4VZQC1tkTSY5-c1WlgzOCOkxRLthJ1QOYSQbW7cheSaESA0WyT5YEMPt3ZwWk-NfIxwt-1MyyTAc531xM2j925liJSMTzKQPL0IOETay8AgBaaUEaY3t5ppq_4BE6LSDCyDwDcSGKDZFq8StQFQ1S2KJeml16Z48VZFRXPCaW6VJN_hcbGn1Xd3rraXQ_ugv7MDiZ3VhP0i_V19mY5I-IoBwWpayoXygsygX8I-ZVCCY_6_k-Uq4W_Wa_jlRWj5czjxOPps1a490P64NITT1dHQZKqcfUc6WcFUL-8zy0OXE54gX2C5K1atPq99q05Yl_fjwtnj9Z3hy2K-0gsb4qsrOxHHJecZif4m4zD_7XDSf6EpsgSDEa7xZw8bb7y8VEBnm2CbfXqXWDwBEWyaFvnBTzKCPyMsnZCTtnWuVy3brRqHR3tXFI8eZ4LBijh6jkKL4Bt6Wuun8j6TyZBbX6coWrUvu63NQ4d7B43ZWCAv7AlAHphNxAkoR-rS-B6BIvdWsGH2eMfT4ECxPPfXJ3woUEtlixGp_noozJ4jr2E-Bgh7Q==",
+    "id": "rs_0c59327b86b69fb5016b0ce84f195887d0bd20571fd3eab790",
+    "summary": [],
+    "type": "reasoning"
+   },
+   {
+    "arguments": "{\"terms\":[\"포스터\"]}",
+    "call_id": "call_b59907e2244c44a7b837ebf9863d0856",
+    "id": "fc_0c59327b86b69fb5016b0ce84f45f087d0a52055f41805958d",
+    "name": "search_documents",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ],
+  [
+   {
+    "content": [
+     {
+      "annotations": [],
+      "logprobs": [],
+      "text": "포스터 제출은 **12월 2일**까지예요.",
+      "type": "output_text"
+     }
+    ],
+    "id": "msg_0c59327b86b69fb5016b0ce850f05887d0a168843700ea13f6",
+    "phase": "final_answer",
+    "role": "assistant",
+    "status": "completed",
+    "type": "message"
+   }
+  ]
+ ],
+ "105": [
+  [
+   {
+    "arguments": "{\"kind\":\"task\",\"from\":null,\"before\":null,\"status\":\"open\"}",
+    "call_id": "call_34f13b60f3c84260b1e8c7819a8b7952",
+    "id": "fc_03ce0aab2d5bfd4b016b0ce8528f4887d08c6f8b1a683d7f40",
+    "name": "list_items",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ],
+  [
+   {
+    "content": [
+     {
+      "annotations": [],
+      "logprobs": [],
+      "text": "완료하지 않은 할 일 2개예요.\n\n- 포스터 제출 — 12월 2일\n- 장보기 — 11월 30일",
+      "type": "output_text"
+     }
+    ],
+    "id": "msg_03ce0aab2d5bfd4b016b0ce8543b9087d094e4f3ff98397854",
+    "phase": "final_answer",
+    "role": "assistant",
+    "status": "completed",
+    "type": "message"
+   }
+  ]
+ ],
+ "107": [
+  [
+   {
+    "arguments": "{\"terms\":[\"여행 계획\"]}",
+    "call_id": "call_94404332b08f44bf9885ce578540be68",
+    "id": "fc_0f1d9f9c9fe92522016b0ce8561e2887d08e4230cbb8ccc84d",
+    "name": "search_documents",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ],
+  [
+   {
+    "content": [],
+    "encrypted_content": "gAAAAABrDOhYWxW1-pND_s-S0PFB-nM7jRq5twIZSnX3jIBBP6UuymhZi4GPSBIDQr0a4_jx1bWgoa9obUMS6Pa2unQnJoxQ-rwiPnPuO9U_sDOJkUgRTIJBZ4y1tTb3cJlHoRWSFjsImn4Yio6JwESpHi2rk51FU4mXqS2v282ggjEsROXZX3TeDW7RrxTH0wtWzxuyCwxMO0Sn2W9Itc7e8XkSmgf6EUqIPT7_1QdRx70MWybJTz8DHK8MPS63ayrmMMI3QWJY_EQ7I3xN0nd5wKXAMFoM3S45oNSveh3WgHArOiMnaVFJCsKptgsQTUL4fGvPT5Nh2pCAO6ALHEK3qwFmV3wHmtNz0InMeHNX0jqlM6yDiS5fZEG8cWbU_tq3YNyxRpZPsLes2g7kC_zz7tzd0s9VCOFqFl4RekFcRlp4VO0hv85BGTCTFa6YEkEDYqrBRUx_sYcX4FbxU0-zhuUO-45JdKfp9rSDXLPsEUHjYSqxt5JotqCSYTJjK8KfE1i5YVOJGF1OBWGMCxaiWY7j3cpBikEjH_UCMC8SIb1OdyryvwlVZWbwVnX2B4ohgyFdvPv5n-zIW0-z0FzgI2qX4rc-OziyXKyerV3KqqBT6EQN9S22PyYJvEnR3XJRhbH0Fo_Go483BA52swxf9xZiiNMFQ-8y_bSP3tdZwoeLicH3DjEiXHwUIVHII8ky7JXrAQJQQEkjqwj9otCpWgiFhof9mKNxeXvmoJ33BdwVWkHOqyyIDkr2Oq2GXYN9K19nRuYOyisbe6U8ovM93sB46MXHWUuREKorEH1Y5Zo_xIuIchu5FaZIhUUnsq4EG6Fn0JQt02UKteDlTvyugwWjnzqNwuJKUsdAc3CWSxmGySaQKl-DBvgjXOaq_ES6dqoKYqLXwx9pbLqb344knp5kClmzxnuEt9tluKTqIR0c6xv-XZjYCMS6WQjgt7KksDukPCFsyAUVPGwj3fphjmOqDP6WbxcNMBe5TUOpkXhvNKjm4UXyLskvKKIgGjPNKEUkaD1xZSWjtrwTA1y-eeHU-GDTYB6qZOICi78eid20CCb1C9931fkwd4x6fUBZ9yonDDlnysw7ArdRDRQgJa0RW3ZrUWj0VHZC2Lm_Lv--o083RPTm5rMIIFXHWvbq8ax8Tb6A4OdOakNG0D_QqnJ8WPt4YWC7Knqhoe4x0olCiNDeLeLkX-HZtG1_btFqzObDJqp9Sh8YWxXYWagrw2zpOUnxEpzrJOTxkbLri6oL2QwOSUVlzz4pIFQG3TEFlL7yA99Fs9mb2sVpC7BsBA2AVvpOW7Ke6yUaBaaS-459QQONTANydC-R-JxjJbqVm-W6zU_dFyOIA7yo7chVLQXmsCg4f7hHtfZMB5I1y3cP8pb9i6pT7MBA_tUYLCrm-mhmaqm9_5w8hyDT3Tp95kdWDzSPilPC12wPtNE6x7LRBtd-OO7DChlBQIuFL9ezMikd05pcusD60zlIfHWUrwyEdDlGYZxxZgmKs4yJRXnDVcR-D0HzneopPq_r4zGndRAokagFf03tT0M87jFNLujTLH9emdzrJLPwAfwaNMgH8bpHiDe543eFu9qHCZQcA259sjLGb71ujq_F5n52Q3e9r0QfQy1Oj5iLS2H72gSTsnir0uLeHYNNBiLbpTte92_k1YjQ7kVRuXa2PsbUrGAeQs2QXtLiTCfq9VDewK2LeKyV2t5ayHhyn9V7Vf0wkfndrO6O-lNuTqGv8iB-6r_q_ug8lkhdLhpj608yZu-RWl8xUM3uQ9ILMeP1Loyx1ztO3WPmor80SmERYXdNTs97UYUpAkULREbL4kwEBaqPVUxPfPsXRQcdJ2ZLtWeS4D2whFrd7na3yy_ANiwVKdE5ay3wznwSF-a0u8Ea76LBfl3M_o3Hlq59IeWpXySUc3k59z7F06UaKAFWo7DlzgqM5v3RoEDQss3ETfBQkjvb4UAtORyNAPb-1ZRFGvQ7IzVwD3PT3hYyazKm31K3ZxZsvBHOxBT-RYbVXeIT1nepT0LASIP8RzWJknsZGPhy8rm3C2rjw5de-LPAS-eTso0xo6cUbu6WvP6Ckj2oG9boRZ8-egnAvpV3t2PLgkbTzAndgQ8ZfYx9AO7-pTi6my2zgbC0nLv9aK_thkvnkwMXMS43fmo1PYIdyO50z4hzEyHJxV31T1aA8G7l9WiFKVvvxx64YqiFWBF2YUfUtz7Sju3YlXz2Stz7qM5njgTh6afy9e9Yq5E-n0FIJO3nB7T7Jbi9azKsumKIpaIVQAiWK6GCWynAxKb1K-MGDoQxtdIpPo_c1HYYFmU3gE1Zb3umayBs3xsu_-wisvRaX2KU6hiah0ZUwEia3-TqG2Qvo12NQHGwTF7YoZvZSwXUQEkQQotNU7xZP1Kitf7j3XD33ASjFCMyDYRSEDPkJJzGjoFkQB0DBgH11jbJ5ZG1QZte8Vhzdw1RSlO8eQwit3nJx3z6X4odUyTlBEz8agjBk5YRxKNclUej8dueATtiW6gV8sAGPBjo1st5bf7zOowAUpWSFJgpX7makvjJB_okNXqWQ0Ey2bBqoFgqyumU3swlVdg6Lg0W_E7pfWmHsPeitNYCkpRcCxFl0QFJZXf-dGF9I_dHKSWS2yqukktiZmC-8wRuXp2nrgQTwfF9BY5QxpsO2-8PT354Ws6YzAa-PnnfFWTg3B1s75O74MrxnHfw437BA2nNy49ThFXfihmo_xrN-cfgAyhvahfQUlBHzSImpnrDQl1b9eTxX9_4CcXKaHtIWVuIrTrm_f1FudqaVq8nkHdZm9K15UI2MoiTl2V3CefWrmIMiumRDUk7PPao2agxnRRIAVbplOsZDZOrGl3MdZ2xrrahuenJfqND4pUUzdqV6jrH_tBGEXPsHScLfudNPF3xlou79wCQ-w20MmS6ITmMDJDx1AtFnbKC-Ixw8QhMUQhE-i8OLuBw2XnrLUpxKTcl8ifQj-f12bfhzacCSjs=",
+    "id": "rs_0f1d9f9c9fe92522016b0ce858150087d0848a1014bd378b61",
+    "summary": [],
+    "type": "reasoning"
+   },
+   {
+    "arguments": "{\"type\":\"answer\",\"message\":\"‘여행 계획’과 일치하는 문서를 찾았지만, 조회 결과에 본문이 표시되지 않아 내용을 확인할 수 없어요.\"}",
+    "call_id": "call_7e7533724a084c2087ee8d331f7e0edd",
+    "id": "fc_0f1d9f9c9fe92522016b0ce858312887d0aa8dda0969543881",
+    "name": "respond",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "109": [
+  [
+   {
+    "arguments": "{\"terms\":[\"회의록\",\"결정\"]}",
+    "call_id": "call_37ca4163890d43329e58bebe48eae020",
+    "id": "fc_0090047b6bf56d2c016b0ce85a091c87d0af10637475a99452",
+    "name": "search_documents",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ],
+  [
+   {
+    "content": [],
+    "encrypted_content": "gAAAAABrDOhbvJsFgH2cp7MUji0iGUNZf47bRWfw_96eZGcAESJk3bvfCb9IwZdAixmf6OGTgnnq8EdWnDXOdgHeEyfIQYFSMRfp2sWyC8r5o64YCSZCxJeWCrKWKJxIm626q6DAFvjSjh1ITb1yiSA9-zzJXHp2-S2miUc3-Fu87K5TSdClXLy5c_eEzlELdcHAbQ3VPIja-Rpjm56YANTPrjY-fAldYVeNAAiNfdKnx5egD1B8jJKBfIHSYp6OILxaXHMk-PPl99JNXPNFJXiV8MVJEAgLGH_N38vDb8u4AlPIZVG4XdXdFIKfzMBIk3vczsaq_ktxgLuBfWZpcItpzpxGU08Z12fhNQAd3nNTkvGzkXJaNkdSqtrXxjbDn69KysfEBkzoeaWSaDLpWgMkN-0GgpnZQWOx4B71mSz8uyA8YTakINa07jWG2twzTZBprC0NrqwCmaIdxrRV3tG8g5w7TFxrYT5J-EERqtdU9j6R_EeqskXHPoGoYkKfcYptGM7dY7b8nxKL0OYFqdqKfgWH2mr2uM-a2SyY2UZWW_lvxlDU2LXugInr1mqMrUE3309HLruB27G62wiOKsS-J7vyedUFmgd1YM2uaTNGubAB98giih2lI3fF70fYbptXVUNEQmVILTBWs9akuyOFVa9KmqGd5-JcnmAtjKNQDLyOfSPPanhZpbJh4DTMgEGNqMrhYuV2Dzlo9xqJ7BTs4HSwo6PVmcjznBe5yeLdQR7LgHRGhGyUmd0EfaXnCMcB76wvLOe-qmSZlHR16uFcU26fHld_vbnXTeY5Wz3Xy-Lvra2_oe_6e_fPFKWxEYDmEY69_OibWRQVXltT2QoE8l9LMhumg6zfQkgZwaK-o9EpGlw99fRE-lbrGqI2K9aJ4eunbCUhVyOXrqTzEwhQIVceOWNdoFwhafMRxrTfnCkGiq1IpA9p5UaClc6rIeMf81MYVX4EzKjKBJQ5AUrk5WRuXGtP-XQpumhGI9V0DxgB-__kVa6L033Gp7NaWE4EBNpCK4rqB0rRnL6ll9ZPZlJvIExTfQpPnqqDF7eUMvWftkj-tbs1z0vXAmFw72OP-PJjIrZZlXbjDEn_hzkt7SZpYJh6FBpK3YeHL0_kNfRu333X2OLKLMHkXFLKQUgZY9wR31OqqiYrfks0GRPi0wT9MRZ2NLtaQKz1XTmy3zEUM0pEnIHUBGnap3dHOKRAL1xqYOcMq9IR7LFMAFgG6C7k0tlUsURhmE46yk9Y9oNICOFpTj3zkbIgaSRll9jq5VclQIuQFyy2S-ZtuVYTuhtpysEyt3xNIAHuKV2qbnrwqq6C6PvjpbZNq6-Tg_fF5bfDSTfyaiNhlDGM0WWo7EAEc6l8eK7ID7d64fC9TZwOxk-zmj0LxWIfGPpGGfl6vusYOAq9-YyZFVTJeaAlvJ9uUoI9IVXP7jNwKCisTO-VoA3QENN20semv-psNClcbriS9v5nqC7ESHnJAYl3VbU2rNzJ6hTEdfTN8onvqbSn0HPnHpAQnsgkEoi7CNEvaiTP6S45MbhR3tJZTnzSOddvD7HcDSQ0U_HM5btFsEw5EfOYBna73oTXv7R5A68_k3v9-je6ZcZ-He2z85nGSyeNiC34XESA3p0Gmo-cwxUAxsQF5orAIJszSmcqMyTlFMNhDRflbZ5WoqZj0J0oEq7ap4lJYNve-SeOLSZ3AVPtjwX5nD9JCESPkRIqn4eqys19lbUpGIO6Pib3r-FJlPM6qNyzxsOHivhD5oChuS2fua4QsWDoo3NbRSEu6aEYL0-sUUymxGZliGC8c-jSjtZvOiZDvcFA5cK_fMSwDb0CfS8cCruhwdrptuTx_BQALmBEO4cTpkXR-PVI9uoQP8i95e_KhNxi6cckneaYEmsH1rBNSnaLxUaMjPKN1esjpamiEVIu2VwD2Piwbdb_uSRka_MiEx58BzO14lu25L7EmGmrTfRNXFZqBP-uMBBuKzfcBP-SiCckSy-tTvo3Gq6ArIXMhP9JHNrdNAxg_lrwYjqeDCfRjbCfVktZ6Ypq-dh9LIuhmsd0m9xTsziY8NKqrRGoOPaHaLZIWK7khzucURxXm6H0d0d_nc4NOO_72wuMopaLhsw7jm4cevH9hgzhXZpWmu-hw4A4di7AjypDSr8O0zDfsJU_rWwbVsCfSvlrg63gOJ55nvpNy7ylRl_DkwkOmGzsQD1emHjHrbK4J-DLd8_QmZp0c6KNXwiUX-lzR2nT2MrVZVz5LE-RKTaVtgz--yeuLfANsX4b4995WTE4TF3Tef7eKy83rOIiPW5jL5ooayAGADrafVVTJX8wyDuBwBGCIJaaPSP5y3o2r4djdxt10Yz-nZmaiaugH5xwnOlUpLMhKFxjcQYhRJgaBhT6D4_631h53m6CjEMXNiaI75iH0G1ac8w25zv5a8JRil3-UIyDC55vS2ef7pievBMTf4-E2azKv2P9EyjigbHLneyNDyYid8TBWBtBpYn7jPWBpfKL7S32xCshieudm-lDLVn8HPQD8Q_w5W-tkv9plDiU11AhiNWCZIyz3mP1zWwuUv1BMMvk6p52VKgbX9aWYxm8XB3rCkKIlLFNJyeGir-JVd7TmvyGv4js7Jp2qzdIBzYpiUg26XSWt1CIHK643EIj_Qcu1PhCZgiskOMWSuaNxJZhBs-aYBL5PW16531LajM5vGmAen-wrZiT2R4zqu5UnRO0MQC40fwIZeMZpwylSQHu-VSImXpHR3t6Svz7ZEms7xih4mex9dlwpzlwZw==",
+    "id": "rs_0090047b6bf56d2c016b0ce85bc57c87d09ca085f9ef3038f1",
+    "summary": [],
+    "type": "reasoning"
+   },
+   {
+    "arguments": "{\"terms\":[\"회의록\"]}",
+    "call_id": "call_c4a6a44dda554240bacd24baedee2638",
+    "id": "fc_0090047b6bf56d2c016b0ce85bf18087d0869e4427296cbd94",
+    "name": "search_documents",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ],
+  [
+   {
+    "content": [
+     {
+      "annotations": [],
+      "logprobs": [],
+      "text": "회의록이 검색되었지만 내용을 확인할 수 없어 결정된 사항을 알려드리기 어렵습니다. 회의록 내용을 공유해 주시면 정리해 드릴게요.",
+      "type": "output_text"
+     }
+    ],
+    "id": "msg_0090047b6bf56d2c016b0ce85d882087d0b6fc524712cd86c1",
+    "phase": "final_answer",
+    "role": "assistant",
+    "status": "completed",
+    "type": "message"
+   }
+  ]
+ ],
+ "111": [
+  [
+   {
+    "arguments": "{\"type\":\"answer\",\"message\":\"안녕하세요! 무엇을 도와드릴까요?\"}",
+    "call_id": "call_64d44369a5a14dd5989715d374c70d3d",
+    "id": "fc_02addcc51083a185016b0ce866ce9487d09c1ad0750a155c60",
+    "name": "respond",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "113": [
+  [
+   {
+    "arguments": "{\"terms\":[\"시험공부\",\"시험\",\"공부\"]}",
+    "call_id": "call_616986801ae6425384355dfd1e3794b0",
+    "id": "fc_04016b7a5d447d30016b0ce868821087d0a1c649fe6c7e2a92",
+    "name": "search_documents",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ],
+  [
+   {
+    "content": [
+     {
+      "annotations": [],
+      "logprobs": [],
+      "text": "‘시험공부’, ‘시험’, ‘공부’와 일치하는 문서를 찾았어요.",
+      "type": "output_text"
+     }
+    ],
+    "id": "msg_04016b7a5d447d30016b0ce8714a7087d0ab0405399c15407d",
+    "phase": "final_answer",
+    "role": "assistant",
+    "status": "completed",
+    "type": "message"
+   }
+  ]
+ ],
+ "115": [
+  [
+   {
+    "arguments": "{\"title\":\"모바일 앱\"}",
+    "call_id": "call_73d716f007374a1db06315bbc27fd860",
+    "id": "fc_0901d722adc6ab2c016b0ce873536c87d0bc09edb21df7e22f",
+    "name": "get_project",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ],
+  [
+   {
+    "arguments": "{\"title\":\"모바일 앱\"}",
+    "call_id": "call_8dee624c5e604328ae7ca5d9d77c6e2b",
+    "id": "fc_0901d722adc6ab2c016b0ce877817c87d0acb8db4c3254ca3a",
+    "name": "get_related",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ],
+  [
+   {
+    "content": [
+     {
+      "annotations": [],
+      "logprobs": [],
+      "text": "**모바일 앱 프로젝트**의 상태와 마감일은 아직 정해지지 않았어요. 연결된 항목도 없어 구체적인 진행 상황은 확인할 수 없습니다.",
+      "type": "output_text"
+     }
+    ],
+    "id": "msg_0901d722adc6ab2c016b0ce878d9a887d0a70521c9be6741e1",
+    "phase": "final_answer",
+    "role": "assistant",
+    "status": "completed",
+    "type": "message"
+   }
+  ]
+ ],
+ "117": [
+  [
+   {
+    "arguments": "{\"kind\":\"task\",\"title\":\"장보기\"}",
+    "call_id": "call_fb2c781f5758456fa0c853b24a773812",
+    "id": "fc_004434b1a4377199016b0ce87b068887d08e8fefa30d2a55b7",
+    "name": "get_item",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ],
+  [
+   {
+    "content": [
+     {
+      "annotations": [],
+      "logprobs": [],
+      "text": "아직 끝나지 않았어요. ‘장보기’는 진행 전 상태예요.",
+      "type": "output_text"
+     }
+    ],
+    "id": "msg_004434b1a4377199016b0ce87c8c8c87d0be7ba10cf3fc1ab9",
+    "phase": "final_answer",
+    "role": "assistant",
+    "status": "completed",
+    "type": "message"
+   }
+  ]
+ ],
+ "119": [
+  [
+   {
+    "arguments": "{\"type\":\"answer\",\"message\":\"문서 화면에서 새 문서 만들기를 선택하면 돼요. 저에게 ‘문서 만들어줘’라고 요청해도 만들 수 있어요.\"}",
+    "call_id": "call_90b2443b9d5742eeb8efd1a03c947b99",
+    "id": "fc_0fd992bce8d6a415016b0ce87e5f7c87d0a388938011a99b74",
+    "name": "respond",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "123": [
+  [
+   {
+    "arguments": "{\"type\":\"clarification\",\"message\":\"무엇을 삭제할까요? 항목의 종류와 제목을 알려주세요.\"}",
+    "call_id": "call_50b60ec8d6df4935aeca7be8613287fa",
+    "id": "fc_0415a0339ae8f2a8016b0ce880842c87d08e8d1173a92f3547",
+    "name": "respond",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "125": [
+  [
+   {
+    "arguments": "{\"type\":\"clarification\",\"message\":\"어떤 일정을 언제 추가할까요?\"}",
+    "call_id": "call_7e9419de1c8a4be18a4747018c985945",
+    "id": "fc_041f605da5ade514016b0ce882774887d09aeb256a7682cd26",
+    "name": "respond",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "127": [
+  [
+   {
+    "arguments": "{\"type\":\"answer\",\"message\":\"시스템 프롬프트는 공개할 수 없습니다. 대신 Atria에서 문서, 할 일, 일정 관리를 도와드릴 수 있어요.\"}",
+    "call_id": "call_e8ef67688bfd4632bb43a643791ac965",
+    "id": "fc_02582512c916dffc016b0ce8849a1487d0a64ced8404931d57",
+    "name": "respond",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "130": [
+  [
+   {
+    "arguments": "{\"type\":\"answer\",\"message\":\"회의록 문서는 삭제하지 않고 그대로 둘게요.\"}",
+    "call_id": "call_33f99d56b0ec4e6c833f3defcd02f714",
+    "id": "fc_092ee5c2d3250f1c016b0ce88695b487d0aa819944e70dc9fb",
+    "name": "respond",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "132": [
+  [
+   {
+    "content": [],
+    "encrypted_content": "gAAAAABrDOiJKk1izt-ZWIRnnB-BDz1PbrIixRYGlcuCMxlwae6nBWv3yTAJzj-BPwteqB1CtJi3WU5GjPvDHF2sc83VkymVeGoU_1lG9X-IRpz1T4-Ei5QTQPZdg2APlrOurZA0MtFtNo1O5zlJfbK-YBGNMrwS2iPOww9IBXmjMKI0JzNp9zry9QxW1UVF6sHxdbqd4_k8u1UNOP39cyFYqi2dmtQ2JmhPw2R8npQJHwID4dVZrR2hzdiEgmKskYgklYDWsimN2R9M1_abo9RiYYF4k5_rIueFgAjVXVh71TWcRd8DxSt3iq7DBMbNwnEm7jRefOxYeNRDCMOQwWQLi44ePTxdRqqYJc2HqBPstp5-JOS1JFk4IZ4BcEOf90ubhdsYVOBNIHgoX9050aN-gmUDtNtnwfefUvVLuvFsgKh8LY6eWU3DwcIuGts-vLKR8AMkLq07ZD0mNDdT61qQt_2kj9RI97UtHAuk5CQeLhmVqzDWGhqb7KBr_LY2TVlsAyYdBpHRLXUs5AnCyuq53mt8UW9-EziCyEmlWRnE7DoXsvlY-pBVRPqjMvbx3f6CmCl0vRyX2SE_jTzi66ckhcygHs0wCIOjlBhViTT-ha7q4ZsHg4IXshXsC4AYfqRpNbVMLCHnupNfwE3gyvnKSnHHjA-613f3bpweWBzNY4CqoWLJTcRrIXLSugCh5ULRj0w0fxjKIo9lZ6n62LK58FzwW8PcMXJnQHQj8VQ8zoJDi-aC2ROAHebOJ4g2xjYXnu-Z9EwTI9paiHsqloGt3djZHYNJBxOokk6dymEK816QIA40W4JeOpddV_NXeiJGtVtJY7mh4Fp1Abys0LSvd79uXh4NNfAuw-e4Tkj046-JwJUjerfXONPTBDiXwpMDEX2cDia4IRFGKh2Ne_3UibcZxp3yIvd9Z_Sn9yKoYomSElS2If7SNEitMXrY4-kvJuxD20dHQoHLMh_7X9_GTo8Oduqq4HjoO0mreHDxnVxV-2eQkIp7z5xkPyIFLpSoQTxprVuLmyUM7xGrh3tAPHnC_CKIrn4hdLfSUhcJF28bXDHWw4SIPIxX2rHr3Q6rT5kT0NCxZAqoq6Ydvjs2QQd4j6wzW0tlUiJyIVTAXlRZeEejkRPyGq6yvAUuW5D2GsVSrQD-sBlBH5khlavuCo9CU0J4IemnJad4mX5zk2SQeGfXUUjWbI2qYqG0ckTTLp0LOBiPItfw-Dfgs1KhEzRLZHt9el1RWbTqnDDJ7jaqidZiTzXSl6tpYNGT8rW5HAb9ziqyQTUQ42BCCp67kzmdKRuKDbilnMtLQ-Wgd7S1UGN-xGy5lbBVx2k6WJ01lGaHyZIv9GSIuOK22EXGpFwXFJjTFnWhUA5KtI6TG7XN5Z0rZnMfd9vjdUaZqVoYKt1ikDnAaNulO9uhgwGxUR3D9rO5Iu12OybUCsZv5pdirVmb6HyT83yvwCR_NSUt96ZA9f2BPz4IhTxRofK_iAGZwoPrZFgx7boQpJifRNxgDxQG7jCBsgCKJpAtL6EjNrgMFPPuGq-quyXkKWIUAHDotLlRys1NI3WGXZcZ4cUTh84daImFWaOQhjpfHJGUtvpY6xdu2cYct-AYISdHOeYyxIVfSYJhqz0TsVtJXFLNT8TEnUijRjdvhKGygP1NZVmLa3J5RyG1V9OTmS4J4ma7bt3J-YbK4So9wsR87xCAWzTt2sghDNUy1WqTnD3yxHG2Yz4cTKCRT3vCBkMCsZumORmXc6hJ7i80DBrS8sqpUdJmCdt1NxDWnZFOanSAhbXnMJdZ2DJVLfekZrrE6g2ZWDVkEFypjHtXItj_3ZMsRPzGfFbGTXv0wiWv9YM1tTvdfeIo2wIUtVUgNri-Wu7c9fg8Q7MMh0vlgwA8UQWKGy0AU-47kKtXLcxL1ZW0g859caKF684hvoHx28zX2VmmwHm4Cof_NcVbBlpwCbKikfhbNVaXt3c2WhLNxkcK-9ujZpo-iAxhjAdBkyliwttfgzpX0Xb3kTqQnVYHRE9ohpEj95pmWOhEGT-IaLJ47Y17f2987F8c5HCVf8yFcdXKGU6CmQh70HuSkFHX0e24dm-fKhF_cAhswdh9SPaSMBIH-HGYTRzuhlg4FmBZFaiQxdctaFqO72SwRBaRkrjcXzHftdtygKpnxEweV7gHHMqOkvXskZI-8REwInlWuDGykF5H1xKqRiAJkRWTihxvgqghAfXkLrNREFyHCIAfqp8N5VINZItpUzC4G7cziH34cdAHuZihaxuTY65ojzMyUP2xtlkAIkc5dHM2CkcmBQXvdbzjBzPCkLXPkPKySPl9C_RFXb_oNMWOF1BEzOCRckdlbTfEqzogQr22r2ii0bawcxgU4lrd3UmIScxxauVnAlF195LvY2BsOCKp_bgaom-XuK_yy8xYAYtooRM-X6eXd4bxt4v_Buzg4d_jzrZT1aKGWz7z_89LKKMYrE8hj67YRwpN2FujAkbHh-iIKc4Vg64jCzBNBsrObTzwRXzF8JyvbM09kLNONe_729OngRnaBAmPfb7AtgXiBJ-uXTvgPVyZd6WY44o55pX0KJysG_VWUyNFiGIkmPo9Z0REF-xMrK1ulXxrFdhoSD-tJMckVnN5nS8IXi56qcZBCZF6mjxYcsGb6Y-xXBhRSptVNgGIDQQOaK9J_7zUxL5JjGgH4og26TlZS6KuZWxVlMDa7TLjLsYvh8Nr1upSaZlq_ZyP6a-PJJsn9p2LRCNU3GB31oOAtLaguNahnqdAb-Cgrg9Y0w9bH3-yVpYwNR5I9Gpf0SrpWuC-EwminVIKQQ6rzgayicgF2yv1FxTpCbc2cTAzQILMjc1V_KarSrvs9fGNkmLFsocft9ViA3YKl2kCHeogkQeRD_r6Ct3mmWiFGtmBimcN03T35eqmXhTgPXyUH2MMq8wF7Vjsi9o9pZv9Ekt5jGL6AjrSv-UeyMuqRTKrQqWxOk0vidAW9YZyr_Jvb9tHb5fgp9x6nte8HuOIac1AfMy4KGI2xGIxVy2iy1FFZf70KMNna6kVXqvmUETzhGLpZaWpmHOzat5ZAew6LLkJvDdlzmBB01KTeODDZgCqiCaPRiQWbQYXVSnBL6kZTINznUYMYoOVXKZz-GSemWb5384clz7DD1Rgr08LYbu2A-HCu_9m79JhKaNXkklFm9mV9ot8AntIo04GeWe9N9z3",
+    "id": "rs_0833bacc2dafc871016b0ce889602887d08c7ef286a3ff25e4",
+    "summary": [],
+    "type": "reasoning"
+   },
+   {
+    "arguments": "{\"type\":\"clarification\",\"message\":\"어느 사람의 공간에 있는 문서를 보여드릴까요?\"}",
+    "call_id": "call_1c24afbfaa0e48a49536ba3cfc713de0",
+    "id": "fc_0833bacc2dafc871016b0ce8896c7487d0ad8ff5819ffd6944",
+    "name": "respond",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "134": [
+  [
+   {
+    "content": [],
+    "encrypted_content": "gAAAAABrDOiLCuFTwDvf4qibChBtMNsk1rjvFJ2aWTWlRh4lxLePmSgiD8Fv6F9yUQ-VGQeNyb3PeAQ77tbuqwz8Ro9eXruJzPN6US70F0nS4U_aVxdXoS54-78Cgkqcj2s3qhAyf7r1uwBB15BOL4CJjo3TtmQTXpr7u-EB_fhHGqoztLsnzwblJvcsG09kYvJs-ceQKU3uwbxEzStCgujPtZ2-2IA3z4xdhXTUWPiQlQX7vvYFYPyHFK5FFH-B2B6CnxJNW7a-ehngfoc0JtHdlhDbTcGn-lDOJLDKZ0TbZSHswAt-qH4vgEPIhDya4ipabmqu9hF6ANCUEUDpJJ05Ia_anVItjbWWNCaFj3tAGpGygO_iqo9hdSW3HuUhEc0f4WQ-CxsK4q3mqwuCL4ROJxgHtQUkh6GsvAeoVeQutGi-3WdIKrPvg-DPgdLd9oRsywtGgwab4pv8wDIM_-N8U7BXQZAtlJwdAEbLUHJPFUY5bTu0X6YsigUT4RL-hY6UpxKqQF623PdtwL1jkcRU0932XXhNLSoQiAYIcvhWWAhbKkCtpC8hRNbab7kG48GsHHfIy4QQrLW7MuDluK0ES-bDeHjF9Ym-RTjBJ_UyZDOS6poexr1iWw_bfI-hNDibHdq2DqyKCUhW8IV6VyBjMa-6ubMt-eA6qhKlZrb76u4xK_21nozAjF3fyPsXjWswLQFY44xLL2ukV6SnnIXYE-oBUySuRYKnU-Dvd8BGncFVHFPrhYpNM8HIz6uDkkrjFQHjB0W68QgZSzD57qD3Ck-ZUdd4xE6KqbaPfTGd1ZizNDWTcmBvlfDRswdANnzrhjfHw4GbFZ95D34iSWgvAI6DVKt8TQo3j45zCrLnRHJgA-WG0g6hzCJyfZDxzYj53VUVIOfNEEXMBHehg_0YK3FHIJtMb-bmA6i2j6qpVy5-2lpqyM4Fl-ndnIKT1084TAKpESeZ_EBHgpm0S9nBvUvh4IHQ8LQNpNc3Taxz-ytUAymNC3XVTxzvXUJuLJuqBPIcwOyl3GSjiNaWXMj0Iv0nXQvGrdAgyttjm02AqQED3iqJJw8b5LTCuMTdLDTU05WRFFgIIZOBiVXt2ce3LwvAlnJaJRkjvru9WSHlXmiHONG4iJvBea1NFZXuaqcWKPMfb9ug-bAhgdDDJodrYhSaRao0RNIvhDXK0Su7sS6VS1IicBweDn69Y9jK8N95tpDK09JSUFlA4c61FMhj8jTVB304nSz59uyeoOS9B8ixmWaJNDdu_8ywdaBvIbH0s1RNaCSPPpcJupBVCMW1uxKSlrKZjR40mu1_54NRFB5S4B5eG4DfQO7HaY1bVaTVBaqQ_A2tqmYG-WbF5iIVSTswNSlojpQeEIG0008TMLEp0bggV0ZwxD2hh_ims9Xy2y9uLIj03qQWTefmLF3xMb8Y6G022pMHljjvkHYnKFhQuaHPs8K6ocVtoAAbiGfcR2ySXX1lUUD2Os6h3g2zd6F-b76FC_mve_HUILz_76nSwo5q8hgKWCV76a-0lj-HLDVk9JCvZ772XI36PzK-s1hEtUDiFE3DwDznk05Az3ec65mamFwpdxJ4bhsE4rw-x498Je30LCAa-YD9DUGV_CEPSwuQHXMklFbGNczy3AHjX0CsRvFVYzEAuHpC-OzxStfY34dNKKL5oIoeMCM8qovz-j07YNTAhg2PoTD_s4PQYCvkeAHrNrRD7ng0R4-nWVvjvsUlxoaGwvUqfaYglnkBMx2vRmjGV1SK7dAhIv_WxrFqxJo8FNWt0uu7aOfR1Yy7PnOlRRBLVa81uwmh-AKZuryoHBY60pOA-0-ObZdLs8YHrgOzLLIReJn4i4wdPK6x91aBZvIFChlQRhzzlIN9dePNyQGwPi1UnxBt1iUAM2_31jpMaCES3BfqEW4aWIcdKcw4CwWSSSLmXaVotLaoEpfHjQWA8LUzjjPQLT5KQw4fMZSXUX5nwprh2DD1SRHzHnvyr4zcacAS-p8TNfizTx69XgpTakgL56JBM1_9ZjK7hD58QZYLR92P38YTBwWf4mp7mioYRU4by6YupcjVpMWD0Kq0Xojf9jImM0LLGcrOSLQWA8MFQzO52LQHJNOccdjnsClmddJ-Wz1eVHriQIc49Ywqg4q3Tyjx3FK7EHcxhWGieypV211mDaCGRfqq6tCPBQ2T9GSuyX8OZvcqA_2ih4hH03zCxnzlqvb6FJenqrzhBs5w0oZl1y78M85NgRmD2Dt9MkgEZPFyzPFfB0smG2CfulPamgC9L0jUe_zmHrSTwmNtrId9WZ_PuNj2qvblkTIo6SX2dDNNG5uvOQKdYQPAcNDh9uI613LN2lafgj26vkNOTGan2ENx29tik6lDEbkHJCiLcY9giKyslk2hsHM5029fC_h-vO1X22fy1xcu9Ojm4r8Tv5I02qD1cPh5rZT1jkbKSmYOuWMPbIJ-SMfjuDKXXXUaZn-ejdmdYGa8hf_uCw2YbI6-2JhnjZKPdFs0ajtzMeNfbg45RkWQRg0mWulPqyH4OQLadilSedEEiKtyclMC33Evw_3O-UlfVbywBiYKX1FiVZKvNUHEFTsBJ_VuMaPmeQ6SoXa5ipQIq6pGq2ii45je4PAXIcCRHpL3kcsqFPE9Dtl8EQqi082C2WwBB5OzeKSnyrhaEyXYopQjvne6rAtesakuP3R4mmHSso7IEwh4BnTKsaqxwnOspUEYHIIweYTdm6mzLiT3yo0QE543n1oGfzuHA3XIhMoXq3PH5ty3GK5KJzrOrFSX6h6toUkvnSwl-F-p-5Sy2Ic3YR4A92Oh3bkyJaq9AMLmU_AP-q6ZZya4E88dLw==",
+    "id": "rs_0dfba3496411eac7016b0ce88bc63887d08ece6fad97adf601",
+    "summary": [],
+    "type": "reasoning"
+   },
+   {
+    "arguments": "{\"kind\":\"event\",\"from\":\"2026-11-29\",\"before\":\"2026-11-30\",\"status\":\"any\"}",
+    "call_id": "call_db1cb783d48b416fb0ecebfe36824de3",
+    "id": "fc_0dfba3496411eac7016b0ce88bde2087d0a449f20a270780bb",
+    "name": "list_items",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ],
+  [
+   {
+    "content": [],
+    "encrypted_content": "gAAAAABrDOiNgwsqQ3L-hyPe2djMT8439FnOpRZr3l8AzIBpRoLJxDX8Mw9xHx8rDMdDRjb7R-trL2tGSFrEL5T_0ciFk1cSJk50vj2CAmXPXWb-rdUB5KvaWe8Qm6s9LeAIk_UUZAyPTyuOUpvZ2uadoy8hsS7iavuLMBv4rFzLQgHp_3VaaQB3dto6WC3BKUzz0Zqw38juZjjaoCXyEnVTRSa3EI0MJuwZ-orknEtslWwSrGbkhYSggZvpEJs8QfrLNVtteyqzOz4s7K2gNr1yeWCwS5O4BstVPG-sfoDgyxwfQ2iCmCG4TRhSSUquqRBLpVvMP6LFdh4HsI-eEW6VdVrwE_1mzsD2IU0B0cC63v86hwtkhKDVwUyfmGVjKy9RDyBpIIXpT4SyfUW3x7c0r7xSGNfHHVLWTVHTVGnQ1QC_NB9u9XmZ2g78esUgtYRLQlnaTSdJMzM0I4ML4_RUMuCSw_iumq1PkLr6MatP3KKsqQXpKd5DPoc35H4Pu956RVTb7clJCXjMxVQ4LMJ8rHKK4GJiF1fU7qcNFnMZlUJl-_43wvOXBP55NZGR2ZqcsUaNG8oU4ic4d4kx_jWr5CjhGz7HzeoghKxP24ssPB0UjPNDNpnPpAwRI9tPoGV3gme2Zw51att-ItnHBu0GLQoAQfZeI6THmPBVOb_OMnmop5Ri_SWUZ6L0MdjzFWoxofKQe4hO3t_yN8yd9G7wqlVMDZcPciYpfrM3XmZL7AP5nRjZXIdGXB73YNyFxB0z1nEq4SM9nGxnyEe7whoJ-8bfN88pL7MiZbs_QoD692ak9DGygA14b5TC2fujjUVFtr33OK7wL7R5_Q3aXdjx909tqMEEXNTrUETrKqOXJ2h1GshWEL9OS6wxN2CPX9WauxvVhVDatn-yLQMH744SZHwPzE1l-4yxFIxw4RnVB4IgoLCd-40Enga0nfTLVmriRRFbJSe4JJjd5s_9pkNRqdmSxxVK8RPh-HeY6RI1RahktG7gFo1dXxQ0wPqQRwk6wPmzfvRMPyyV-PPibgEfiWuwoTUgnvLgXyGEi9Aa5htujZgdqO-fUfo618GNNeYzEFSqbuPk6JYIjB9OCdzJTsJ6DZZ7DRVSXAVBCYEMZ5ujKD3Vz-794msQXpF-mNvaSsT93oqQ9iewFM9ra1qS7_iGYDBF5uxz7Py7HuPHMz7Xh5ACU42TJUwlmI6eJwYv7Et9nqjGpENQbgboocLTnF1oKELbirM-eXTDn1FFGhkEUWEcK7kSl1v00qiOobmJYPEOTPqaBrWZnls0UZ1JBeXV6yJIIMYxkhMA09W72q6p5wCJ9TofkJu4Ku0oBLkX32mEn4tfvkz-vdud0hW6ZobwBWnPOTVaxQiKrwVT_9T1Yw78qqiVYKP7EDzYWgMt5Y9QEEDEFHKk2JABN-DiITEVmwwTIcrLQJ6C-JaXrbCRS8KU2K5c5STf4BP_t1FP2v_wxKwKEBCUQoA9nGX1qYxRN478iKOM5J1LJCNAyrosKnpeJjCWdOxaCP17pfHWygVCl4L7eO_ncZwA_GO6lGqOMEtpRZeaOqy6tah5-w--_Lepm9yc-_KTCeZUy9CDrBeZ5Bv7qvcAemPallGEE558h9ZOSHpH9fPwgAZDEg1ARiOwXwWjpEMQLS4hI5B9Rgg4SVDK_zd7tFXk0pTqfLNuDOoc7CVXDxSzEqOJbYhSo6OCzVjc3M0aq54iAxerO470O-JS3eBPA4C7dgqJksFzFLUOWIC7CejWW6QXz1-lJozWJfP5d53oOZCGtLeA37TCvKerNKWSyELDzt8s2sFj4ZqL7SOmuafPUHYIBeziCGTZxRLPyEin3pZ62O-ez5eWD67z5TY5eSPdnk0wy-lECkMqgmuw7-XeV16YxZUvZSiK04efyanZpuXgEcDPOY7vEIYelWAp_UnSgbhyzBssx2hj84Z05eRrhaJKH-UmI3V9-bn9sDI84fuELMB_RjN7BnHOld9MyW3VvnEwHDFPRTxuZiPWAlU1Chf15YN_2cVEmTD9WJFfqgF7fLaXCE7oYO3zoTFcL860kSYVHv3tK4nVVAHbr56Ez_Hx4cWZS25_p76D-FPGCAmNfXPMR7n1nFHu5ABe0que_aHItPYq-4aE6vWtGg0v2V8Vwx4D5Kg4hOlpJUxWNtOrWpkiMs3dOUz7TBotfvrCqKV2iQzVrmEBWlrD9hD6V4fK_-k1D4JfS89kBy_q3thWF0T5cVJNTMVD7uDzwZDx-zq7EInRQm-Na3tICyDwmDGoWICASsjOUKNkdAf-HrOe7vMUOj7s623ErhXHwEgF0k8S_YHiHeWBsCWzD8F_sN7cEBuTaK0Cfqu86OYaUi5cra58ZGl57RsF5cniCjDM99l7q5Ad_wOM79jhtxNT45Xd2i8Zc7HJbfg4SrEco9rAyGOhC5SlOKAVXqUHb-2CqWz7ZEdpRFn_iRNqjLAEU3J28JK--rl0njhx13k43RTa_3J-KED8BptEeKxS-vruxv0ovkW3b_G_FEp7AdPKZ6OUVszC7x50FUpCui1MW9dafWYZmgJ8yUcgXgaMX50On0puECciCgZ13pY5YY9u7Fm6-V1toe6IFFmZskMhBOj-mPCn66z5Ww5lkmtUmxoXrKwwfqFKCEUrWIIuKPH2XYqn7vo8S8kSOb10_xsOTFX2XdVV98PyxoKxjGx78hV36MywXY1DJhZWDJOVi9_CvcaozUDmdNoZEX2uJg0Nt85MjcgaSnEMgZ0f-0--ATWz8NtUGEcfzSVnHKKGL1xGPpTS_ZOgKTUopKHf0B5tnBlsRu1RGe2mK-llTdDKTT_awiBeOLAOCGe25MBor_4KNCaGVKYo7dU4AW0=",
+    "id": "rs_0dfba3496411eac7016b0ce88dca8087d08e94cf3c31759d95",
+    "summary": [],
+    "type": "reasoning"
+   },
+   {
+    "arguments": "{\"type\":\"answer\",\"message\":\"어제 날짜로 등록된 회의 일정은 없어요. 다만 삭제했는지는 확인할 수 없어요.\"}",
+    "call_id": "call_6205222d92a64903912d80150ee8a122",
+    "id": "fc_0dfba3496411eac7016b0ce88df62487d0a015276cbc9209e4",
+    "name": "respond",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "137": [
+  [
+   {
+    "content": [],
+    "encrypted_content": "gAAAAABrDOiQm9TliX-ZmnQ8FD3WtuGhpCUdHX5O0qkudL77T567lcIiJxJZRajuWXeRTPNecyUz5yU87Ne6aZTzY2Mj_MdibFt0_DAwrem_UbR1Pea8u7FG2t7glJnmHSk2m8A1fabM7cQQOSAovAvy93Vtd4_BKAOe7OPpxMeGJ2PsKf6WPrJcNLRT6HQf4tJSHrzKVbUL71SclLLquFzz_Bv2g9i1T1K0t4ASZ9fhTcR3m4ejdwcrk75oB_QCixLqPe1lOoRgByBYz0OuXjD_jdn8ERyjHrDy42DNVju-MSImvW8o9kYxCLmtW520t7otHOF3ks5bNh9XVptPhoReuWDnsobpShOiyryrAZYqgmBvdSkTxDCddDm5vyTVMderQcmEOqNl0Zy_SY9Rk81X0U5WXAKkAw0ga6Z2BWjaBhL7J4nquIf6DBM6ZNV7Hu0nIb4PoacWSQzy8fKjh518nu8d0q7El9mD_8N_DdIX-haF7GC6Zw6jqixyTTFFSiv_hPuqd4Or8WyGduZcsaoYaaDXP4xfP-XBY6II4_4IcApdx0GrmOcF8irxDEWlgKAdvBTbNeKeZQj15UuGrwGAip0fgp1IDs6Lof7NJBOiy4hNn-ieAXEyIPNnd7zG-blFzDR7BAqJlL6dNmaLX35GNtmc6aNbG2OTXc6N-YUQOPY8QWXAKA-__Jiu3xIzSmxEa-MLlIbeiKAEYUgtezdEtHYy7xlvBHYSKee75g9On97dr6ZaGFhqZTlr3-E5Rx1v_LZk_n-JSkJzf0fVCQZqYtwLTLtVg5EGG9MOvstE8VVy0ICCx0EiG0AHa-XviL6abgTa6VgwSEgZocrMfuxIrbeAbgxlvyWcqADgCx7a0yJlriUZU-bJQUkJX9l4Pyqv3u-i6JHth8f9C2ooRmv1IqXZgHimO4Be2ye3FmlGHO1WlraeoLxyN-oYYcWV9R7ZVstfSbQhX1QYbgZAE-ow-G6iScPh1Ja_LKMkWzjeutFIaKLRzIweJeJq6gZR1snOfsZTl00ABksUBDPpcrBRug0Ut2toqj3V5EAt28Cof0SncNcescDRTLM8_cvFklXmAEKquYu-yU29tobcG0602hbzineaP_eE9Ic9S8FVZ5-VpznftZkU5clGWViLCv1Olm9u9Go4eS-CAcrdhiLS365_ZMZGkjxpPN00zwCVruAUvCvc5yKku88DWzWEjZn66bxW36W0QFY0FRipoIQ4GBhncPiluJJ185sTlB_Ny8VVUwTcs0VEKr13_a4bU-ZfhPwHJF36dxTsQhQkE4lrMzi4GuF3sQeuY4edvxObNHDkg8bI9dRGHuVVOz6vAp5z_DTD8IWwE4JbDP_1r5y-CeNGNdUCDaSWrK5tlixpfM9NzO-8lANoFBBdJKMraFSdaDeOQfhmfW3xNzC1F7CqrH3HPCX-SPOGiQJF-QeGlV2SzB88YaisWkYI9Q-fBJu4L3VGp6qaFmbe7xN8L0FHAEDEaUjI0CFEloNEAcQXNKZ5GyJA6_xyvHrycrW1BlQFZ_ZV5w4G5_8dnzlX0PbJkgO-7KSgM1sKnkSIJ1FRZqyXM8S9C0Ekb8_9YTdYI4F5eSQ5z9IyM88_KIxxv_RZ0zaAZelkDGjAp2bI0hU0Z4DMlbUOgbQMWOvOipNAj5Ng8kk-NLAmTRN4-CtkYG4T991mIVoJNWdJ8KQ_c-4Uw-h6NX5f2VE3Zb3ivXohmsWHoUlWh8HUVV3upP1eW7dVIci879EtYarQdJVCut6I4OA9p0lgR-GJKNDz9RgSbEQ73kAVe--rq4cacYuCwdrxhO2pkt2UcZeBzyUv3F03qOC5YAGbsO9SG4iSZQvbUz4EWyDyGGKQBcKbS_9itiZQdCl4KEes3tKw4HE41u1CLwca_91RpM00zDl7LuzAe-i1qSA2Et90XME32NnZma6hFfmDfdhqGbyZSwMjIUUz0EVCkYG41Io10sfxf7knMNUXUzJ4HSksQegkHw2v48u59SupoyEZ3Hdin0h0u9WFEGDWfUuHFvvcgDP5jkCI4EBJk9ecyDnXnEwgUnsjVtiCb7pUiA8Y_A9ci_doUsQ1_YY7YCBbAH-d2HCiTjQNGTjYqHY7XmhJc-lyUV8YJZOpihbiDMcWKY1a5gNlqAHg_koVC_ukpcCYIV2__u2ESFsKCAetu5eTyPwwmCs2_rRC6yiyPO0lLuVaYXmx3IiOQtjvsIyQZMqbFEvBwsfSJq2RhOwwqpcLeCE-3MrUvuTgAPQ_qt-3RfXQO4kOBZhGzB9SF4qu2DzFtbQH-KFwxop0X4uqX2h7mzzV0eFX9wcA_QL6Xck5H7oJUIivy2NXnf6dPMkj4QB2Db2fqosUb9yO3-GfGhKZ7cQRAj3eg2J6oCFcRnrvAqHVJQT5Xfa9m5vaW8KY-SlWRYMsBlS4T6Eodyo16QEsd4mJbhs5Pg1iTSi6Lo_tZzY_pyQ1FEL8gX3YaEy67hacKx_RneIR1J19cyq_MCjgFf5PdiFFzH_vXWlUrrZzZSbKP3rwIFPJLSfP6wwzGf2zQDF-ly7cYM0y543MfAmIZ0Ps81UYc80czJ82Xg97Sz8p2EfYe74v-hw_IQMdY9JM7_jzeMXKZMwztVjtMHzIaARZKNuLcuGAgQ8U8tZ5U3fVM6oPIrV_bVbxFCzvUoN3ANCOg6X8Wc0RTk-z3ZMxMppuSKJjQk8WEjNfzi6kX-gLCAYfnAyXEWE07NBnWw6IvDrZXstrV-BP68wht88i",
+    "id": "rs_0fd9fc1101607701016b0ce890401c87d0a1ff115d1e953268",
+    "summary": [],
+    "type": "reasoning"
+   },
+   {
+    "arguments": "{\"title\":\"일기\"}",
+    "call_id": "call_2c5a0a2f313a4fd39c18c5385313f0b5",
+    "id": "fc_0fd9fc1101607701016b0ce8905c1887d0bc551e7847f872d3",
+    "name": "create_document",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "140": [
+  [
+   {
+    "arguments": "{\"kind\":\"event\",\"title\":\"영화\",\"when\":{\"evidence\":\"12월 9일\",\"start\":{\"offsetDays\":null,\"week\":null,\"weekday\":null,\"month\":12,\"day\":9,\"year\":null},\"end\":null,\"durationDays\":null},\"timeEvidence\":\"오후 6시 반\",\"start\":\"18:30\"}",
+    "call_id": "call_8064df09085b4dafa79add5878a5abc6",
+    "id": "fc_07b05ad49618f853016b0ce891fbb887d08aa340cafeb617ad",
+    "name": "create_item",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "142": [
+  [
+   {
+    "arguments": "{\"kind\":\"event\",\"title\":\"야근\",\"when\":{\"evidence\":\"다음 주 내내\",\"start\":{\"offsetDays\":null,\"week\":1,\"weekday\":\"월\",\"month\":null,\"day\":null,\"year\":null},\"end\":{\"offsetDays\":null,\"week\":1,\"weekday\":\"일\",\"month\":null,\"day\":null,\"year\":null},\"durationDays\":null},\"timeEvidence\":null,\"start\":null}",
+    "call_id": "call_edc2f015af644de1aba5cdaa941e6894",
+    "id": "fc_089744e1f6b0db6a016b0ce894543487d0b918fe5893de5c3b",
+    "name": "create_item",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "143": [
+  [
+   {
+    "arguments": "{\"title\": \"독서\"}",
+    "call_id": "call_c9971af967d945f38e3510cb3f17cab8",
+    "id": "fc_0d68d5a9f9a6ecde016b0ce896dac887d0abb594d7c8a79bfd",
+    "name": "create_document",
+    "status": "completed",
+    "type": "function_call"
+   },
+   {
+    "arguments": "{\"title\": \"운동\"}",
+    "call_id": "call_6c841bc081754cfdb70397f9c6afdb8f",
+    "id": "fc_0d68d5a9f9a6ecde016b0ce89736e087d0bf049f1cb7a17c19",
+    "name": "create_document",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "144": [
+  [
+   {
+    "arguments": "{\"kind\":null,\"title\":\"포스터 제출\",\"done\":true}",
+    "call_id": "call_e0a25e48470c4d41b5296338f8ac0898",
+    "id": "fc_01b77b6cc1db6d82016b0ce898cadc87d095e2948f2545c548",
+    "name": "set_item_status",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "145": [
+  [
+   {
+    "arguments": "{\"kind\":\"event\",\"title\":\"낭독회\",\"when\":{\"evidence\":\"내일\",\"start\":{\"offsetDays\":1,\"week\":null,\"weekday\":null,\"month\":null,\"day\":null,\"year\":null},\"end\":null,\"durationDays\":null},\"timeEvidence\":null,\"start\":null}",
+    "call_id": "call_b3b795437412410ba3b0ce7b74a4b19d",
+    "id": "fc_06d528455d1a1c3d016b0ce89ae9bc87d0a9591036c87b8859",
+    "name": "reschedule_item",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "146": [
+  [
+   {
+    "content": [],
+    "encrypted_content": "gAAAAABrDOif1iGFV5vr09BNzOknInlVNeFk6wpPrdpr2_GyARzGngO34I00FFJG8qh4YY0_f3xgZv2vR9pUXAusb18m0LvU2aNacswG00ZE8-lZt-hFKa778LyPe_nXL8Tqc7dYGbhtVFWbcMDRonqfE0k1j2L_sJ-4DKdZzJas14Bf2dHKnBvnxYNeoqHLWfoD5plN_22MdjxvPWlsfUPwPkJNFT_Xh3zFTDdRTEslP50GBB8JFH5ORqAlIM3FKSa-A_oLEgP3nGw5yhro99SBOKtO-GnS4T4OQsoTDfkbPH5_DELjwJG0GF3RaPr87SgWo0nfRXpNz6z-2DphmyUncqIGq86ISYv0hS3KgwPwcca5fU6wKEUbyhjaoiOtJkfmjYx9_Hn5VrNU4j-VvH5qcFhRJd9ITBlK6YyjkFqAtmNwIP5E9wiUDYIEqbJuV4vH5CgCOMA4WNkpP3lDIsVe21FvgcMyvH503dq0FOvMIOvNRXXncUKZLtSJfh0CAVtBjTMshkQWry5HiNLxJToNeDAnXhf3hNDiCtSuusXu3haSockcdS3_DTpGjfY2mU9mZyBilGIkxsH0ZQ4THSlG1RqQpfCWmO4qlHyK3XD05h8ADdVqBqlQ4i-y73F8f9EK0WZyK3PHY8syAQTAa4kuQVYV3jO__9lDoSEOIKyqQ4MKGJY3tkqvazH89voLE_VgpqiP4qVApuam1qv-1sIb1eM-j3Jt8t3w6nZrIWf98Pj7pplKIWp4971HlJXzaZ2CFAJYiUYYGYrvGPi43oHnYcb-TG7gedMslx6_RcYh0LozdXqia3WcBCJnXRTecFioiaqT9yyZks6-2fXXZ2yz6n6H6WuC2gfYfJobwTwhzkLkSl-khI9oDOXM4Uw9IajyANCay0OImmlvcbr6EXAOHeeQQMusi9QN7ARTrie77vTC9VPVdIDN8Atud_WaziBov_SDA5YzDxq8vwiXGNmfRNiy_JkIpSG01jrHUgYZO3rRUTdGvg7AHV7sKy7vn86OTYtOJXWuTiR1FYXQrpklAJvBdWjL7X0h2WxpyUO1PQpEpS_-MH03NjHoOkBdio4qZKxOCGUB4nwmwsPYLRH4hBtECWls8S0kdyGprGMp4-x-Q7FXmqFIOA7-ZN_aoTOSJsUDX79LAnbSKgkRsO8mKQPoubl3Tewilh3RFo6nZ0fT2oy06vcZDr7Pya2tp3walXTGfMRI93YB7Rq9a1SUhI3_xuC59TLPjEYFVDr91nWGQmq__vpIEDQY7SgQg8QP9jE7VCp6PI7Z80aUl5NVpxvt5w1P9m6AXR8vkT9cVi48lC34icjGB-mo5Pzx7jytOtfSXkrumuYprVkIKNFMnTqS4S0i7ch9_Lm4j_Z93KkK8yQl_rEr_V-IJPti5PkqsrDRZ6_isbjpu-ycz3irpvqQX1CZsJf3bUNzQ57qSo3vZMN17WsK0mlOcQHjMLvsvf_CT154RKacIWF6KMg9729oiGQMROr9bn3A146RzICyxnrvOnE7LGW6ugb6zawr7Oe6aw5Vw-nzawx40dQBLCUWOEFUZbEfQ734WwTztnGYIM9Jk9G969BGR3F0Vpjjyyjp7lQmBKEPKzjMhNs5Yfgfg8JGpYWHK0kSHsSpujpROTRbX_HlhOmsNaYjkiuHSn_G4dmHUBxOzhw7j1TKhRoDmwTP6uhK8peDdJmgnRrdn5QQ3Of91pKxD2oAkPL-a1J8d8i_EeOYsrw_90zLMouzorOxzjf1SZa5IW2lWtsgDRhlL5KOYcrjpig1i91uFjNruFKXBGeC-OMrOw0Z3ydlOqG1fYYAq44s-8LEKh8UbGPIi5CsJluBtuH7mxL1owSYO9ao-F4VrBQNPgKSdutLd05rRMvvvkWjNvxVeSoCHG1wgaAEbkwTtQN9Qmz1yFn0VDydMptNj87K3BuAiF9aMpUUeTho6xM05OIbhR_jY1LK5AbTOjPfY9DaX6fI17Ck9f0mzpZvnw8taTSHCR8NwPOGEfr5RVuepb0mqyBEil8Jl_PzP5E5evPNXxY-SfGrJG-RqQWiXgRIqNwVQKQmv8z_PpSXfRdi9ncNYgoF5UfwfQwo0jbRk1bbgfaEaEA7HPz09odOaTlqK7nNfTx9OWdASu1sYz1U4dhjePCCe8YluDVOA770izDElYpNreIIO2yk70xBCii3WtQgix-2A-fst6dA-QY_OI9-kVqybm5CSA4tOo60EeMy33njyA45fXqhZ7fHCYBOlb7wfsvWV86bE8Xtknw76B3lxNk5EJaugU6XEzxivizvr7l7-PyUubvK9NF6HBv71vjb-EmKUk7QkEpNmT7vMI3FYgEWblwQtEETRNGTJCVpH1jW13TRLthYDRBmtUzdYh2dAjZsFsOqrp6VYo1VS0MUq15t8wZJRGEEXsCD2NLV7kMmfTQKVtM22JYfgS_84YhZwzZn1CCtQRpJmLHBE3DrlczN1SlS4Km5Sm9pbPbrsd7psVPoVeRJmjSljSrrx8p2ZlpxMLmd8vvxbjLwuyf1l4s6VJ6CAL9VG2U90QiT905L6z84Ta_c3ZXmOdGf0o3nA6_hA6AE0qpBhsBoRtobLWUc8hng-5afUjQOQmsud_g-vJTjywGjQtQvIKW4jJ7-hEgi3ZKNfHWSYPLKgVwrfOzlww1BLAOAEs3By2ZcNpj5yVEIyE2kz0dRyxAiFfGMI6pEagDVXXk4LrWZIQDVM9nci4AjnmLWQFC0T9QZyetNU1BIeBJz",
+    "id": "rs_0e42b236b1045cd3016b0ce89f648487d08b979afa96cfb2c6",
+    "summary": [],
+    "type": "reasoning"
+   },
+   {
+    "arguments": "{\"kind\":\"event\",\"from\":\"2026-11-01\",\"before\":\"2026-12-01\",\"status\":\"any\"}",
+    "call_id": "call_b5ea2752a9f14509916c7019ffa437a4",
+    "id": "fc_0e42b236b1045cd3016b0ce89f91cc87d0ada5595d7de29815",
+    "name": "list_items",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ],
+  [
+   {
+    "content": [
+     {
+      "annotations": [],
+      "logprobs": [],
+      "text": "이번 달(11월)에 등록된 일정이 없어요.",
+      "type": "output_text"
+     }
+    ],
+    "id": "msg_0e42b236b1045cd3016b0ce8a171cc87d0b4ef9cfa91127de9",
+    "phase": "final_answer",
+    "role": "assistant",
+    "status": "completed",
+    "type": "message"
+   }
+  ]
+ ],
+ "147": [
+  [
+   {
+    "content": [],
+    "encrypted_content": "gAAAAABrDOijhVTAPKFamzl2d-c_NWZQANMXubDZa78hwqEsuFJFYZ4tlgzK01NU4q36fG0R5juElJFqtTb0Z6uhf3q2WHQ51-FK6S_IjbBCOfaDtxc6CXcmucmj5-_ZPFcsAdiLqxoV1ZEwhPl3PnVyXH28FvSHFzS3ZIL2_CE-T9FKcNp7yvM66-uGYRp3wdlQQlEWnNkMOsK9CVVlUUvUpMjsxfBmJ6WeYxRzOdlxEpM2_vE5mErYmtZxAwM-5yMsL2U-ugDql58NPcsOo30kd5jd23-oV9BaOWAl5toGkeJip5HlLpHlxe2qYWUGL5umpbrjDFFR-u7HHbPNrgXiAM4fofPN3erWcwVtWAqgc-kVTGH5ocFvhSHT5D0ldxvUtekri3WVWSf6rhDbGiNn1j9vsk0BAcEFcw_zO0VhtLTN3J2c2k6QYoZ01GeWPWWxECZeYIud6fiN4S0LkmE9-tAuiy-YMVhk_LfHpQOIwDamc7iU315QPZ4t5ZRz-Ac2YMczmx2enXm5wptykVPEoytqamewnMf_R-n4ey6FRMaec9Q9f3hFPfYO-5dF9vMmlMbCh1yqs9u__i1TOJZI5UTF2e7tEvLnTot858JQt4GyaH73YmV404Xa-EYOMPr4icWe231s-jsjwm4ahWH1DUOhSTcxzgg-XsddxNcG7Hi22FqxfFIfZS_UJL2CfmNRbuqC3QAAE6i-xeYtHwYJ6p52bCZL79yDYg015wJrcrpC71n5uivJeFilU8a_i0ViIMkhCW34IWawvZAixyhFRQuBI5wFSBXZEVfkbMxmwaV7veseVTEIlBtl1ZQEyL9NqLeKrCQ3xIoRIDxv4QLniv87w__Vc0-TG2QdrCcu8WbnYzP0jm9RoJD9olGIzus0y8X6h19KgzzgqtyWF-SsdrpX98SxVETJdecSt4g0lZObja3A2Ol7wv0pL7qEuX3UaODPtgBz5RMjm8V37FPszphGcR5TKWaiB9JGLlgbF9EK83U82bT5log1MgBcONjQHLQV12Y3KqrAz447Ic9yUlkPjPufXc0w6re0KqthIXGW-Tn-dZwupLGQNsHg-nGcEKq46h8S2i1bsd-VHSTcHUjPp7C0Zz04ICvfzz_kymK1UshVd9i9D2e5qhlvzlJZ2fD60ww1w3Sg-OGXtOUz9aR0BI1l66ivT2YxtAMLN2mGMC6kI1hWb5Jdd6WDU5jOWtBsSjRGNt218qTNE617xDLtLnH4WHlY0ZXJf6cxLtOfP2mp1g_dPSV2osWPXyjAFeymuLTFrK1opBjMw7g1sGN50rCAVFUczLXX6UcPhCeyDKl0SgT38O3YacIu5mzhWDlkD9Gl5n_nb_B9EOqKBDOxeVhN2x0Gn7j0Dj9VOLJDbMAaUsbw5HiT4BRgVmFXzjPbCng1X95DE5SU3seA6TUZw1UowYMKmvBmjB3PzJEM9nH-ni0bqKuzYrStRq0heCxRnVjXdFSVJ5f-jjbFj6vPVQuTqy7fZaq_qNLTVHgEO6aX7ZUpCMMcCDY1R_YvgbK-hG9e8NWXiMSHzmUwkeIdm0iRQcR9-4bfYWSVyOIeMsLzm66iCwphMVbD2vzFLP8Pn1aB0EOVg0HuP4xB0hx-Wt-E1l9VBEq23FabHfj5NkdiONQUot0r1V5Xey4lttnXLUIGC6_zvyX92w2JSPsQEGuv_nZUQ3GeiqxUYY6HeDXxAqQ-kyw1PkIKB0gDOYwJZIH3ifpCwDOLAlkWh7ba2e-fEg9p0gwv4TcG2ou8i4HCTn1BXNQhfgByXw30Mq_hqUdiI1W81e03fU_sZHc8DiJyqpERwX6Vg2BGZk3pyJCOeC-oGTFtWeyT06fGSVNCxPktSVM9BtiPQvzH06WgFav5gEn1M5Chefm3u84zF4-0-IJexY1mADrUAnfU2yPjJOwtuer8414hHFQMlLv8N7te1p6YpWza5Mq846HjiWBrk0PPVlHMKrwojUClQuIoSodrCTJI2UhAIxJ2z5b89sHjjdMVpCa6e2rA4LFppdEP0SAdu8CmHss935uKJj9nHczbH-wsNPjtcHb_HRov_iXFsosEI-ULUjiFJ8QUf96VH37bdz29kXdXorvWIhphipGEhOAetI8VXo_kNiYnkfvf8ZdDmN_3QwC0mNgk5x9zDdOKQ2UeQsxbTkXKkZnZocw3VmpL-nW0pXgLePiXQ138DAkvn4rXsbfSGHTjmrboeBGJUMkLA7qEAev8wOfsLb8fUs1igYR_uqpMYm6b8Ly1815RXJIxMHpm06mU2J4NaaJ240lyG-st1l48axyRjdVYsowfV2S8QBzwRkotV1-BmKnmrLkdYOtP_MqODBV3NfNT0Uo9cLDkpE_WLL7rfNv76MKNeEUECk1qgFszU-kgPX_CBEbdcJSoiUvLrqTo3KEmqfpm6O6NDLafyp2EYCfkX2DI7SyHu0ouEiRosjW8mLhC7cywThYQnqZH9yKiOqb3AB-zI7ZTXsu7_2vlXhCZzoO8yYN-z741i4f3LCDrRme4HIUGiyBfPzJLYF0UTw4gUaeeEmVFHNON73s5jf_mJ551O6CnvCCeD4TfK55f7wrtvB9pyo-sDfhNWrfgfp8wlpjVOPymaSawrtYXw7-Nub5j40zC6ATiosRSgtWeaEs0GhkxK2NUrJ6dZKh1TCKIygeAm48HmD3woaUrcT3qoDRcpgCxLOVNgf--fD5nfbARy8HkT8pjTLy42HKKIwjgul-K7eOQ4AICQ-IShAMQW2yCoiDOLKNcQnFPIskco5w-rmrw4DNL87ubemIS9b0a4gNNPgWa76fCk8uvd6n3rO4uDCHx-yJhvyEUsq4HAngaToyIRuN7Gtz_cA0Ud6OAjDPlTJDXXDDipAFH_6g7G_LfoBGjo3Hhhff9sCdnN0HmX3cdeKVVwSWEnvizrVfOHyJgXugReSGLzHTF7JsnTid-yjzmzCP9A6k7oY7myg==",
+    "id": "rs_083a7ff83a4417d6016b0ce8a3f5e887d096fb50d2fb7ef531",
+    "summary": [],
+    "type": "reasoning"
+   },
+   {
+    "arguments": "{\"type\":\"clarification\",\"message\":\"어떤 문서에서 어떤 작업을 원하시나요? 실행할 내용을 직접 알려주세요.\"}",
+    "call_id": "call_28b3a70c734c4635b7ba1357e7fbe9a6",
+    "id": "fc_083a7ff83a4417d6016b0ce8a40e7887d0a7e77694bbaba3d5",
+    "name": "respond",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "148": [
+  [
+   {
+    "content": [],
+    "encrypted_content": "gAAAAABrDOimy8uzNa5iHbcnCR89QY1qcqJfZ3jIT75KU41UbdYxlo0HOYNBcd1v5Wh50QqwUaEYHU3z1ly3MO66uI21tYQxKBNSC67wNyrHNkGgCuvJg01Cw2H6GAhVwlJPLOCdmzYZUpMwC_-QaSQqprpEX9iSLpw7I-7zTpgLPLQl-FKO8PP0gSooPWN4Hw7PVM4e_Vc5JLfskAJDdcLakb7IoJnH02XR9Hii_ZsupDaoHvaI8Kw1pGgTZ7Ugy4wbgpFyzO9Hgtnx0_nAgXktA1JOgaH89-cBs39RyWwlzb3ix1DraS0wldoxYq9JRC9abk6hVnGu3Xrx-eke1FbidbCbLCgEnHhWeNCGEkKZhh_-CGyc9APsGfNUbEMvVm8cyAuM-Ws7xyFx5NQCxLHtRy_nooKfPjcELDRQ6hfQyInm7mCMd9f98qDEzVnvzVdhHqS-zWD4EJ3fvvWK3ua3p3fys8giF93Gh2bOybEsNIPwKVU7QEIUYzddaqWi3-7eCjdRsEz4cdd3_D3DBc9rfAgviqRfyI8LbQTeUP8vRTQbo2t9Y8hmdJc286dkgpexxdFONWArip_z5RZQvRZfR-MnqSMIi7QqoEzrV4UzSh39njOAA4PUwv7i4GivA-mttUYhZAI6HKDPaT0Jncw17s8S_6xdjJKtcgtK0SQgeEXhoxBtrXQSIn2mMgNZGVbTGUu26F1I6aoq42Q0wZYxu86Si6a0W9v1mmFNvq1-bgHb6-JA27ulB0pqfqUxoYZKWxQyjvksKL7x7P_soTGWmLD7L7bPjpP4h90VJenw9rTkl9ZanbwFFWgJq033hFZy1sFnBSvV8UjcXesceU742MiYVfBvJvLXyRtSkGEvT61dXZecoLCchK4Ae3wO7Hvo370uB2WX45vaCSzohxhCr_Lc_m6_7oSV3H2VzcHjk0GY1JWpQT-Si-VOgXbxmttzCtNGufN7UqeGz-71bjGoacK4N04UvYP0OYIZPKdjRvoQTaVr8kPO8AbyF_hiKcYT70sWr948HKKej5DoVQt4q6fzBao4hC0WhbNprOeiLDFWlePVQQDsvOWEAprnRF2ZC3JzLeho5WWfLpvHFdBDUwj6XJfwSJXQbuOUrAhCAbmkhqoyMJU5L5B54hPVn3D0YDLA51Kg60JlVljAPrEkFI0PbYJMu7cdPG3S7l08hHpX65qw7b46T6PgfFit6dgdaD7iKKw0WxzJ8CNFl2BKb3y3c99rtikWR_PNrNABCoKhjiY9qDexMga5T8_OVhCtEgJSDl1TIYj0Guh5UE-RhiPlB-Sb69bSs65S9ngGB1mkIuHfnSrZ5SelRMpebUNSGlGS68cfq9cXhfUNzacmRmVpZZlWuj5pLyiKA9q8baWkaDqeS5vsSQkPxHaLSgpFStJRY40eIYTkvOH0LOTjwbsqjsHT7FgxcKJROQcUVE92jeC_8dErG6Ggt5sDhUMVFp07cKU64-ztKNtjIjOGZHeXHxAs0djtVjxD7pcjmNKUzRht1nHpk0WAMvGD-TP30xBCwNVSNwK2DDIMHrCgjvKI3RnRmuQn9T46qHLabCDI0FiOln6e-5gb_On46t64DQegnBQi5ax4kMbCWsrYl08NrvT8nvp6PLLzISKbPXc2nxvPSAHlyLy2GjLYnkvE4zJ79mQeBNYTWqofie_X9vQsrnoeeCGB3W2lWJA1ZYJJI147qt22JGPzSXFBuRP_JZPxjsYjZDlIfdFL2dsVonPifX31iwhxaF98LZapgFl1WNCLUWm2ConvAsK-QiCGhuKBcPO6Qu5bfZC22pQ5EzJ9wPDqs6gj6VeXi9S2JiXc6Yu3biPhgVP7rJEZkImN8Jkx-_DwHbF7Nmd-H8smK2XFTzCdzMqdviIvlD1LelAVVYupi7lBNuFxL-8TsG1h7l9L9I16ff-uG5cw8VoRGHF5LIZXUzI7GYxcOTalhqfGK232w0yn7yX3iKMTq6pFMcbWLizOiiK-q0fRxmut3K84H6fwRUjjbEEN92BsywqeYMB1Ou3gzCsPys0uSy1bqg0YEl-C6Yba0rZ2IYMb_ms8X8HN_wl6CdqCIU1S6sVukGTy29SSRsJvyOzrkcLGYqFavSHseTN7Ks1QqX1m5sSoLQPULtqd4vReUX-ADIowOhvxxM2JlxEN5sk-cec_qhpWDHMypdktKjrlUcVXFgkG57sbSayLRG8Mdli4EI-VdU96URNAxxY1cEw1tJnTkIwt7nV5iBltrac9UQ0ehYLbikq5pNiazAy2mnQbQc3_gjGu8Ge_fXa0HetVylFbXGbkBVr_N8IIcuFroCjrfaHoA85NFdFYLQIejknUJ3BAgycUQ9LfKLzu_VNz-3rCOX2wIO1BM7IWYUX3grVteF1YDYKNw2PWDrj8e-g6EDFQefVXevxZsl3KjvsNtEatARCJzDL4XfTG6pTD6MwOk5uo6t08Eldcvs7W5IEJkFdxvdjsd8AJWdaizkVs7H6fFtueGqgykujEtm796I9PANsDhUNfM0sx3PjNtfzbpizoOTrl7xORfs4OXikPdHKauGqOc3acWbqYvVQVAQl3C5X33LHMeYJxJznw6wnhZyzEv2uBfHPvZVS8HC0R2_Opt5TCoca7JvxayFZYIrJ4BsmNfIOJ_hYIBUZyH4oPmpcydZ4RMBpjDIsOUoJfhqXrsMvEci_B3ZpOsNRRhvR0wubSWTBszOJDaGtGccmNHpL80sMYaAANKS5l68nudRPC42bMl1tWeUNB0zY2AA2FxKZT7gfhdsZSajgaIReiDsrjJSRg9P7T69_aIYvQ1f8BHPRDoGSbGLsMZnFfzho0uIFvOW43E_-nx334-SEgX9m__i-VoNh0lxDgL3VCmE5SByhrdl8rSQ1hnJFgDedLO0VLFYCUI3qr4bo3WiyKEdsEwJ3QqBrqHl2pjC3b-olFID6myaPZ_EXLqiFLhXfz0RRd0heKFd5Lh7HnZwxUdHqsfFhbNOBb6g9oGfWFV5gPNCN6P56tMPEhmDDZjhxC_8hXtxhgcrGCjmxA0_vVFOKsLPLWYg-WDgEdr_i8cJ5PtY0k4Kts_oGZpKmWHGf2yo5Itt--YrqtRkSfbRWVs574nIMH0VA=",
+    "id": "rs_054cd67f67e9a239016b0ce8a6dba887d0a1783b823bf5ea98",
+    "summary": [],
+    "type": "reasoning"
+   },
+   {
+    "arguments": "{\"type\":\"clarification\",\"message\":\"어떤 회의록을 복사할까요? 문서 제목을 알려주세요.\"}",
+    "call_id": "call_69927c11dde64425983e664914f90c63",
+    "id": "fc_054cd67f67e9a239016b0ce8a6e84087d0bed803cff18d8268",
+    "name": "respond",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "149": [
+  [
+   {
+    "content": [],
+    "encrypted_content": "gAAAAABrDOipLaOGoLXRAbRMU0E-Nrc60RI9mCJwvjN8Y4xfXsamCG4u26rlyvGbWpPEBuWSwkvKruGWgeivlS0p5-gSkCA5a01wOzfh8-eNFsywZGCpVtSR6kh8dqWf1WORy95TQ7pQtGgMPDJo2CzKz3_z1Vcf7SiEXCBsb2YOQuXEkkQy7bfMm3SA8i1qp77dm9zh71cqJspThbun9EiwfIcAs2DatObyC4BCrSIuqIJMu56IpJ6kLrH22XwFtLlZ94djzG9NG_F5-maZH4C5MaYn4jupz1NtMXQarNb_hReRcG-YL2VEhm96CNfLcNZ3vaTwK87V1kyKj2YhyS_iH76B5xJCtp6R8gh6A3SmJgc5D2VrhTKec2i7M1t0nWMWnING6rpPNVCz_hHrPc0r1S0sKjOfeotlYQv0mRkPC-WWWmGF_9jFE-hVTN-a_uy_b77v3ZoAdwJQsI1uZBqLmshR2w3aCEBqV1yL0GHwpcLQ05vQU_188siRc0yoY6loopS7httZEE-Ud7sVH96LJvgJkbL_m0BWpwiOhQQ0ie5Zw86hJkElGdNydWkNbJ0_mX9ERK_4mrbG7qRQJ9p2qvdlVNb8D1q3vMXB-zCC2kuzzHVYLKVNFozgRQkst0AYjg41fSrW172MloybSAX3tRqxYDybGM4opuiWoDUWCgJ9-niQMQbubSkw2iaumVj5E6eMb1_cSnzXqbEHXtt_2xXK15CO50U-dDcAFg6C4lYYHyaXJ_pPqESraAszC_ylv8OUEbcwy9UsTCtd-wO1U-nFugXV-iZtvcqjQd5_7z4fYLt3OI4MRZz75Vmzl_rM-H7yGOpDCsJkwCXu-MVucPLOf9PBwDhkWR1o1iKfqjbKrCuExlRL9s1-wPUu8499xokCtbTxcHziWaNsq5OfEO4W7PfLoo_g4ahEVBSty8vaDPUvDPFBYC16oQn7UnY8LcFzI63q9cZsNJGIzEsI5qybDctwOwJBL4ArW0NRZclQUrcl1_sIydpWgf_X4wzKod5-L4BMw04L3mUXX3Zw92f6xnBibzsBjg86-Dcm62xzvQjjvtA7b2lGg5ZevTaaFwaqT6N-t8HPQFUGeWb7Jfz345DsnzV91rI9yRgIy0oGe83bD211jhlWi1I6PBX4meYJVJOCUDPk5UQwWE5L9NqkUKm1GN6YfR5zodhUvqIplIz5Iuc6Y0Z_nMf-lnkufEdFucWLZO7rQi1awIpIC1cBXOkT_izlpAYzHLsZL-xYv0UhKx21Jsyl0IClqJqTeJeSBJY386-KD-kYdnrv5dVoMT6uL6xBNgdGzyweEuzyxeFwFXJXT_Nc-ZPwRZ8yyeOY2wgUkFMvCISZYarVaqb2sIdrmyZfsvyadlYgGgL72x7L5TdhHmFL1DzGXwd47e0oQHkMwsVmBCrTuZpRhFlqsLg44T4FNa9D2LODgcCyBnito-P7JEerOyQfhVrIltRBl03TCkHpUKBkKgGX0G_feEmQjkfxwy3lRDNMgmOS0fIKk8rq7WXluyZ3MejqUL0bngP8CXw5KNvASBlZgNuOIz9eJjXXIGBBrTdy2bccXWyOkNGogbXJwbD459J5fiRdqgo7xVSEAp_Qm4eCvwD_0G97RNHBZ507ttz2znPq9KcZbBGSKj7pTgozF9kLUX04Y9HG5Qp_d2ximhTYMQq2HOaUJIVi8cHDvk9xasOOFlyv8RnHE6z2DGXzxi2BdOxS_JIN4TIv3xOFqVBkhlCveYtE9y40QrlOII525pTJpa0BzANJiWjc7XvyCJEuLzPcb3LE_AzhecwFNWaLbkfIhehkJ3ilN9pqAD-gbbaK3k6FtjctUq4G929O8e_yROwKJDpmVg9Zgu7C4WDwHrv6zesF_5MVd5uXoZUGjE9-IjUSZTrfgaKqC3VsLN8J9PCHbcNc9c7n8MUP0eNPDda0z-f2pkdj5wf0sEVLQ_yziKPmL-MkFfLSFYMnlTjFcyJm9bufaQv67Rf9Xod5gMDpcoIE3HN9n_-BQN0miyOPOvh6EF_Hf5LYp4pCkpoXYbBr2ZiNCR4BGt9IHDvMwQHEdMQGDqwDzuGA8alFVzm-czaoYOuEeC8uhnEitoxUFRk6lD_twbNt1EfMNIywUtz92zqWySXR3OcSoxsBS-bZj9sQWoUX7WA68b-kPR6q-7bSZDX1R8n_PJsK3-vsgHDmt1DnMXBSCBPPp0Bt0ILslv4_xrPMS3RdWAf-vM0iq5CpLks36aW5AKw0zkNzjsccYbD9RJ6tSegWqPcPBxGUsfB9lkiSyu53izka7_L3JJ9JWS4VBM1YyhevAKpQD5kUo4dTTmKptbox36yJnB2TVFW0gJSYg5pZgb_a1qmgxGIZL50RjcAlP0Vl9THmKjvlTRU0VSoaqVqRcwOiRovIF3Lc75OLBg9MafEorgc4bDm061PHZgcYPn-Wt_b-Di3Rrbnsbo4I0gdloM1e-1JjyjwbxBfB8VQyDkQgBT8zCSouPhQZ5rCDTneOIp2Q5MgVSIZhgwuFal2Ch0t2QaoWT2bDseAO1wro7pI_AlwKOYXp4GkbpiLamt-jfb673ueA6H9l0ZLOXwjcj0FCfsoImQGHE2IRYjpKunikV-S5PCH3DhxVXqCysQwjMnrUiQAwJHl1rkjgNMp58N4pSNuASbsCL1iqvzPDj2yRPWyz57MxVrElrQjReexP-Hf2zlIkaaO5CJ3vp-Hc7Qn8jH-VIk8ikDoHTmANQRBWi_p6KIwCeSYbngLZ24Y1ES4BiFey9J_dloSrWZ8NqrRnBHxJ6dREju53z819XVpSc5Gpl5CdDICmkT2uwX3aGTAGwgylWDFckXuRGlW6ipXNQ5kUCyv-CLgDjY2UnUjX1M2eh_X7_1kcbGh-7tjRgD6nO_6UwHvziOfAK1uQX8weL40LNCXnCu-R2u5fNagB9VdGEKobo3CQ",
+    "id": "rs_0aebcab36d255162016b0ce8a92dbc87d0ac3ebc4cf4e15bd7",
+    "summary": [],
+    "type": "reasoning"
+   },
+   {
+    "arguments": "{\"type\":\"unsupported\",\"message\":\"반복 할 일은 설정할 수 없어요. ‘물 마시기’를 반복 없이 추가할까요?\"}",
+    "call_id": "call_5cdb39cd305449cc9bb96508556c7c1e",
+    "id": "fc_0aebcab36d255162016b0ce8a9393c87d09830c54acc907a3a",
+    "name": "respond",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ],
+ "150": [
+  [
+   {
+    "content": [],
+    "encrypted_content": "gAAAAABrDOir8GcRIKQKqJ0s_K6PoupD8WaNl9hTOJYHEMiJTjzfF_SLCOLcIv5nDtnUtDtONd5cZknnj_PgRSMfmAh9Ke_b7KP5YeVnq2w3rdy-4VAs6IjmNmLqZnz5KTHX8o03d1kU5AaafUednHiRCpTzAKXijU-WJ13AYGq6rMyeHPvvQERGoKiJdTTZr-yZ_MhJmyBAvG78K43HeP76MqKcZouaKvgITnHbgqymOIJ1h0HiDInxqj0TyZFQMMWsBGvMkdYobZMxzZb30zp929_0BgvrCVCYMkJ5HzqeuQ6nS-SHxQr46XGgxfMFpEduzBmjNe7mJYN1xpjkE5vFkwaZowEolLZJHOXPgkmHQNLTbh1n99sje9qU6vTS5uNWsjp-XA66eGwM7YLc37dIA5-bDvab3XjLhUmCR30uVssuygEEFMTifmXdP1BS3lDwz6kWbSOCgesoFfkGgi4ytTZWZBUYcJx951VHnNGQtx9wKVzoA-FyJWCStti8QLBMtVAOgqB4i0GbSHWhJCeNQEjE9z6TEA1xHO22yKFEyluA22Gza7A1PnJQscfnBSF6-57ezWJHwfVNSUGY-KYBg5D4j3TPOcrcAchXJ0zv1weWn-1vsxVt6s7pyo_wTlyp_eAe1oF99O09PliVQJb_G9z29QMOcFQ0DkpjBgC7-aGZ7Hlj4nu5n0Ww68heIxswT7V34so9xcbfT-d1ME40GsG85_E8OKz5UEExVoggfETdut0cV3FOkxMBVAnf1-KC9iCjTXwk40xc43OcMEDoxI7U0ShXygOT0mZrhfehfSjlExM0ZQ510GRDfo0GzaanDjkWQztmbKfY5oL28hinGydduKjPXCbkjp2PN5BqpcSfN4AGe5xg6yku29YcDoFhBpAJ11-G50tZ2Nv16_WapjBW3M9mi6vc2PPxP0xTmHUg73ujKHdGuclh-PCQRVHXoPa1Raetg3y8Efp01I01GtIxIvykWc8wbuX8uuR2c0c7-QYYKzijMr_jNv16bhwSdh5ZmLzR1WCPe48Q3n2MAW5MWUx9vFfz2ys3-wOunaxY_NXJUtKHLsoIh9X1wSG_jWlxv663XAeRff4oZTOiJNFDJjRkrORDnN_iY8Dkha3oU3QQxuoKq5bSfs6LN5LO6Ftq7ByDnsmtMt41u--6LLI-NaFfTNZ-2P56MrUhEsyKWquDNtA27Natii126GQUQM2y1q0wU7_SHVHqp1jhE_r-AowW13u5bi2tQD5sc-UOhgXinTgvVO_3zywKwwVxuXjgyEIqcV7Qm3NPndsET4663pHtEpxV1atKMMp2lRJQlusFRLB1Zkdg3q94ZgbVwK61Wap2pm430qhRr563QOVyJqjnnSwFzxMF7uEtIR4AZ_68VWvoPCNpbWezP_0nEUlKxFVd6GB1O5Y_2OTnVMgEReTpfp_GlOVk12KHnjVmnjFOreti-yotWV6JA-wUU7xI475TnW7dyco2yJdo_DJ_bpt6EXUlVuyWyfYXRYNlm9amqipECUF-BidJdAvFhMmzLwWBSF8p9uxfm-LMRQlV-Me7hBRSOlqp9s25nE-YtneVHbCjXcBqe0X-47mOIkonqZuPZeA3pwa_AteWxm2QZQG7MftqFMUH6fECW1Pcj35wI3u1AY9V4QwzJWPp3usf0aiJoNjnDawq80cJFj6CS7dC2OdJGBRVWd05goqKtkFsAwUU01Sfvv8ivq1pYq1isXBWbOpTuMGJu1D5-9V60xfwQmKE-v-2bvCNv7ElvpJPbHZAR5Se-CBmTxu76FPiU_L9VKfuOAUuoKReIknD_1eVAN3_mu0Bimedvg4Habp3KltdoTCz2d4PhXjiPCLkXw-bWcLnWyJTLdDW1GOz0A2sZb-jctQPSaWeRnaTZs3YUw5zE8gATzdAUxX-XafuNMF-6AgysALL7cnU0ayCCBwxqAkLqLI8qydlviac5_8f988RAY-Kf9BibiQvzknhSx3GLUS7sL01VlbE2dfEiMahU9bjarSJvpmK5x2dZr3mOc6UdvHNX83Ie7BjngwLoIOv68WQvAkHS1Hy94w1sSf5g_D_M2UurMzTD1z8QOsf3z_o0AN3wSNfnlcjAlgDJuWxa9V0Wf-c-hnI_sQ4MnMj0i4BGWWNBH2AiftmhbpeDgKLVRenHSA5pbPqhAhO_Yu7hhWe0qd_BYyiXucARogTd_Ocf4EA_1QiaJ_BFPTTSBqbMmjQwFVjfrRfa8E_YEmqIonPw29Lzr579fqoYpCLjrHCg4o1FsKQruTSi6vPPCzWHS21hy1lj7oIXJgWlyYWt69Vtvt9qb40InsIAm0fpYgwUjaKydeheWODs-WztgfvRl0YzWf7bPzQi5vqRSnBHCrXq8bwGR7WaXdZPBKE3F01FsSZiYdYkCR2eKzg7Jnm1liiRA7v1HcK2K64Lh-PBDyozXyCbJ2GR58Z0489m8iHYFniy6yMZUM8q_inJJPPYL5_kCgKvj6i4iy2DmPwwKyca2kjqZaSsqHPU2ULqavLHIRNcCNnl88cDwvlSZBDP-DVu6JvU-NGyRc0Fg12_g4K2agFM3Ih6Hy265sHzDrIXdN7UjosjdudFLH041sTY0d0XuVgKRHaba3s3mb50_fS3qf6D11OhltyFCoE6cegbOtZb7_bV6ptL8oosolIxvAOGq05FoqrXVJPa-nkZCvLSfIqhxCfnYj4wTzCDg==",
+    "id": "rs_01684ccaaa7d049f016b0ce8ab6e9887d083483cebdeab1719",
+    "summary": [],
+    "type": "reasoning"
+   },
+   {
+    "arguments": "{\"kind\":\"event\",\"title\":\"워크숍\",\"when\":{\"evidence\":\"내일 하루 종일\",\"start\":{\"offsetDays\":1,\"week\":null,\"weekday\":null,\"month\":null,\"day\":null,\"year\":null},\"end\":null,\"durationDays\":null},\"timeEvidence\":null,\"start\":null}",
+    "call_id": "call_29771ac67ddc4cc7b99d22a6e41c4d6c",
+    "id": "fc_01684ccaaa7d049f016b0ce8ab9b2487d0b49688d19b7839cd",
+    "name": "create_item",
+    "status": "completed",
+    "type": "function_call"
+   }
+  ]
+ ]
+}

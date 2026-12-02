@@ -36,8 +36,11 @@ export function onlyKeys(value, allowed, field = 'input') {
   return value;
 }
 
+/** 길이는 서버 char_length처럼 글자(코드 포인트) 단위로 셈 (이모지 하나 = 1) */
+const charLength = value => (value.length <= 1 ? value.length : [...value].length);
+
 export function text(value, field, max, { required = false } = {}) {
-  if (typeof value !== 'string' || value.length > max || (required && !value.trim())) fail('invalid_input', field);
+  if (typeof value !== 'string' || charLength(value) > max || (required && !value.trim())) fail('invalid_input', field);
   return value;
 }
 
@@ -72,6 +75,13 @@ export function idList(value, field) {
     seen.add(item);
   }
   return [...value];
+}
+
+/** 여러 개를 한 번에 처리하는 동작용 id 목록: 같은 id가 여러 번 와도 한 번만 (주어진 순서 유지) */
+export function distinctIds(value, field) {
+  if (!Array.isArray(value)) fail('invalid_input', field);
+  for (const item of value) id(item, field);
+  return [...new Set(value)];
 }
 
 /** 실제로 있는 날짜 YYYY-MM-DD (2026-02-30은 거절) */

@@ -12,9 +12,18 @@ export function planChatCommand(input, { memos, recentSources = [] }) {
   const commandText = named?.[2] ?? text;
   const routed = routeCommand(commandText);
   const blockType = /^(\d+)\s*번\s*블록(?:을|를)?\s*(문단|본문|제목|목록|체크)(?:\s*블록)?\s*(?:으)?로\s*(?:바꿔|변경해|전환해)(?:\s*(?:줘|주세요))?[.!?]?$/u.exec(commandText);
-  const newDocument = !named && /^(.+?)\s+문서(?:를|을)?\s*(?:만들어|생성해|작성해)\s*(?:줘|주세요)[.!?]?$/u.exec(commandText);
+  // "회의록 문서 하나 만들어줘", "Test문서", "회의록이라는 문서", "새 문서 만들어줘"(제목 없음)
+  const newDocument = !named && /^(?:(.+?)(?:\s*(?:이라는|라는))?\s*)?(?:새\s*)?문서(?:를|을)?\s*(?:(?:하나|한\s*개|좀|새로)\s*)*(?:만들어|생성해|작성해|추가해)\s*(?:줘|주세요)[.!?]?$/u.exec(commandText);
+  if (newDocument && !routed.command && !blockType) {
+    // "Test1 문서와 Test2 문서를" → 문서마다 확인 카드 (‘문서’를 되풀이하거나 쉼표로 나눈 경우만; "A와 B"는 한 제목일 수 있다)
+    const titles = (newDocument[1] ?? '').split(/\s*문서\s*(?:와|과|하고|랑|이랑|및|,)\s*|\s*[,，]\s*/u)
+      .map(title => title.trim().replace(/^새$/u, '') || '제목 없는 문서').slice(0, 5);
+    // 요청 원문을 규칙으로 직접 읽은 결과라 모델 출력 검증(originalRequest)을 거치지 않는다
+    const [first, ...rest] = titles.map(title => ({ command: `문서 만들기: ${title}`, originalRequest: `문서 만들기: ${title}` }));
+    return { ...first, ...(rest.length && { rest }) };
+  }
   const command = blockType ? `${blockType[1]}번 블록 종류 변경: ${blockType[2]}`
-    : routed.command || (newDocument ? `문서 만들기: ${newDocument[1]}` : commandText);
+    : routed.command || commandText;
   if (!(DOCUMENT.test(command) || BLOCK.test(command) || isItemCommand(command) || isProjectCommand(command))) return null;
   if (CREATE.test(command)) return { command, originalRequest: commandText };
   const needsDocument = DOCUMENT.test(command) || BLOCK.test(command);

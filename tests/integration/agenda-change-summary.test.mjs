@@ -172,6 +172,12 @@ test('AI failure preserves the detected changes and surfaces the failure', async
 test('AI-chat dispatch is limited to explicit change questions', () => {
   assert.equal(isAgendaChangeQuestion('수업 준비 프로젝트에서 뭐가 바뀌었어?'), true);
   assert.equal(isAgendaChangeQuestion('수업 준비 프로젝트 일정 알려줘'), false);
+  // 변경 요청과 안건·프로젝트와 상관없는 문장은 AI 작업 경로로 보낸다
+  assert.equal(isAgendaChangeQuestion('다음 주 월요일 3시 리어설 일정 추가해줘'), false);
+  assert.equal(isAgendaChangeQuestion('수업 준비 프로젝트에 할 일 추가해줘'), false);
+  assert.equal(isAgendaChangeQuestion('시험공부 문서 제목 바꿔줘'), false);
+  assert.equal(isAgendaChangeQuestion('어제 추가된 안건 알려줘'), true);
+  assert.equal(isAgendaChangeQuestion('프로젝트 변경 사항 요약해줘'), true);
 });
 
 test('generic changed-project questions include notices instead of filtering by the word before 프로젝트', () => {

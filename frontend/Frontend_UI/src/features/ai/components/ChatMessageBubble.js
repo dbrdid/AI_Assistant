@@ -103,7 +103,7 @@ export function TaskForm({ form, onAction }) {
           ? `${target.title} (${target.date})\n${target.status} → ${fields.status}`
           : `${fields.title}\n${fields.date}${fields.endDate ? '~' + fields.endDate : ''}${fields.start ? ' ' + fields.start : ''}`}
       </Text>
-      {!!form.overlap && <Text style={styles.formNote}>같은 시간에 다른 항목이 있어요.</Text>}
+      {!!(form.note || form.overlap) && <Text style={styles.formNote}>{form.note || '같은 시간에 다른 항목이 있어요.'}</Text>}
       <View style={styles.formRow}>
         {chip(target ? '상태 변경' : `${name} 추가`, () => onAction('save'), true)}
         {chip('취소', () => onAction('cancel'))}

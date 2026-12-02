@@ -1,9 +1,10 @@
 import { fail } from './errors.js';
-import { LIMITS, dateKey, id, idList, onlyKeys, optionalDateKey, optionalUuid, positiveInt, text, timeOfDay } from './validate.js';
+import { LIMITS, dateKey, distinctIds, id, onlyKeys, optionalDateKey, optionalUuid, positiveInt, text, timeOfDay } from './validate.js';
 
 /** 새 항목의 기본 글자 (TaskEditScreen이 시작할 때 쓰는 값) */
 export const TASK_DEFAULTS = Object.freeze({ priority: '보통', status: '진행 전', alarm: '없음' });
 export const DONE = '완료';
+export const CANCELED = '취소';
 
 const PATCH_FIELDS = ['title', 'date', 'endDate', 'start', 'end', 'priority', 'status', 'alarm', 'assignee', 'place', 'project', 'projectId', 'desc'];
 const ADD_FIELDS = [...PATCH_FIELDS, 'kind'];
@@ -41,7 +42,7 @@ function checkField(key, value) {
   switch (key) {
     case 'kind': return value === 'task' || value === 'event' ? value : fail('invalid_input', 'kind');
     case 'title': return text(value, 'title', LIMITS.title, { required: true });
-    case 'date': return dateKey(value);
+    case 'date': return optionalDateKey(value);
     case 'endDate': return optionalDateKey(value, 'endDate');
     case 'start': case 'end': return timeOfDay(value, key);
     case 'priority': case 'status': case 'alarm': return text(value, key, LIMITS.label, { required: true });
@@ -50,6 +51,14 @@ function checkField(key, value) {
     case 'projectId': return optionalUuid(value, 'projectId');
     default: return text(value, key, LIMITS.short);
   }
+}
+
+/**
+ * 날짜 규칙: 일정(event)은 날짜가 꼭 있어야 함. 할 일(task)은 날짜 없이도 되지만(서버 due_at null),
+ * 날짜가 없으면 시각·끝 날짜도 가질 수 없음.
+ */
+function checkSchedule(kind, { date, endDate, start, end }) {
+  if (!date && (kind === 'event' || start || end || endDate)) fail('invalid_input', 'date');
 }
 
 function checked(input, allowed, field) {
@@ -99,20 +108,21 @@ export function queueNoteLink(ctx, taskId, noteId) {
 }
 
 /**
- * 일정·할 일을 만듦. title·date 필수. kind를 안 주면 시작 시간이 있을 때 일정('event'), 없으면 할 일('task').
+ * 일정·할 일을 만듦. title 필수, 일정은 date도 필수 (할 일은 날짜 없이 만들 수 있음).
+ * kind를 안 주면 시작 시간이 있을 때 일정('event'), 없으면 할 일('task').
  * memoId를 주면 그 메모에 연결함 (AI 제안 승인 때).
  */
 export function addTask(ctx, input, { memoId = null, creationId } = {}) {
   const v = checked(input, ADD_FIELDS, 'input');
   if (!('title' in v)) fail('invalid_input', 'title');
-  if (!('date' in v)) fail('invalid_input', 'date');
+  const kind = v.kind ?? (v.start ? 'event' : 'task');
+  checkSchedule(kind, v);
   const taskId = creationId === undefined ? ctx.newId() : id(creationId, 'creationId');
   const t = ctx.now();
-  const kind = v.kind ?? (v.start ? 'event' : 'task');
   ctx.db.runSync(
     `insert into tasks(workspace_id,id,kind,title,date,end_date,start_time,end_time,priority,status,alarm,assignee,place,project,project_id,description,revision,created_at,updated_at)
      values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?)`,
-    [ctx.ws(), taskId, kind, v.title, v.date, v.endDate ?? '', v.start ?? '', v.end ?? '', v.priority ?? TASK_DEFAULTS.priority, v.status ?? TASK_DEFAULTS.status,
+    [ctx.ws(), taskId, kind, v.title, v.date ?? '', v.endDate ?? '', v.start ?? '', v.end ?? '', v.priority ?? TASK_DEFAULTS.priority, v.status ?? TASK_DEFAULTS.status,
       v.alarm ?? TASK_DEFAULTS.alarm, v.assignee ?? '', v.place ?? '', v.project ?? '', v.projectId ?? null, v.desc ?? '', t, t],
   );
   if (memoId) {
@@ -134,6 +144,7 @@ export function updateTask(ctx, taskId, patch, { expectedRevision } = {}) {
   const current = toTask(beforeRow);
   const v = checked(patch, PATCH_FIELDS, 'patch');
   if (expectedRevision !== undefined && positiveInt(expectedRevision, 'expectedRevision') !== current.revision) fail('revision_conflict');
+  checkSchedule(current.kind, { ...current, ...v });
   const changed = Object.keys(v).filter(key => v[key] !== current[key]);
   if (changed.length) {
     const before = ctx.shared() ? serverData(ctx, beforeRow) : null;
@@ -171,7 +182,7 @@ export function deleteTask(ctx, taskId) {
 
 function eachTrashed(ctx, ids, fn) {
   let count = 0;
-  for (const taskId of idList(ids, 'ids')) {
+  for (const taskId of distinctIds(ids, 'ids')) {
     const r = rowOf(ctx, taskId, true);
     if (r && r.deleted_at !== null && fn(r)) count++;
   }
@@ -206,19 +217,20 @@ export function toggleDone(ctx, taskId) {
 const minutes = hhmm => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
 
 /**
- * 같은 날 시간이 겹치는 첫 미완료 항목 또는 null. 시간 없는 항목은 겹치지 않음.
+ * 같은 날 시간이 겹치는 첫 진행 중 항목 또는 null (완료·취소는 제외). 시간 없는 항목은 겹치지 않음.
  * 끝 시간이 없으면 한 시점. 맞닿기만 한 범위(10:00-11:00, 11:00-12:00)는 겹치지 않음.
  */
 export function findOverlap(ctx, fields, excludeId) {
   if (fields === null || typeof fields !== 'object') fail('invalid_input', 'fields');
+  if (fields.date === '' || fields.date == null) return null;   // 날짜 없는 할 일은 아무것과도 겹치지 않음
   const date = dateKey(fields.date);
   const start = timeOfDay(fields.start ?? '', 'start');
   const end = timeOfDay(fields.end ?? '', 'end');
   if (!start) return null;
   const aStart = minutes(start), aEnd = end ? minutes(end) : aStart;
   const rows = ctx.db.getAllSync(
-    `select ${COLUMNS} from tasks where workspace_id=? and deleted_at is null and date=? and start_time<>'' and status<>? order by start_time, created_at, id`,
-    [ctx.ws(), date, DONE],
+    `select ${COLUMNS} from tasks where workspace_id=? and deleted_at is null and date=? and start_time<>'' and status not in (?,?) order by start_time, created_at, id`,
+    [ctx.ws(), date, DONE, CANCELED],
   );
   for (const r of rows) {
     if (r.id === excludeId) continue;

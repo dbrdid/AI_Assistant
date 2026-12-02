@@ -61,7 +61,8 @@ function measureDragArea(view, measured) {
   view?.measure((_, __, width, height, x, y) => measured({ x, y, width, height }));
 }
 
-export default function QuickInputScreen({ navigation, route }) {
+// linkOnly: 홈 개요에서 입력 칸 없이 항목 목록과 아래 프로젝트 패널(위로 밀어 올리기, 끌어 놓아 연결)만 쓴다. header는 목록 위에 그린다.
+export default function QuickInputScreen({ navigation, route, linkOnly = false, header = null }) {
   const tasks = useTasks();
   const projects = useProjects();
   const memos = useMemos();
@@ -206,9 +207,9 @@ export default function QuickInputScreen({ navigation, route }) {
     sub: file.kind || '',
     available: true,
   }));
-  const hasDraft = tab === 'memo'
+  const hasDraft = !linkOnly && tab === 'memo'
     ? (title.trim().length > 0 || body.trim().length > 0)
-    : staged.some(s => s.status === 'ready');
+    : !linkOnly && staged.some(s => s.status === 'ready');
   const draft = tab === 'memo'
     ? { id: 'draft', kind: 'draft', category: 'memo', title: title.trim() || body.trim().split('\n')[0].slice(0, 60) || '작성 중인 메모' }
     : { id: 'draft', kind: 'draft', category: 'file', title: '선택한 파일' };
@@ -344,15 +345,28 @@ export default function QuickInputScreen({ navigation, route }) {
       </View>
     </>
   );
+  // 항목을 누르면 그 화면으로 연다. 연결은 길게 눌러 끌기, 또는 화면 읽기 프로그램의 '연결할 항목으로 선택' 동작으로 한다.
+  const openRow = row => {
+    if (row.kind === 'memo') navigation.navigate(ROUTES.MemoEdit, { memoId: row.id });
+    else if (row.kind === 'task' || row.kind === 'event') navigation.navigate(ROUTES.TaskEdit, { taskId: row.id });
+    else if (row.kind === 'file') navigation.navigate(ROUTES.Files, { focusId: row.id });
+  };
   const sourceRow = (row, nested = false) => {
     const selected = picked && itemKey(picked) === itemKey(row);
     const canMove = canLink && projects.length > 0 && canMoveFrom(projects.find(project => project.id === row.projectId));
-    if (!canMove) return <View key={itemKey(row)} style={[styles.row, nested && styles.childRow]}>{linkRowContent(row)}</View>;
+    // 연결 대상을 고른 상태에서 다른 항목을 누르면 그 항목으로 바꿔 고른다(기존 누르기 연결 흐름 유지)
+    const onPress = () => (picked && canMove ? chooseLinkSource(row) : row.kind === 'draft' ? chooseLinkSource(row) : openRow(row));
+    if (!canMove) return (
+      <Pressable key={itemKey(row)} accessibilityRole="button" accessibilityLabel={`${row.title}, 열기`} disabled={row.kind === 'draft'}
+        onPress={() => openRow(row)} style={[styles.row, nested && styles.childRow]}>{linkRowContent(row)}</Pressable>
+    );
     return (
       <Pressable key={itemKey(row)} accessibilityRole="button" accessibilityState={{ selected: Boolean(selected) }}
         accessibilityLabel={row.title}
-        accessibilityHint={nested ? '길게 눌러 프로젝트 밖으로 끌어 놓으면 연결이 해제돼요' : '길게 눌러 프로젝트로 끌거나, 항목을 누른 뒤 프로젝트를 선택하세요'}
-        onPress={() => chooseLinkSource(row)} onLongPress={event => beginLinkDrag(row, event)} delayLongPress={LINK_HOLD_MS}
+        accessibilityActions={[{ name: 'link', label: '프로젝트에 연결할 항목으로 선택' }]}
+        onAccessibilityAction={event => { if (event.nativeEvent.actionName === 'link') chooseLinkSource(row); }}
+        accessibilityHint={nested ? '누르면 열고, 길게 눌러 프로젝트 밖으로 끌어 놓으면 연결이 해제돼요' : '누르면 열고, 길게 눌러 프로젝트로 끌면 연결돼요'}
+        onPress={onPress} onLongPress={event => beginLinkDrag(row, event)} delayLongPress={LINK_HOLD_MS}
         style={[styles.row, nested && styles.childRow, selected && styles.rowOn]}>
         {linkRowContent(row)}
       </Pressable>
@@ -474,8 +488,8 @@ export default function QuickInputScreen({ navigation, route }) {
       onTouchMove={Platform.OS !== 'web' ? moveLinkDrag : undefined}
       onTouchEnd={Platform.OS !== 'web' ? endLinkDrag : undefined}
       onTouchCancel={() => endLinkDrag()}>
-      {!embedded && <ScreenHeader title="빠른 입력" onBack={navigation.goBack} />}
-      <View style={styles.tabs}>
+      {!embedded && !linkOnly && <ScreenHeader title="빠른 입력" onBack={navigation.goBack} />}
+      {!linkOnly && <View style={styles.tabs}>
         {[{ id: 'memo', label: '메모' }, { id: 'file', label: '사진과 문서' }].map((t) => (
           <Pressable key={t.id} accessibilityRole="tab" accessibilityState={{ selected: tab === t.id }} onPress={() => changeTab(t.id)} style={[styles.tab, tab === t.id && styles.tabOn]}>
             <Text style={[styles.tabText, tab === t.id && { color: colors.ink, fontWeight: '700' }]}>{t.label}</Text>
@@ -486,13 +500,13 @@ export default function QuickInputScreen({ navigation, route }) {
             <BarAction label="저장" onPress={onSave} style={!canSave ? { opacity: 0.45 } : undefined} />
           </View>
         )}
-      </View>
+      </View>}
 
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}
         onLayout={event => setAvailableHeight(Math.floor(event.nativeEvent.layout.height))}>
         <View ref={sourceViewport} collapsable={false} style={styles.sourceViewport}>
           <ScrollView scrollEnabled={!dragging} showsVerticalScrollIndicator={false} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          {tab === 'memo' ? (
+          {linkOnly ? header : tab === 'memo' ? (
             <>
               <TextInput
                 accessibilityLabel="메모 제목"
@@ -560,23 +574,15 @@ export default function QuickInputScreen({ navigation, route }) {
             <View style={styles.filterBar}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityState={{ selected: filter === 'all' }}
-                onPress={() => { setPicked(null); setFilter('all'); setFilterMenuOpen(false); setCreateMenuOpen(false); }}
-                style={styles.chip}
-              >
-                <Text style={[styles.chipText, filter === 'all' && { color: colors.ink, fontWeight: '700' }]}>전체</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`항목 종류 선택, 현재 ${activeCategory ? activeCategory.label : '선택 안 함'}`}
-                accessibilityState={{ expanded: filterMenuOpen, selected: Boolean(activeCategory) }}
+                accessibilityLabel={`항목 종류 선택, 현재 ${activeCategory ? activeCategory.label : '전체'}`}
+                accessibilityState={{ expanded: filterMenuOpen }}
                 onPress={() => { setCreateMenuOpen(false); setFilterMenuOpen(open => !open); }}
                 style={styles.categoryTrigger}
               >
-                <Text style={[styles.chipText, activeCategory && { color: colors.ink, fontWeight: '700' }]}>
-                  {activeCategory ? activeCategory.label : '종류'}
+                <Text style={styles.categoryLabel}>
+                  {activeCategory ? activeCategory.label : '전체'}
                 </Text>
-                <Icon name={filterMenuOpen ? 'chevronUp' : 'chevronDown'} size={14} color={activeCategory ? colors.ink : colors.muted} />
+                <Icon name={filterMenuOpen ? 'chevronUp' : 'chevronDown'} size={12} color={colors.subtle} />
               </Pressable>
               {canLink && (
                 <Pressable
@@ -593,7 +599,7 @@ export default function QuickInputScreen({ navigation, route }) {
             </View>
             {filterMenuOpen && (
               <View style={styles.categoryList}>
-                {CATEGORY_FILTERS.map((f, index) => {
+                {FILTERS.map((f, index) => {
                   const selected = filter === f.id;
                   return (
                     <Pressable
@@ -611,7 +617,7 @@ export default function QuickInputScreen({ navigation, route }) {
                         pressed && { opacity: 0.68 },
                       ]}
                     >
-                      <Icon name={LINK_ICONS[f.id]} size={15} color={selected ? colors.ink : colors.muted} />
+                      <Icon name={LINK_ICONS[f.id] ?? 'list'} size={15} color={selected ? colors.ink : colors.muted} />
                       <Text style={[styles.categoryRowText, selected && styles.categoryRowTextOn]}>{f.label}</Text>
                       {selected && <Icon name="check" size={15} color={colors.ink} />}
                     </Pressable>
@@ -686,9 +692,8 @@ export default function QuickInputScreen({ navigation, route }) {
                   if (view) projectTargets.current.set(project.id, view);
                   else projectTargets.current.delete(project.id);
                 }} collapsable={false}>
-                  <Pressable accessibilityRole="button" accessibilityLabel={`${project.title}, 연결할 프로젝트`}
-                    accessibilityState={{ disabled: !picked }} disabled={!picked}
-                    onPress={() => changeProjectLink(picked, project.id, true)}
+                  <Pressable accessibilityRole="button" accessibilityLabel={picked ? `${project.title}, 연결할 프로젝트` : `${project.title}, 열기`}
+                    onPress={() => (picked ? changeProjectLink(picked, project.id, true) : navigation.navigate(ROUTES.ProjectDetail, { projectId: project.id }))}
                     style={[styles.row, hoveredTarget === project.id && styles.rowOn]}>
                     <Icon name="folder" size={18} color={colors.muted} />
                     <Text numberOfLines={1} style={styles.rowTitle}>{project.title}</Text>
@@ -700,7 +705,7 @@ export default function QuickInputScreen({ navigation, route }) {
           </ScrollView>
         </View>
         {/* 하단 줄: 홈 개요 도크와 같은 자리. 왼쪽 상태, 오른쪽 저장 */}
-        {!embedded && <BottomBar style={{ justifyContent: 'space-between' }}>
+        {!embedded && !linkOnly && <BottomBar style={{ justifyContent: 'space-between' }}>
           <Text style={[styles.counter, tab === 'memo' && body.length >= MAX_LEN && { color: colors.coral }]}>
             {tab === 'memo' ? (body.length >= MAX_LEN * 0.9 ? `${body.length}/${MAX_LEN}` : '') : readyCount > 0 ? `${readyCount}개 선택` : ''}
           </Text>
@@ -748,7 +753,9 @@ const styles = StyleSheet.create({
   chip: { minHeight: 40, justifyContent: 'center' },
   chipOn: {},
   chipText: { fontSize: 13, color: colors.muted },
-  categoryTrigger: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 40, paddingHorizontal: 10, borderRadius: radius.sm, backgroundColor: colors.card },
+  // 홈 개요의 섹션 제목(개인 문서 ⌄)과 같은 모양: 배경 없는 작은 글자 + 꺾쇠
+  categoryTrigger: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44 },
+  categoryLabel: { fontSize: 12, color: colors.muted },
   quickAddBtn: { marginLeft: 'auto', width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   categoryList: { backgroundColor: colors.card, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, paddingHorizontal: 12, overflow: 'hidden' },
   categoryRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 42 },

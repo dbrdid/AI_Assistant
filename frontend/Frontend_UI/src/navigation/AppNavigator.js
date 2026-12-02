@@ -265,7 +265,7 @@ export default function AppNavigator() {
   const lastTab = [...history].reverse().find(item => TABS.some(tab => tab.route === item.name));
   const pagerIndex = Math.max(0, TABS.findIndex(tab => tab.route === lastTab?.name));
   const isDocumentEditor = currentRoute === ROUTES.MemoEdit;
-  const ScreenContainer = isDocumentEditor ? View : ScreenMotion;
+  const ScreenContainer = isDocumentEditor || current.params?.fromDock ? View : ScreenMotion;
   const Screen = REAL_SCREENS[currentRoute] || PlaceholderScreen;
 
   return (

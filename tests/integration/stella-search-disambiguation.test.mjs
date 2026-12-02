@@ -46,3 +46,10 @@ test('filterDockEntities searches tasks, events, projects, and files when query 
   const titleOnly = filterDockEntities({ query: '강당', titleOnly: true, tasks, projects, files, spaceNames });
   assert.equal(titleOnly.tasks.length, 0);
 });
+
+test('문서 목록 순서 뒤집기는 같은 부모 아래 형제끼리만 바꾸고 하위 문서는 부모 바로 아래에 둔다', async () => {
+  const { reverseSiblings } = await import('../../frontend/Frontend_UI/src/features/stella/model.mjs');
+  const rows = [{ id: 'a' }, { id: 'a1', parentId: 'a' }, { id: 'a2', parentId: 'a' }, { id: 'b' }, { id: 'c', parentId: 'gone' }];
+  assert.deepEqual(reverseSiblings(rows).map(r => r.id), ['c', 'b', 'a', 'a2', 'a1']);
+  assert.deepEqual(reverseSiblings(reverseSiblings(rows)).map(r => r.id), ['a', 'a1', 'a2', 'b', 'c']);
+});

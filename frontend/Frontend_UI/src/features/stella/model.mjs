@@ -101,3 +101,18 @@ export function connectorPath(a, b) {
   const mid = (x1 + x2) / 2;
   return `M${x1} ${ac.y} H${mid} V${bc.y} H${x2}`;
 }
+
+/** 같은 부모 아래 형제 순서만 뒤집는다(하위 문서 계층 유지). 목록에 부모가 없는 항목은 최상위로 본다 */
+export function reverseSiblings(items) {
+  const ids = new Set(items.map(item => item.id));
+  const byParent = new Map();
+  for (const item of items) {
+    const parent = ids.has(item.parentId) ? item.parentId : null;
+    if (!byParent.has(parent)) byParent.set(parent, []);
+    byParent.get(parent).push(item);
+  }
+  const out = [];
+  const walk = parent => { for (const item of [...(byParent.get(parent) ?? [])].reverse()) { out.push(item); walk(item.id); } };
+  walk(null);
+  return out;
+}
