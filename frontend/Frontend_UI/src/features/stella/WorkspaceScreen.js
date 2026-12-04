@@ -1,6 +1,6 @@
 import { SheetModal } from "../../shared/components/Motion";
 import React, { useState, useEffect, useRef, useLayoutEffect } from 'react';
-import { Animated, Easing, Platform, FlatList, Image, Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Alert, Animated, Easing, Platform, FlatList, Image, Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useAppUpdate } from '../../services/update/AppUpdate';
 import TabBar from '../../navigation/TabBar';
 import { ScreenEntryProvider } from '../../navigation/ScreenEntry';
@@ -106,34 +106,75 @@ function documentIcon(memo) {
 }
 
 function DocumentRow({ memo, onPress, hasChildren, collapsed, onToggle, onMore, compact = false, duplicate = false }) {
-  const title = memoTitle(memo);
-  const [showEmpty, setShowEmpty] = useState(false);
-  const expanded = hasChildren ? !collapsed : showEmpty;
-  const sub = compact && duplicate ? documentSubtitle(memo) : '';
-  return <View style={{ paddingLeft: Math.min(memo.depth ?? 0, 5) * 12 }}>
-    <View style={[s.row, { alignItems: 'center', paddingVertical: 0, gap: 6 }]}>
-    <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress}
-      style={({ pressed }) => [{ flex: 1, minHeight: 44, flexDirection: 'row',
-        alignItems: 'center', gap: 8, paddingVertical: compact ? (sub ? 4 : 0) : 6, opacity: pressed ? .6 : 1 }]}>
-      <Icon name={documentIcon(memo)} size={18} color={c.muted} />
-      <View style={{ flex: 1 }}>
-        <Text style={s.rowTitle} numberOfLines={1}>{title}</Text>
-        {!!sub && <Text style={[s.meta, { marginTop: 1 }]} numberOfLines={1}>{sub}</Text>}
-        {!compact && <><Text style={s.rowBody} numberOfLines={1}>{memo.body || '필기나 첨부가 있는 문서'}</Text>
-          <Text style={s.meta}>{memo.favorite ? '즐겨찾기, ' : ''}{new Date(memo.updatedAt).toLocaleDateString('ko-KR')}, 기기 저장</Text></>}
-      </View>
-    </Pressable>
-    {onMore && <Pressable accessibilityRole="button" accessibilityLabel={`${title} 더 보기`} onPress={() => onMore(memo)} style={s.iconButton}>
-        <Icon name="moreHorizontal" size={18} color={c.muted} />
-      </Pressable>}
-    {onToggle &&
-      <Pressable accessibilityRole="button" accessibilityLabel={`${expanded ? '접기' : '펼치기'}: ${title}`}
-          accessibilityState={{ expanded }} onPress={hasChildren ? onToggle : () => setShowEmpty(open => !open)} style={s.iconButton}>
+  const [locked, setLocked] = useState(memo?.locked ?? false);
+  const [expanded, setExpanded] = useState(!collapsed);
+const [showEmpty, setShowEmpty] = useState(false);
+
+  const handlePress = () => {
+    if (locked) {
+      Alert.alert('알림', '잠긴 메모입니다. 수정하려면 먼저 잠금을 해제해 주세요.');
+      return;
+    }
+    onPress?.(memo);
+  };
+
+  const handleMore = () => {
+    if (locked) {
+      Alert.alert('알림', '잠긴 메모는 메뉴 조작이나 삭제를 할 수 없습니다.');
+      return;
+    }
+    onMore?.(memo);
+  };
+
+  const title = memo?.title || '제목 없음';
+  const sub = memo?.meta || memo?.date || '';
+
+  return (
+    <View style={s.row}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${title}`}
+        onPress={handlePress}
+        style={s.rowMain}
+      >
+        <Text style={s.title} numberOfLines={1}>{title}</Text>
+        {!!sub && <Text style={[s.meta, { marginTop: 1 }]}>{sub}</Text>}
+        {!compact && <Text style={s.rowBody} numberOfLines={1}>{memo.body || '내용 없음'}</Text>}
+      </Pressable>
+
+      {onMore && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${title} 더보기`}
+          onPress={handleMore}
+          style={s.iconButton}
+        >
+          <Icon name="moreHorizontal" size={18} color={c.muted} />
+        </Pressable>
+      )}
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${locked ? '잠금 해제' : '잠금'}: ${title}`}
+        onPress={() => setLocked(prev => !prev)}
+        style={s.iconButton}
+      >
+        <Icon name="lock" size={18} color={locked ? '#ff3b30' : c.muted} />
+      </Pressable>
+
+      {onToggle && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${expanded ? '접기' : '펼치기'}: ${title}`}
+          accessibilityState={{ expanded }}
+          onPress={hasChildren ? onToggle : () => setShowEmpty(open => !open)}
+          style={s.iconButton}
+        >
           <Icon name={expanded ? 'chevronDown' : 'chevronRight'} size={18} color={c.muted} />
-        </Pressable>}
+        </Pressable>
+      )}
     </View>
-    {onToggle && !hasChildren && expanded && <Text style={{ marginLeft: 38, marginBottom: 6, fontSize: 12, color: c.muted }}>하위 문서 없음</Text>}
-  </View>;
+  );
 }
 function SectionHead({
   title,
